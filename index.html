@@ -9,6 +9,33 @@
 <html lang="zh">
 <head>
 <meta charset="UTF-8">
+<style id="jh-lp-css">html.jh-lp body{visibility:hidden}html.jh-lp-in body{animation:jhLpIn .28s ease-out}@keyframes jhLpIn{from{opacity:0}to{opacity:1}}</style>
+<script>
+/* ═══ 防闪烁：目标语言≠页面默认渲染语言时，先隐藏 body，语言应用完再显示；2.5 秒兜底，绝不会一直白屏 ═══ */
+(function(){
+  var d=document.documentElement, done=false, T;
+  window.__jhReveal=function(){
+    if(done) return; done=true; clearTimeout(T);
+    try{ d.classList.remove('jh-lp'); d.classList.add('jh-lp-in'); setTimeout(function(){ d.classList.remove('jh-lp-in'); },400); }catch(e){}
+  };
+  try{
+    var want=(function(){
+    var V=['zh-CN','zh-TW','en','it'], q=null, s=null;
+    try{ q=new URLSearchParams(location.search).get('lang'); }catch(e){}
+    try{ s=localStorage.getItem('jht-lang'); }catch(e){}
+    if(V.indexOf(q)>-1) return q; if(V.indexOf(s)>-1) return s;
+    var c=[]; try{ if(window.JH_NATIVE_LANG) c.push(window.JH_NATIVE_LANG); }catch(e){}
+    try{ if(navigator.languages) c=c.concat([].slice.call(navigator.languages)); }catch(e){}
+    try{ if(navigator.language) c.push(navigator.language); }catch(e){}
+    try{ c.push(Intl.DateTimeFormat().resolvedOptions().locale); }catch(e){}
+    for(var i=0;i<c.length;i++){ var l=String(c[i]).toLowerCase().replace('_','-');
+      if(/^zh-(tw|hk|mo|hant)/.test(l)) return 'zh-TW'; if(/^zh/.test(l)) return 'zh-CN'; if(/^en/.test(l)) return 'en'; if(/^it/.test(l)) return 'it'; }
+    return 'en';
+  })();
+    if(want!=='zh-CN'){ d.classList.add('jh-lp'); T=setTimeout(window.__jhReveal,2500); }
+  }catch(e){ try{ d.classList.remove('jh-lp'); }catch(_){} }
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <link rel="icon" href="images/my-icon.png">
 
@@ -12620,7 +12647,12 @@ document.addEventListener('keydown', e => {
   // 场景（石头标签）先于本模块创建时，它按默认中文渲染；这里用已保存/检测到的语言立刻校正，刷新页面不再回到旧语言
   try{ if(window._stoneLabelsSync) window._stoneLabelsSync(); }catch(e){}
   window.addEventListener('load', function(){ try{ if(window._stoneLabelsSync) window._stoneLabelsSync(); }catch(e){} });
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  function boot(){
+    try{ init(); }catch(e){ console.error(e); }
+    try{ if(window._stoneLabelsSync) window._stoneLabelsSync(); }catch(e){}
+    try{ if(window.__jhReveal) window.__jhReveal(); }catch(e){}
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 
