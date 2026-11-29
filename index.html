@@ -12133,9 +12133,14 @@ document.addEventListener('keydown', e => {
     var ok = function(x){ return LANGS.some(function(L){ return L.c === x; }) ? x : null; };
     if(ok(q)) return q;
     if(ok(s)) return s;
-    var nav = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    /* 候选顺序：App注入变量 → 浏览器语言列表 → navigator.language → 系统区域(Intl)；取第一个支持的语言 */
+    var nav = [];
+    try{ if(window.JH_NATIVE_LANG) nav.push(window.JH_NATIVE_LANG); }catch(e){}
+    try{ if(navigator.languages && navigator.languages.length) nav = nav.concat(Array.prototype.slice.call(navigator.languages)); }catch(e){}
+    try{ if(navigator.language) nav.push(navigator.language); }catch(e){}
+    try{ nav.push(Intl.DateTimeFormat().resolvedOptions().locale); }catch(e){}
     for(i = 0; i < nav.length; i++){
-      l = String(nav[i]).toLowerCase();
+      l = String(nav[i]).toLowerCase().replace('_','-');
       if(/^zh-(tw|hk|mo|hant)/.test(l)) return 'zh-TW';
       if(/^zh/.test(l)) return 'zh-CN';
       if(/^en/.test(l)) return 'en';
