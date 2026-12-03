@@ -1992,7 +1992,7 @@ window._sceneState = {
 
     // ── Panel drift: lerp toward target (set by Three.js section on panel open/close) ──
     var ss = window._sceneState;
-    ss.panelDrift += (ss.panelDriftTarget - ss.panelDrift) * (window._swFast ? 0.07 : 0.035);
+    ss.panelDrift += (ss.panelDriftTarget - ss.panelDrift) * (0.035 + 0.035 * (window._swFastK || 0));
     // Stars shift left at 40% of the Three.js -6vw shift → depth illusion
     var driftPx = -ss.panelDrift * W * 0.035 * 0.40;
 
@@ -5699,6 +5699,7 @@ window._sceneState = {
     var _ph     = document.querySelector('.panel-head');
     var _swSy   = 0, _swTracking = false, _swDy = 0;   // _swDy = 手指目标位移
     var _swCur  = 0;                                    // _swCur = 抽屉实际位移（追随手指，带延迟）
+    var _swBase = 0;                                    // 按下瞬间抽屉已有的位移（回弹途中再次抓住时非 0）
     var _swLastY = 0, _swLastT = 0, _swVel = 0;         // px/ms, 向下为正
     var _swClosing = false, _swRaf = 0, _swTickT = 0;
     var _pbg   = document.getElementById('panelBg');
@@ -5727,15 +5728,39 @@ window._sceneState = {
       if(_three) _three.style.transform = 'translateY(calc(-5vh + ' + _swCamOff(d) + 'px))';
     }
 
-    // 延迟追随：每帧让 _swCur 以指数方式靠近手指位置（与帧率无关）
+    // 延迟追随 + 松手回弹：抽屉 / 遮罩 / 3D 画布 / 镜头拉回量 全部由同一个标量 _swCur 驱动。
+    //   手指按住：_swCur 指数追随手指(_swDy)，同时记录实际速度 _swV
+    //   松手回弹：从当前位置 + 当前速度 出发，用临界阻尼弹簧回到 0（不再用 CSS 过渡）
+    // 这样快速"拖下去 → 松手 → 马上又按住"时，再次按下是从当前真实位置/速度接着走，没有任何跳变。
+    var _swV = 0, _swSettling = false;       // _swV: px/s，向下为正
+    var SW_W = 15;                           // 回弹弹簧角频率：越大回得越快
+    function _swSettleDone(){
+      _swCur = 0; _swDy = 0; _swV = 0; _swSettling = false; _swRaf = 0; _swTickT = 0;
+      _swApply(0);
+      if(!_swTracking && !_swClosing) _swReset();
+    }
     function _swTick(t){
       var dt = Math.min(48, t - (_swTickT || t)); _swTickT = t;
-      var k = 1 - Math.exp(-dt / SW_LAG);
-      _swCur += (_swDy - _swCur) * k;
-      if(Math.abs(_swDy - _swCur) < 0.3) _swCur = _swDy;
-      _swApply(_swCur);
-      if(_swTracking || _swCur !== _swDy){ _swRaf = requestAnimationFrame(_swTick); }
-      else { _swRaf = 0; _swTickT = 0; }
+      if(_swTracking){
+        var k = 1 - Math.exp(-dt / SW_LAG);
+        var prev = _swCur;
+        _swCur += (_swDy - _swCur) * k;
+        if(Math.abs(_swDy - _swCur) < 0.3) _swCur = _swDy;
+        if(dt > 0){ _swV = 0.6 * _swV + 0.4 * ((_swCur - prev) / dt * 1000); }
+        _swApply(_swCur);
+        _swRaf = requestAnimationFrame(_swTick);
+      } else if(_swSettling){
+        var rem = dt / 1000, h = 1 / 120;
+        while(rem > 1e-6){                      // 子步进，弹簧在低帧率下也稳定
+          var st = Math.min(h, rem); rem -= st;
+          _swV += (-SW_W * SW_W * _swCur - 2 * SW_W * _swV) * st;
+          _swCur += _swV * st;
+        }
+        if(_swCur < 0){ _swCur = 0; if(_swV < 0) _swV = 0; }
+        if(_swCur < 0.25 && Math.abs(_swV) < 10){ _swSettleDone(); return; }
+        _swApply(_swCur);
+        _swRaf = requestAnimationFrame(_swTick);
+      } else { _swRaf = 0; _swTickT = 0; }
     }
     function _swStopRaf(){ if(_swRaf){ cancelAnimationFrame(_swRaf); _swRaf = 0; } _swTickT = 0; }
 
@@ -5755,24 +5780,19 @@ window._sceneState = {
       if(_three){ _three.style.transition = ''; _three.style.transform = ''; }
     }
 
-    // 回弹：从当前位置带过渡平滑回到原位，镜头一起回位
+    // 回弹：从当前位置/速度出发弹簧回位（镜头靠 _swPull 随 _swCur 连续回聚焦，不再瞬间置 0）
     function _swSnapBack(){
       _swStopRaf();
-      window._swPull = 0; _swFastFor(1300);              // 镜头快速回到聚焦位
-      _pi.style.transition  = 'transform .36s cubic-bezier(.22,1,.36,1)';
-      _pbg.style.transition = 'opacity .36s cubic-bezier(.22,1,.36,1)';
-      if(_three) _three.style.transition = 'transform .6s cubic-bezier(.25,.8,.25,1)';
-      _pi.style.transform = 'translateY(0)';
-      _pbg.style.opacity  = '1';
-      if(_three) _three.style.transform = 'translateY(-5vh)';
-      _swCur = 0; _swDy = 0;
-      setTimeout(function(){ if(!_swTracking && !_swClosing) _swReset(); }, 650);
+      _swFastFor(1300);
+      _swSettling = true;
+      _swTickT = 0;
+      _swRaf = requestAnimationFrame(_swTick);
     }
 
     // 关闭：从当前位置顺滑滑出屏幕，再真正关闭面板
     function _swFlingClose(){
       if(window._lbSettleNow) window._lbSettleNow();   // [fix] 下滑关抽屉：同上
-      _swClosing = true;
+      _swClosing = true; _swSettling = false; _swV = 0;
       window._swPull = 1; _swFastFor(1600);             // 镜头立即开始快速回到全景
       _swStopRaf();
       var h = _swH();
@@ -5794,7 +5814,7 @@ window._sceneState = {
         requestAnimationFrame(function(){ requestAnimationFrame(function(){
           _pi.style.transition = ''; _pi.style.transform = '';
           _pbg.style.transition = ''; _pbg.style.opacity = '';
-          _swClosing = false; _swCur = 0; _swDy = 0; window._swPull = 0;
+          _swClosing = false; _swCur = 0; _swDy = 0; _swV = 0; _swSettling = false; window._swPull = 0;
         }); });
       }, dur + 20);
     }
@@ -5836,9 +5856,12 @@ window._sceneState = {
       // 给抽屉写上 inline transform，盖住 closePanel 的 CSS 动画，造成约 650ms 延迟
       if(e.target && e.target.closest && e.target.closest('.panel-close')) return;
       _swStopRaf();
-      _swSy = _swLastY = e.touches[0].clientY;
+      _swSettling = false;
+      _swBase = _swCur;                                       // 回弹途中被再次按住：从当前真实位置接着拖，不跳
+      _swSy = _swLastY = e.touches[0].clientY - _swBase;
+      _swLastY = e.touches[0].clientY;
       _swLastT = e.timeStamp || Date.now(); _swVel = 0;
-      _swTracking = true; window._swDrag = true; _swDy = 0; _swCur = 0;
+      _swTracking = true; window._swDrag = true; _swDy = _swBase;
       _pi.style.transition = 'none';
       _pbg.style.transition = 'none';
       if(_three) _three.style.transition = 'none';
@@ -5846,6 +5869,7 @@ window._sceneState = {
       document.addEventListener('touchmove',   _swMove,   {passive:true});
       document.addEventListener('touchend',    _swEnd,    {passive:true});
       document.addEventListener('touchcancel', _swCancel, {passive:true});
+      _swRaf = requestAnimationFrame(_swTick);               // 立刻进入跟随循环，接管上一轮回弹
     };
     _ph.addEventListener('touchstart', _swStart, {passive:true});
     var _phHero = document.querySelector('.panel-hero'); if(_phHero) _phHero.addEventListener('touchstart', _swStart, {passive:true});
@@ -5882,7 +5906,7 @@ window._sceneState = {
       if(dy > 10 && dy > Math.abs(dx) * 1.2){
         _bdOn = true; _bdArmed = false;
         _swStart(e);                                          // 交给原有的下拉关闭逻辑
-        _swSy = _bdY + 8;                                     // 从刚过阈值的位置接着拖，不跳
+        _swSy = _bdY + 8 - _swBase;                           // 从刚过阈值的位置接着拖，不跳
         if(e.cancelable) e.preventDefault();
       }
     }, {passive:false});
@@ -5994,6 +6018,7 @@ window._sceneState = {
     // geometric clip face. Snapping camCx/camCy instantly avoids the transit.
     camTx = 0; camTy = 0;
     camCx = 0; camCy = 0;
+    window._camSnapFlag = true;   // 通知镜头循环：基准位姿被清零了，用补偿量把这一跳抹平
     idleDriftSpeed = 0;
     idleDriftAngle = 0;
     // ── Stars drift back ──
@@ -7184,6 +7209,8 @@ function _zoomWobble(dt, vD, D){
   // 并把石头构图在面板之外的可见区域。关闭面板后沿原路平滑退回。
   // 用临界阻尼弹簧驱动（无过冲、可被打断），再叠一层 smoothstep 让起步更柔。
   var focusCr=null, focusGoal=0, focusW=0, focusVel=0, focusE=0, focusSnap=false, _fYawSign=1, _fYawCur=1, _fRate=6;
+  var _foS = 4.5, _swPullS = 0;                       // 平滑后的弹簧刚度 / 抽屉拉回量
+  var _csX = 0, _csY = 0, _csZ = 0, _pvX = 0, _pvY = 0, _pvZ = 0;   // 关闭面板时 camCx 清零造成的基准位移补偿
   var _fPos=new THREE.Vector3(), _fv=new THREE.Vector3(), _fd=new THREE.Vector3();
   var _ff=new THREE.Vector3(),  _rt=new THREE.Vector3(), _fUp=new THREE.Vector3(0,1,0);
   var _fq=new THREE.Quaternion(), _fLoc=new THREE.Vector3();
@@ -7971,12 +7998,13 @@ resetIdleTimer();
     camCy += (camTy-camCy)*.04;
     // ── Focus spring ──
     var _fg = (panelOpen && focusGoal === 1 && focusCr) ? 1 : 0;
-    var _fo = _fg ? 4.0 : 4.8;                       // 进入稍慢、退出稍快
-    // 手机下拉抽屉：镜头随手指逐步回位(_swPull 0→1)，并用更硬的弹簧，跟手且回位快
+    // 手机下拉抽屉：镜头随手指逐步回位(_swPull 0→1)。
+    // 弹簧刚度 / 拉回量都先经过一层平滑再喂给弹簧：快速上下拖、松手、再按住时，
+    // 目标值和刚度只会连续变化，不会出现"瞬间跳变 → 镜头抽一下"。
     var _swP = window._swPull || 0;
-    if(window._swDrag && _swP > 0){ _fo = 9.5; }       // 手指拖动中：硬弹簧，镜头紧跟手指
-    else if(window._swFast){ _fo = 5.8; }             // 松手之后：软一些，回位更从容、有电影感
-    var _ft = _fg * (1 - _swP);                       // 弹簧目标：1=聚焦在石头，0=回到全景
+    var _foT = _fg ? 4.0 : 4.8;                       // 进入稍慢、退出稍快
+    if(window._swDrag && _swP > 0){ _foT = 9.5; }      // 手指拖动中：偏硬，镜头紧跟手指
+    else if(window._swFast){ _foT = 5.8; }            // 松手之后：软一些，回位更从容
     // 掉帧保护：单帧卡顿(dt 很大)时镜头不再“瞬移”一大截，最多按 30fps 的步长推进；
     // 正常帧(dt<=33ms)完全等价于原实现，不改变任何正常帧的观感
     // [perf] 抗尖峰：单帧 dt 超过近期均值 2.2 倍时按均值推进，镜头不再因一次卡顿而“瞬移/顿挫”；
@@ -7984,6 +8012,11 @@ resetIdleTimer();
     var _dtc = Math.min(_dt, _dtSm * 2.2 + 0.002);
     _dtSm += (_dtc - _dtSm) * 0.1;
     var _fdt = Math.min(_dtc, 1/30);
+    _foS += (_foT - _foS) * (1 - Math.exp(-_fdt / 0.09));                               // 刚度平滑过渡
+    _swPullS += (_swP - _swPullS) * (1 - Math.exp(-_fdt / (window._swDrag ? 0.045 : 0.10)));   // 拉回量平滑
+    window._swFastK = (window._swFastK || 0) + ((window._swFast ? 1 : 0) - (window._swFastK || 0)) * (1 - Math.exp(-_fdt / 0.25));
+    var _fo = _foS;
+    var _ft = _fg * (1 - _swPullS);                   // 弹簧目标：1=聚焦在石头，0=回到全景
     focusVel += (-_fo*_fo*(focusW - _ft) - 2*_fo*focusVel) * _fdt;
     focusW   += focusVel * _fdt;
     if(focusW < 0){ focusW = 0; focusVel = 0; }
@@ -8049,6 +8082,21 @@ resetIdleTimer();
     var _viewRotY = _viewP1Y;
     var _vpX = _viewTargetX + _viewRotX, _vpY = _viewTargetY + _viewRotY, _vpZ = _viewRotZ2;
     var _viewUpX = _vpitchS*_vyawS, _viewUpY = _vpitchC, _viewUpZ = _vpitchS*_vyawC;
+    // ── 基准位姿连续性补偿 ──
+    // closePanel 会瞬间把 camCx/camCy 清零（为避免角落石头穿过视锥边缘），自由视角基准点随之跳一下，
+    // 而此刻镜头仍在聚焦位附近，这一跳会直接传给相机 = "抽针"。这里把跳变量记下来，
+    // 按 focusE 加权叠回基准点：关闭起点连续；镜头回到全景(focusE→0)时补偿自然归零，终点位姿不变。
+    if(window._camSnapFlag){
+      window._camSnapFlag = false;
+      if(focusE > 0.02){ _csX = (_pvX - _vpX) / focusE; _csY = (_pvY - _vpY) / focusE; _csZ = (_pvZ - _vpZ) / focusE; }
+    }
+    if(_csX || _csY || _csZ){
+      var _csK = Math.exp(-_fdt / 0.7);
+      _csX *= _csK; _csY *= _csK; _csZ *= _csK;
+      if(Math.abs(_csX) + Math.abs(_csY) + Math.abs(_csZ) < 0.01){ _csX = _csY = _csZ = 0; }
+      _vpX += _csX * focusE; _vpY += _csY * focusE; _vpZ += _csZ * focusE;
+    }
+    _pvX = _vpX; _pvY = _vpY; _pvZ = _vpZ;
 
     if(focusE > 0.0004 && focusCr){
       focusCr.group.getWorldPosition(_fv);
