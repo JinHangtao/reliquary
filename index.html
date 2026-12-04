@@ -1174,7 +1174,12 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 
 @media (max-width:768px){
   #panel .panel-hero{ padding:0 18px 0; }
-  #panel .panel-hero::before{ content:''; position:absolute; top:-21px; left:50%; width:32px; height:3px; margin-left:-16px; background:rgba(255,255,255,.22); border-radius:2px; }
+  #panel .panel-hero::before{ content:''; position:absolute; top:-21px; left:50%; width:32px; height:3px; margin-left:-16px; background:rgba(255,255,255,.22); border-radius:2px;
+    transform-origin:50% 50%; transition:transform .24s cubic-bezier(.32,.72,0,1), background-color .24s ease; }
+  /* 按住小横条：微微放大并提亮（只在抓住横条时出现） */
+  #panelInner.sw-grab .panel-hero::before{ transform:scale(1.4,1.8); background:rgba(255,255,255,.5); }
+  /* 小横条专用抓取区：比横条本身大得多，好按；touch-action:none 让这里的手势只控制抽屉，不触发内容滚动 */
+  #panel .panel-grab{ position:absolute; z-index:3; top:-34px; left:50%; width:160px; height:48px; margin-left:-80px; touch-action:none; -webkit-tap-highlight-color:transparent; }
   #panel .panel-head{ margin-top:30px; }
   #panel .panel-head .panel-close{ right:8px; top:20px; width:36px; height:36px; }
   #panel .panel-hero .panel-head-top{ margin-bottom:12px; padding-right:50px; }
@@ -5726,10 +5731,12 @@ window._sceneState = {
     function _swH(){ return _pi.getBoundingClientRect().height || window.innerHeight; }
 
     // 把位移 d 同时应用到 抽屉 / 背景遮罩 / 3D 镜头
+    var _swHc = 0;   // [perf] 手势期间缓存抽屉高度，避免每帧 getBoundingClientRect 强制重排
     function _swApply(d){
-      _pi.style.transform = 'translateY(' + d + 'px)';
-      _pbg.style.opacity  = String(Math.max(0, 1 - d / _swH()));
-      window._swPull = Math.min(1, d / (_swH() * 0.4));   // 镜头聚焦随下拉距离逐步回位
+      var hh = _swHc || (_swHc = _swH());
+      _pi.style.transform = 'translate3d(0,' + d + 'px,0)';
+      _pbg.style.opacity  = String(Math.max(0, 1 - d / hh));
+      window._swPull = Math.min(1, d / (hh * 0.4));   // 镜头聚焦随下拉距离逐步回位
       if(_three) _three.style.transform = 'translateY(calc(-5vh + ' + _swCamOff(d) + 'px))';
     }
 
@@ -5770,6 +5777,7 @@ window._sceneState = {
     function _swStopRaf(){ if(_swRaf){ cancelAnimationFrame(_swRaf); _swRaf = 0; } _swTickT = 0; }
 
     function _swUnbind(){
+      _pi.classList.remove('sw-grab');
       document.removeEventListener('touchmove', _swMove);
       document.removeEventListener('touchend',  _swEnd);
       document.removeEventListener('touchcancel', _swCancel);
@@ -5780,6 +5788,8 @@ window._sceneState = {
       _swFastTmr = setTimeout(function(){ window._swFast = false; }, ms);
     }
     function _swReset(){
+      _pi.classList.remove('sw-grab');
+      _swHc = 0; _pi.style.willChange = '';
       _pi.style.transition = ''; _pi.style.transform = '';
       _pbg.style.transition = ''; _pbg.style.opacity = '';
       if(_three){ _three.style.transition = ''; _three.style.transform = ''; }
@@ -5872,13 +5882,21 @@ window._sceneState = {
       _pbg.style.transition = 'none';
       if(_three) _three.style.transition = 'none';
       _swOverlay.style.display = 'block';
+      _swHc = _swH(); _pi.style.willChange = 'transform';   // [perf] 拖动期间提升为独立合成层
       document.addEventListener('touchmove',   _swMove,   {passive:false});
       document.addEventListener('touchend',    _swEnd,    {passive:true});
       document.addEventListener('touchcancel', _swCancel, {passive:true});
       _swRaf = requestAnimationFrame(_swTick);               // 立刻进入跟随循环，接管上一轮回弹
     };
     _ph.addEventListener('touchstart', _swStart, {passive:true});
-    var _phHero = document.querySelector('.panel-hero'); if(_phHero) _phHero.addEventListener('touchstart', _swStart, {passive:true});
+    // 手势入口改为「小横条抓取区」；标题区其它位置交给下面的整抽屉下拉逻辑（仅在内容已到顶时接管），
+    // 避免在内容已滚动时同时触发「抽屉位移 + 内容原生滚动」。
+    var _phHero = document.querySelector('.panel-hero');
+    if(_phHero){
+      var _grab = document.createElement('div'); _grab.className = 'panel-grab'; _grab.setAttribute('aria-hidden','true');
+      _phHero.insertBefore(_grab, _phHero.firstChild);
+      _grab.addEventListener('touchstart', function(e){ if(_swStart(e) !== false && _swTracking) _pi.classList.add('sw-grab'); }, {passive:true});
+    }
 
     // ── 从抽屉任意位置下拉关闭（内容已在顶部时）──
     // 原先只有标题区 (.panel-hero) 绑了手势，向下滚过再回到顶后，手指多半落在正文上，
