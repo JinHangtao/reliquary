@@ -307,6 +307,9 @@
 /* Restore focus outline for keyboard-only navigation (accessibility) */
 :focus-visible { outline:1px solid rgba(196,154,82,.4); outline-offset:2px; }
 html,body { width:100%; height:100%; overflow:hidden; background:var(--bg); }
+/* 大屏字号自适应：视口 ≤1600px 保持 16px（13/14 寸笔记本不变），
+   超过后随宽度平滑放大，约 2560px 宽≈22px，上限 28px；所有 rem 字号一起等比放大 */
+html { font-size:clamp(100%, calc(100% + (100vw - 1600px) * .0004), 175%); }
 body { font-family:'Jost',sans-serif; font-weight:300; -webkit-font-smoothing:antialiased; }
 @media (pointer:fine) { body { cursor:none; } }
 
