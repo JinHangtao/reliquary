@@ -1228,6 +1228,8 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
   #panel .panel-topblur .tb i{ display:none; }
   #panel .panel-topblur .tb::after{ -webkit-mask-image:none; mask-image:none; }
   #panel .panel-inner{ overscroll-behavior-y:contain; }   /* 顶部下拉不再触发浏览器自带的回弹/刷新，把手势留给抽屉 */
+  /* [fix] 抓住顶部小横条/标题区时，浏览器不再同时滚动抽屉内容（否则内容滚动 + 抽屉位移两套运动叠加，就是"一格一格"的卡顿） */
+  #panel .panel-head{ touch-action:none; }
 }
 @media (prefers-reduced-transparency:reduce){ #panel .panel-topblur .tb i{ display:none; } }
 /* [opt] 顶部黑幕精简：
@@ -5843,6 +5845,7 @@ window._sceneState = {
 
     function _swMove(e){
       if(!_swTracking || e.touches.length > 1) return;
+      if(e.cancelable) e.preventDefault();   // [fix] 拖动抽屉期间，禁止内部内容同时被原生滚动
       var y = e.touches[0].clientY;
       _swDy = Math.max(0, y - _swSy);        // 上拉不取消，只是停在原位
       var now = e.timeStamp || Date.now();
@@ -5869,7 +5872,7 @@ window._sceneState = {
       _pbg.style.transition = 'none';
       if(_three) _three.style.transition = 'none';
       _swOverlay.style.display = 'block';
-      document.addEventListener('touchmove',   _swMove,   {passive:true});
+      document.addEventListener('touchmove',   _swMove,   {passive:false});
       document.addEventListener('touchend',    _swEnd,    {passive:true});
       document.addEventListener('touchcancel', _swCancel, {passive:true});
       _swRaf = requestAnimationFrame(_swTick);               // 立刻进入跟随循环，接管上一轮回弹
