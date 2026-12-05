@@ -44,7 +44,7 @@
 <title>金航滔作品集 | Jin Hangtao — Digital Artist · 3D · AI Art · Photography</title>
 
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d0c0b">
+<meta name="theme-color" content="#0c0d0f">
 <meta name="baidu-site-verification" content="codeva-pEcdWFEn1u" />
 
 <!-- ══ SEO: description（双语合并，面向 Google + 百度；规范要求每页仅一个 description） -->
@@ -287,7 +287,7 @@
 </script>
 <style>
 :root {
-  --bg:     #111009;
+  --bg:     #0e0f11;
   --gold:   #d4a85a;
   --gold-d: #9e7a40;
   --gold-p: #e8c880;
@@ -296,9 +296,9 @@
   --fg-dd:  #6a6560;
   --parch:  #f5f1e8;
   --cream:  #faf7f2;
-  --line:   #2a2724;
-  --line2:  #343028;
-  --card:   rgba(24,23,20,0.85);
+  --line:   #25272a;
+  --line2:  #2e3034;
+  --card:   rgba(21,23,26,0.85);
 }
 
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0;
@@ -416,7 +416,7 @@ body.panel-open #three { transform:translateX(-3.5vw); }
 
 .panel-bg {
   position:absolute; inset:0;
-  background:linear-gradient(to left,rgba(4,3,2,.52) 0%,rgba(4,3,2,.37) 55%,rgba(4,3,2,.26) 100%);   /* 左浅右深：抽屉一侧自然压暗（右端 .62→.52：配合 #panelShade 整体 ×0.8，让抽屉更通透） */ /* [perf] 去掉全屏 backdrop-filter：它要对实时 WebGL 画布逐帧重采样 */
+  background:linear-gradient(to left,rgba(3,4,5,.52) 0%,rgba(3,4,5,.37) 55%,rgba(3,4,5,.26) 100%);   /* 左浅右深：抽屉一侧自然压暗（右端 .62→.52：配合 #panelShade 整体 ×0.8，让抽屉更通透） */ /* [perf] 去掉全屏 backdrop-filter：它要对实时 WebGL 画布逐帧重采样 */
   opacity:0; transition:opacity .52s cubic-bezier(.4,0,.2,1);
 }
 #panel.on .panel-bg { opacity:1; }
@@ -432,9 +432,9 @@ body.panel-open #three { transform:translateX(-3.5vw); }
   position:absolute; top:0; right:0; bottom:0;
   width:var(--panel-w);
   overflow-y:auto;
-  background:linear-gradient(175deg,rgba(18,17,15,.82) 0%,rgba(10,9,8,.88) 100%);
+  background:linear-gradient(175deg,rgba(16,18,21,.82) 0%,rgba(9,10,12,.88) 100%);
   /* [perf] 28px backdrop blur over the live WebGL canvas was re-computed every frame; panel is ~85% opaque so it was barely visible */
-  background-color:rgba(10,9,8,.9);
+  background-color:rgba(9,10,12,.9);
   transform:translateX(102%);
   transition:transform .72s cubic-bezier(.16,1,.3,1);
   display:flex; flex-direction:column;
@@ -476,8 +476,8 @@ body.panel-open #three { transform:translateX(-3.5vw); }
   position:absolute; top:0; bottom:0; right:0; pointer-events:none;
   width:calc(var(--panel-w) + 200px);
   background:
-    linear-gradient(to right, rgba(10,9,8,0.0000) 0px, rgba(10,9,8,0.0000) 40px, rgba(10,9,8,0.0072) 68px, rgba(10,9,8,0.0272) 96px, rgba(10,9,8,0.0584) 124px, rgba(10,9,8,0.0976) 151px, rgba(10,9,8,0.1440) 179px, rgba(10,9,8,0.1944) 207px, rgba(10,9,8,0.2464) 235px, rgba(10,9,8,0.2984) 263px, rgba(10,9,8,0.3488) 291px, rgba(10,9,8,0.3952) 319px, rgba(10,9,8,0.4344) 346px, rgba(10,9,8,0.4656) 374px, rgba(10,9,8,0.4856) 402px, rgba(10,9,8,0.4928) 430px, rgba(10,9,8,0.4928) 4000px),
-    linear-gradient(to right, rgba(10,9,8,0.0000) 0px, rgba(10,9,8,0.0000) 0px, rgba(10,9,8,0.0032) 16px, rgba(10,9,8,0.0120) 31px, rgba(10,9,8,0.0248) 47px, rgba(10,9,8,0.0416) 63px, rgba(10,9,8,0.0616) 79px, rgba(10,9,8,0.0832) 94px, rgba(10,9,8,0.1056) 110px, rgba(10,9,8,0.1280) 126px, rgba(10,9,8,0.1496) 141px, rgba(10,9,8,0.1696) 157px, rgba(10,9,8,0.1864) 173px, rgba(10,9,8,0.1992) 189px, rgba(10,9,8,0.2080) 204px, rgba(10,9,8,0.2112) 220px, rgba(10,9,8,0.2112) 4000px);   /* 通透：一路缓缓铺过去，最深约 0.79，抽屉里还能隐约透出场景的光 */
+    linear-gradient(to right, rgba(9,10,12,0.0000) 0px, rgba(9,10,12,0.0000) 40px, rgba(9,10,12,0.0072) 68px, rgba(9,10,12,0.0272) 96px, rgba(9,10,12,0.0584) 124px, rgba(9,10,12,0.0976) 151px, rgba(9,10,12,0.1440) 179px, rgba(9,10,12,0.1944) 207px, rgba(9,10,12,0.2464) 235px, rgba(9,10,12,0.2984) 263px, rgba(9,10,12,0.3488) 291px, rgba(9,10,12,0.3952) 319px, rgba(9,10,12,0.4344) 346px, rgba(9,10,12,0.4656) 374px, rgba(9,10,12,0.4856) 402px, rgba(9,10,12,0.4928) 430px, rgba(9,10,12,0.4928) 4000px),
+    linear-gradient(to right, rgba(9,10,12,0.0000) 0px, rgba(9,10,12,0.0000) 0px, rgba(9,10,12,0.0032) 16px, rgba(9,10,12,0.0120) 31px, rgba(9,10,12,0.0248) 47px, rgba(9,10,12,0.0416) 63px, rgba(9,10,12,0.0616) 79px, rgba(9,10,12,0.0832) 94px, rgba(9,10,12,0.1056) 110px, rgba(9,10,12,0.1280) 126px, rgba(9,10,12,0.1496) 141px, rgba(9,10,12,0.1696) 157px, rgba(9,10,12,0.1864) 173px, rgba(9,10,12,0.1992) 189px, rgba(9,10,12,0.2080) 204px, rgba(9,10,12,0.2112) 220px, rgba(9,10,12,0.2112) 4000px);   /* 通透：一路缓缓铺过去，最深约 0.79，抽屉里还能隐约透出场景的光 */
   opacity:0; transform:translateX(40px); will-change:opacity,transform; contain:strict;
   transition:opacity .75s cubic-bezier(.4,0,.2,1), transform .95s cubic-bezier(.16,1,.3,1);
 }
@@ -490,8 +490,8 @@ body.panel-open #three { transform:translateX(-3.5vw); }
     /* 颜色与 #panelShade 同为 10,9,8；左侧用 smoothstep 采样缓入，不再是一条线性硬边。
        右侧 .72 叠在抽屉底色(约 .79)上 ≈ .94：标题够稳，但不是一块黑条 */
     background:linear-gradient(to right,
-      rgba(10,9,8,0) 0, rgba(10,9,8,.012) 28px, rgba(10,9,8,.065) 56px, rgba(10,9,8,.19) 84px,
-      rgba(10,9,8,.38) 112px, rgba(10,9,8,.56) 140px, rgba(10,9,8,.67) 168px, rgba(10,9,8,.72) 200px);
+      rgba(9,10,12,0) 0, rgba(9,10,12,.012) 28px, rgba(9,10,12,.065) 56px, rgba(9,10,12,.19) 84px,
+      rgba(9,10,12,.38) 112px, rgba(9,10,12,.56) 140px, rgba(9,10,12,.67) 168px, rgba(9,10,12,.72) 200px);
     opacity:0; transition:opacity .4s cubic-bezier(.4,0,.2,1); }
   .panel-head.scrolled::before{ opacity:1; }
 }
@@ -508,7 +508,7 @@ body.panel-open #three { transform:translateX(-3.5vw); }
 .panel-head {
   position:sticky; top:0; z-index:2;
   padding:40px 44px 0;
-  background:rgba(14,13,12,.97);   /* [perf] 去掉 blur(28px)：粘性标题栏滑过实时画布时每帧重算模糊 */
+  background:rgba(13,14,16,.97);   /* [perf] 去掉 blur(28px)：粘性标题栏滑过实时画布时每帧重算模糊 */
   transition:padding .4s cubic-bezier(.4,0,.2,1);
 }
 .panel-head.scrolled { padding:18px 44px 0; }
@@ -675,7 +675,7 @@ body::after {
 .clp-wrap::after {
   content:'';
   position:absolute; left:0; right:0; bottom:0; height:3.5em;
-  background:linear-gradient(to bottom, transparent, rgba(22,21,19,.97));
+  background:linear-gradient(to bottom, transparent, rgba(20,22,25,.97));
   pointer-events:none;
   opacity:1;
   transition:opacity .38s cubic-bezier(.4,0,.2,1);
@@ -699,7 +699,7 @@ body::after {
 
 /* ── About stat cards — hover glow + ripple ── */
 .stat-box {
-  background:rgba(28,26,24,.78);
+  background:rgba(26,28,31,.78);
   border:1px solid #302d29;
   border-radius:10px;
   padding:18px;
@@ -747,7 +747,7 @@ body::after {
 /* ── Panel body scroll fade ── */
 .panel-scroll-fade {
   position:sticky; bottom:0; left:0; right:0; height:64px;
-  background:linear-gradient(to bottom, rgba(10,9,8,0.000) 0%, rgba(10,9,8,0.041) 12%, rgba(10,9,8,0.150) 25%, rgba(10,9,8,0.304) 38%, rgba(10,9,8,0.480) 50%, rgba(10,9,8,0.656) 62%, rgba(10,9,8,0.810) 75%, rgba(10,9,8,0.919) 88%, rgba(10,9,8,0.960) 100%);
+  background:linear-gradient(to bottom, rgba(9,10,12,0.000) 0%, rgba(9,10,12,0.041) 12%, rgba(9,10,12,0.150) 25%, rgba(9,10,12,0.304) 38%, rgba(9,10,12,0.480) 50%, rgba(9,10,12,0.656) 62%, rgba(9,10,12,0.810) 75%, rgba(9,10,12,0.919) 88%, rgba(9,10,12,0.960) 100%);
   /* 左右羽化：原来这条暗带的左端是一条直边，叠在抽屉左侧还很透明的区域上就成了一道黑边 */
   -webkit-mask-image:linear-gradient(to right, rgba(0,0,0,0.000) 0px, rgba(0,0,0,0.034) 22px, rgba(0,0,0,0.126) 44px, rgba(0,0,0,0.259) 67px, rgba(0,0,0,0.417) 89px, rgba(0,0,0,0.583) 111px, rgba(0,0,0,0.741) 133px, rgba(0,0,0,0.874) 156px, rgba(0,0,0,0.966) 178px, rgba(0,0,0,1.000) 200px, #000 200px, #000 calc(100% - 72px), rgba(0,0,0,1.000) calc(100% - 72px), rgba(0,0,0,0.966) calc(100% - 64px), rgba(0,0,0,0.874) calc(100% - 56px), rgba(0,0,0,0.741) calc(100% - 48px), rgba(0,0,0,0.583) calc(100% - 40px), rgba(0,0,0,0.417) calc(100% - 32px), rgba(0,0,0,0.259) calc(100% - 24px), rgba(0,0,0,0.126) calc(100% - 16px), rgba(0,0,0,0.034) calc(100% - 8px), rgba(0,0,0,0.000) calc(100% - 0px));
   mask-image:linear-gradient(to right, rgba(0,0,0,0.000) 0px, rgba(0,0,0,0.034) 22px, rgba(0,0,0,0.126) 44px, rgba(0,0,0,0.259) 67px, rgba(0,0,0,0.417) 89px, rgba(0,0,0,0.583) 111px, rgba(0,0,0,0.741) 133px, rgba(0,0,0,0.874) 156px, rgba(0,0,0,0.966) 178px, rgba(0,0,0,1.000) 200px, #000 200px, #000 calc(100% - 72px), rgba(0,0,0,1.000) calc(100% - 72px), rgba(0,0,0,0.966) calc(100% - 64px), rgba(0,0,0,0.874) calc(100% - 56px), rgba(0,0,0,0.741) calc(100% - 48px), rgba(0,0,0,0.583) calc(100% - 40px), rgba(0,0,0,0.417) calc(100% - 32px), rgba(0,0,0,0.259) calc(100% - 24px), rgba(0,0,0,0.126) calc(100% - 16px), rgba(0,0,0,0.034) calc(100% - 8px), rgba(0,0,0,0.000) calc(100% - 0px));
@@ -821,8 +821,8 @@ body::after {
     background:rgba(196,154,82,.25);
     border-radius:2px; margin:0 auto 12px;
   }
-  .panel-head { padding:14px 18px 12px; background:rgba(10,9,8,0); transition:padding .4s cubic-bezier(.4,0,.2,1), background-color .4s cubic-bezier(.4,0,.2,1); }
-  .panel-head.scrolled { background:rgba(10,9,8,.86); }  /* 通透：静止时与抽屉同色无缝，滚动后才垫一层 */
+  .panel-head { padding:14px 18px 12px; background:rgba(9,10,12,0); transition:padding .4s cubic-bezier(.4,0,.2,1), background-color .4s cubic-bezier(.4,0,.2,1); }
+  .panel-head.scrolled { background:rgba(9,10,12,.86); }  /* 通透：静止时与抽屉同色无缝，滚动后才垫一层 */
   .panel-body { padding:10px 18px 80px; }
   .panel-title { font-size:clamp(1.5rem,6.5vw,2.2rem); line-height:1.05; }
   .panel-eyebrow { font-size:.4rem; letter-spacing:.36em; }
@@ -854,7 +854,7 @@ body::after {
 .lb.lb-flying .lb-img img{box-shadow:none !important;will-change:transform,clip-path;backface-visibility:hidden;}
 .lb.on .lb-img,.lb.lb-flying .lb-img{will-change:clip-path;}
 .lb.lb-flying .lb-side{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
-.lb-bg{position:absolute;inset:0;background:rgba(4,3,3,.97);
+.lb-bg{position:absolute;inset:0;background:rgba(3,4,4,.97);
   /* [perf] 原 backdrop-filter:blur(24px) 已移除：底色 .97 不透明，模糊几乎不可见，
      但它在飞入/飞回的头 300ms 淡入淡出，每帧都要对 WebGL 画布 + 面板毛玻璃做全屏重采样，是掉帧主因 */
   opacity:0;will-change:opacity;
@@ -920,15 +920,18 @@ body::after {
 .lb-col{display:flex;flex-direction:column;flex-shrink:0;}
 .lb-btns{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:10px 0;opacity:0;transition:opacity .34s cubic-bezier(.4,0,.2,1);}
 .lb-btns[style*="opacity: 1"]{transition:none;}
-.lb-btns-left{display:flex;gap:4px;}
-.lb-btns button{background:transparent;border:1px solid var(--line2);color:var(--fg-d);width:22px;height:22px;cursor:none;font-size:.55rem;border-radius:6px;display:flex;align-items:center;justify-content:center;
-  transition:border-color .32s cubic-bezier(.32,.72,0,1),color .32s cubic-bezier(.32,.72,0,1),background-color .32s cubic-bezier(.32,.72,0,1),opacity .34s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);
+.lb-btns-left{display:flex;gap:8px;}
+/* 圆形、低调的填充式按钮：半透明冷灰底 + 极淡内描边，图标用细线 SVG，整体比原来的方框线框更柔和、更暗 */
+.lb-btns button{background:rgba(255,255,255,.045);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);color:rgba(150,155,162,.72);width:30px;height:30px;padding:0;cursor:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  transition:box-shadow .32s cubic-bezier(.32,.72,0,1),color .32s cubic-bezier(.32,.72,0,1),background-color .32s cubic-bezier(.32,.72,0,1),opacity .34s cubic-bezier(.4,0,.2,1),transform .34s cubic-bezier(.4,0,.2,1);
   -webkit-tap-highlight-color:transparent;outline:none;
   will-change:opacity,transform;
   opacity:0;transform:translateY(6px) scale(.88);}
+.lb-btns button svg{width:13px;height:13px;display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+@media (pointer:coarse){ .lb-btns button{width:34px;height:34px;} .lb-btns button svg{width:14px;height:14px;} }
 /* 灯箱落定后（JS 把 .lb-btns 设为 opacity:1）三个按钮依次浮现：← → ✕ */
 .lb-btns[style*="opacity: 1"] button{opacity:1;transform:none;
-  transition:border-color .32s cubic-bezier(.32,.72,0,1),color .32s cubic-bezier(.32,.72,0,1),background-color .32s cubic-bezier(.32,.72,0,1),
+  transition:box-shadow .32s cubic-bezier(.32,.72,0,1),color .32s cubic-bezier(.32,.72,0,1),background-color .32s cubic-bezier(.32,.72,0,1),
              opacity .5s cubic-bezier(.32,.72,0,1) var(--bd,0s),transform .6s cubic-bezier(.32,.72,0,1) var(--bd,0s);}
 #lbPrev{--bd:.16s}#lbNext{--bd:.22s}#lbClose{--bd:.28s}
 @media (prefers-reduced-motion:reduce){ .lb-btns button,.lb-btns[style*="opacity: 1"] button{transform:none;transition:opacity .2s linear;} }
@@ -937,9 +940,9 @@ body::after {
 }
 /* hover 只在真正有鼠标的设备上生效：触屏点一下后 :hover 会「粘住」 */
 @media (hover:hover) and (pointer:fine){
-  .lb-btns button:hover{border-color:var(--gold);color:var(--gold);}
+  .lb-btns button:hover{background:rgba(212,168,90,.10);box-shadow:inset 0 0 0 1px rgba(212,168,90,.16);color:rgba(212,168,90,.72);}
 }
-.lb-btns button:active{border-color:var(--gold);color:var(--gold);}
+.lb-btns button:active{background:rgba(212,168,90,.15);box-shadow:inset 0 0 0 1px rgba(212,168,90,.2);color:rgba(212,168,90,.8);transform:scale(.94);}
 /* mobile lightbox — phones only, tablets use desktop layout */
 @media(max-width:768px){
   /* 
@@ -961,7 +964,7 @@ body::after {
      修法：去掉 backdrop-filter（底色本来就近乎不透明，换成纯色 .965 观感一致），关闭时幕布淡出缩到 .2s，
      保证飞行图落地前幕布早已完全透明，落地交接时卡片下面什么都不再变化。 */
   .lb-bg{
-    background:rgba(3,2,1,.965);
+    background:rgba(2,3,4,.965);
     backdrop-filter:none;
     -webkit-backdrop-filter:none;
     opacity:0.001;
@@ -992,7 +995,7 @@ body::after {
   /* Text blocks use frosted glass cards to ensure clarity and readability. */
   .lb-side{
     width:100%;position:static;top:auto;transform:none;
-    background:rgba(10,9,8,.55);
+    background:rgba(9,10,12,.55);
     backdrop-filter:blur(12px) saturate(.8);
     -webkit-backdrop-filter:blur(12px) saturate(.8);
     border:1px solid rgba(52,48,40,.7);
@@ -1004,7 +1007,7 @@ body::after {
 /* ── loader overlay ── */
 #loader {
   position: fixed; inset: 0; z-index: 99999;
-  background: #111009;
+  background: #0e0f11;
   pointer-events: all;
   transition: opacity 1.1s cubic-bezier(.4,0,.2,1);
 }
@@ -1216,7 +1219,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 #panel .panel-topblur .tb::after{
   content:''; position:absolute; inset:0; pointer-events:none;
   bottom:12%;   /* y 方向略微缩短：暗雾在原高度的 88% 处就已淡尽 */
-  background:linear-gradient(to bottom, rgba(10,9,8,0.580) 0%, rgba(10,9,8,0.555) 12%, rgba(10,9,8,0.489) 25%, rgba(10,9,8,0.396) 38%, rgba(10,9,8,0.290) 50%, rgba(10,9,8,0.184) 62%, rgba(10,9,8,0.091) 75%, rgba(10,9,8,0.025) 88%, rgba(10,9,8,0.000) 100%);
+  background:linear-gradient(to bottom, rgba(9,10,12,0.580) 0%, rgba(9,10,12,0.555) 12%, rgba(9,10,12,0.489) 25%, rgba(9,10,12,0.396) 38%, rgba(9,10,12,0.290) 50%, rgba(9,10,12,0.184) 62%, rgba(9,10,12,0.091) 75%, rgba(9,10,12,0.025) 88%, rgba(9,10,12,0.000) 100%);
   -webkit-mask-image:var(--mh2,var(--mh)); mask-image:var(--mh2,var(--mh));
 }
 /* x 方向拉长：暗雾的左右羽化变短（左 150→110px，右 20→10px），横向覆盖更宽、与图片边缘对齐；仅桌面端，手机端沿用 --mh */
@@ -1249,7 +1252,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 #panelBody .gx-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:14px;row-gap:34px;align-items:start;margin-top:28px;padding-bottom:30px}
 #panelBody .gx-card{grid-column:var(--start,auto) / span var(--span,12);margin-top:var(--off,0px);box-shadow:none}   /* [fix] 去掉卡片外圈的黑色阴影（会在半透明的抽屉左缘压出色块） */
 #panelBody .gx-card img{object-position:center !important}
-#panelBody .gx-card .gx-veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:#070605;opacity:.2;border-radius:inherit}
+#panelBody .gx-card .gx-veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:#060708;opacity:.2;border-radius:inherit}
 #panelBody .gx-card[style*="--span:5"]{max-height:62vh}
 @media (max-width:900px){ #panelBody .gx-card{grid-column:auto / span var(--s2,12)} }
 @media (max-width:768px){
@@ -1269,7 +1272,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 }
 #panel .panel-head .panel-close::before{
   content:''; position:absolute; inset:-1px; border-radius:inherit; z-index:-1; pointer-events:none;
-  background:rgba(10,9,8,.58); opacity:0; transition:opacity .35s cubic-bezier(.32,.72,0,1);
+  background:rgba(9,10,12,.58); opacity:0; transition:opacity .35s cubic-bezier(.32,.72,0,1);
 }
 #panel .panel-head .panel-close.over-card::before{ opacity:1; }
 #panel.lb-hide .panel-head .panel-close{
@@ -1357,7 +1360,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 @media (min-width:769px){
   #panelShade{
     width:calc(var(--panel-w) + 320px);
-    background:linear-gradient(to right, rgba(10,9,8,0.0000) 0px, rgba(10,9,8,0.0001) 12px, rgba(10,9,8,0.0003) 24px, rgba(10,9,8,0.0011) 36px, rgba(10,9,8,0.0026) 48px, rgba(10,9,8,0.0050) 60px, rgba(10,9,8,0.0082) 72px, rgba(10,9,8,0.0126) 84px, rgba(10,9,8,0.0183) 96px, rgba(10,9,8,0.0252) 108px, rgba(10,9,8,0.0334) 120px, rgba(10,9,8,0.0429) 132px, rgba(10,9,8,0.0537) 144px, rgba(10,9,8,0.0658) 156px, rgba(10,9,8,0.0793) 168px, rgba(10,9,8,0.0939) 180px, rgba(10,9,8,0.1098) 192px, rgba(10,9,8,0.1266) 204px, rgba(10,9,8,0.1445) 216px, rgba(10,9,8,0.1633) 228px, rgba(10,9,8,0.1829) 240px, rgba(10,9,8,0.2030) 252px, rgba(10,9,8,0.2238) 264px, rgba(10,9,8,0.2450) 276px, rgba(10,9,8,0.2664) 288px, rgba(10,9,8,0.2880) 300px, rgba(10,9,8,0.3096) 312px, rgba(10,9,8,0.3310) 324px, rgba(10,9,8,0.3522) 336px, rgba(10,9,8,0.3730) 348px, rgba(10,9,8,0.3931) 360px, rgba(10,9,8,0.4127) 372px, rgba(10,9,8,0.4315) 384px, rgba(10,9,8,0.4494) 396px, rgba(10,9,8,0.4662) 408px, rgba(10,9,8,0.4821) 420px, rgba(10,9,8,0.4967) 432px, rgba(10,9,8,0.5102) 444px, rgba(10,9,8,0.5223) 456px, rgba(10,9,8,0.5331) 468px, rgba(10,9,8,0.5426) 480px, rgba(10,9,8,0.5508) 492px, rgba(10,9,8,0.5577) 504px, rgba(10,9,8,0.5634) 516px, rgba(10,9,8,0.5678) 528px, rgba(10,9,8,0.5710) 540px, rgba(10,9,8,0.5734) 552px, rgba(10,9,8,0.5749) 564px, rgba(10,9,8,0.5757) 576px, rgba(10,9,8,0.5759) 588px, rgba(10,9,8,0.5760) 600px, rgba(10,9,8,0.5760) 600px, rgba(10,9,8,0.5760) 4000px);
+    background:linear-gradient(to right, rgba(9,10,12,0.0000) 0px, rgba(9,10,12,0.0001) 12px, rgba(9,10,12,0.0003) 24px, rgba(9,10,12,0.0011) 36px, rgba(9,10,12,0.0026) 48px, rgba(9,10,12,0.0050) 60px, rgba(9,10,12,0.0082) 72px, rgba(9,10,12,0.0126) 84px, rgba(9,10,12,0.0183) 96px, rgba(9,10,12,0.0252) 108px, rgba(9,10,12,0.0334) 120px, rgba(9,10,12,0.0429) 132px, rgba(9,10,12,0.0537) 144px, rgba(9,10,12,0.0658) 156px, rgba(9,10,12,0.0793) 168px, rgba(9,10,12,0.0939) 180px, rgba(9,10,12,0.1098) 192px, rgba(9,10,12,0.1266) 204px, rgba(9,10,12,0.1445) 216px, rgba(9,10,12,0.1633) 228px, rgba(9,10,12,0.1829) 240px, rgba(9,10,12,0.2030) 252px, rgba(9,10,12,0.2238) 264px, rgba(9,10,12,0.2450) 276px, rgba(9,10,12,0.2664) 288px, rgba(9,10,12,0.2880) 300px, rgba(9,10,12,0.3096) 312px, rgba(9,10,12,0.3310) 324px, rgba(9,10,12,0.3522) 336px, rgba(9,10,12,0.3730) 348px, rgba(9,10,12,0.3931) 360px, rgba(9,10,12,0.4127) 372px, rgba(9,10,12,0.4315) 384px, rgba(9,10,12,0.4494) 396px, rgba(9,10,12,0.4662) 408px, rgba(9,10,12,0.4821) 420px, rgba(9,10,12,0.4967) 432px, rgba(9,10,12,0.5102) 444px, rgba(9,10,12,0.5223) 456px, rgba(9,10,12,0.5331) 468px, rgba(9,10,12,0.5426) 480px, rgba(9,10,12,0.5508) 492px, rgba(9,10,12,0.5577) 504px, rgba(9,10,12,0.5634) 516px, rgba(9,10,12,0.5678) 528px, rgba(9,10,12,0.5710) 540px, rgba(9,10,12,0.5734) 552px, rgba(9,10,12,0.5749) 564px, rgba(9,10,12,0.5757) 576px, rgba(9,10,12,0.5759) 588px, rgba(9,10,12,0.5760) 600px, rgba(9,10,12,0.5760) 600px, rgba(9,10,12,0.5760) 4000px);
   }
 }
 </style>
@@ -1440,8 +1443,8 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
         <img id="lbImg" src="" alt="artwork" decoding="async">
       </div>
       <div class="lb-btns">
-        <div class="lb-btns-left"><button type="button" id="lbPrev">←</button><button type="button" id="lbNext">→</button></div>
-        <button type="button" id="lbClose">✕</button>
+        <div class="lb-btns-left"><button type="button" id="lbPrev" aria-label="Previous"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8.8 3.2 5 7l3.8 3.8"/></svg></button><button type="button" id="lbNext" aria-label="Next"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5.2 3.2 9 7l-3.8 3.8"/></svg></button></div>
+        <button type="button" id="lbClose" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.8 3.8l6.4 6.4M10.2 3.8l-6.4 6.4"/></svg></button>
       </div>
     </div>
     <div class="lb-side" id="lbSide">
@@ -3325,6 +3328,22 @@ window._sceneState = {
   };
   var _swayInner = {x:0,y:0,z:0};
   var _swayOuter = {x:0,y:0,z:0};
+
+// ── 风致镜头（Wind-driven camera）──
+// 场景里的阵风（_miniWave）扫过画面中心时，镜头也被轻轻“带”一下：
+//   朝风向微微偏转 + 一点侧倾 + 镜头呼吸；用欠阻尼弹簧，所以会比石头慢半拍、过后有一两次很轻的回摆。
+// 想关掉：把 _WIND_CAM 改成 0。想更明显：1.5 ~ 2。系统开启“减少动态效果”时自动不启用。
+var _WIND_CAM = 1.0;
+var _windCamOK = true;
+try{ _windCamOK = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches); }catch(e){}
+var _wc  = { x:0, y:0, z:0, vx:0, vy:0, vz:0, f:0, vf:0 };
+var _wcV = new THREE.Vector3();
+var _wcQ = new THREE.Quaternion();
+function _wcSpring(pos, vel, tgt, w0, zeta, dt){
+  var a = w0*w0*(tgt - pos) - 2*zeta*w0*vel;
+  vel += a*dt;
+  return [pos + vel*dt, vel];
+}
 
   // ── 帧率无关的平滑系数 ──
   // 原写法 x += (target-x)*a 是“每帧”系数：刷新率越高，追得越快，晃动手感随显示器变化。
@@ -5345,7 +5364,7 @@ window._sceneState = {
       }
       // quote
       if(ax.quote){
-        html += '<div style="background:rgba(28,26,24,.78);border:1px solid #302d29;border-left:2px solid #8c6d38;border-radius:10px;padding:20px 22px;margin-bottom:20px">'
+        html += '<div style="background:rgba(26,28,31,.78);border:1px solid #302d29;border-left:2px solid #8c6d38;border-radius:10px;padding:20px 22px;margin-bottom:20px">'
           +'<p style="font-family:\'Playfair Display\',serif;font-style:italic;font-size:.98rem;color:#f0ece2;line-height:1.8;margin-bottom:8px">'+esc(ax.quote.text)+'</p>'
           +'<span style="font-family:Jost,sans-serif;font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:#4a4642">'+esc(ax.quote.cite)+'</span>'
           +'</div>';
@@ -5354,7 +5373,7 @@ window._sceneState = {
       if(ax.pills){
         html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">';
         ax.pills.forEach(function(p){
-          html += '<span style="background:rgba(28,26,24,.78);border:1px solid #302d29;border-radius:7px;padding:5px 14px;font-family:Jost,sans-serif;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:#a09893">'+esc(p)+'</span>';
+          html += '<span style="background:rgba(26,28,31,.78);border:1px solid #302d29;border-radius:7px;padding:5px 14px;font-family:Jost,sans-serif;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:#a09893">'+esc(p)+'</span>';
         });
         html += '</div>';
       }
@@ -5364,7 +5383,7 @@ window._sceneState = {
     if(sec.posts && sec.posts.length){
       html += '<div style="display:flex;flex-direction:column;gap:20px;margin-top:8px">';
       sec.posts.forEach(function(post){
-        html += '<article class="blog-art" lang="'+((window.I18N && window.I18N.lang) || 'zh-CN')+'" style="background:rgba(22,21,19,.82);border-radius:10px;padding:24px 26px">';
+        html += '<article class="blog-art" lang="'+((window.I18N && window.I18N.lang) || 'zh-CN')+'" style="background:rgba(20,22,25,.82);border-radius:10px;padding:24px 26px">';
         // meta
         html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">'
           +'<span style="font-family:\'JetBrains Mono\',\'Courier New\',monospace;font-weight:400;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:#4a4642">'+esc(post.date)+'</span>';
@@ -8249,6 +8268,37 @@ resetIdleTimer();
       _swayOuter.y += (_swayInner.y - _swayOuter.y) * _kSwOut;
       _swayOuter.z += (_swayInner.z - _swayOuter.z) * _kSwOut;
 
+      // ── 风致镜头：同一道阵风扫过画面中心（场景原点）时，镜头被轻轻带动 ──
+      var _wEnv = 0, _wTx = 0, _wTy = 0, _wTz = 0, _wTf = 0;
+      var _wv = (_WIND_CAM > 0 && _windCamOK && window._miniWave) ? window._miniWave() : null;
+      if(_wv){
+        var _wq = (0 - _wv.front) / _wv.width;                         // 画面中心相对波前的位置（与石头用同一套波形）
+        if(_wq > -3 && _wq < 3){
+          _wEnv = _wq > 0 ? Math.exp(-_wq*_wq*3.0) : Math.exp(-_wq*_wq*0.6);
+          _wcQ.copy(camera.quaternion).invert();
+          _wcV.set(_wv.dir.x, _wv.dir.y, _wv.dir.z).applyQuaternion(_wcQ);   // 风向换到相机坐标：x 右、y 上、z 朝向镜头
+          var _wAmp = _wEnv * Math.min(1.6, _wv.wind) * _WIND_CAM;
+          var _wBuf = (Math.sin(t*7.3) + Math.sin(t*11.9 + 1.7)) * 0.5;      // 阵风中极轻的抖动
+          _wTy = -_wcV.x * 0.0060 * _wAmp;                                   // 朝风吹去的方向偏转
+          _wTx =  _wcV.y * 0.0042 * _wAmp + _wBuf * 0.0005 * _wAmp;          // 上下方向偏转 + 抖动
+          _wTz = -_wcV.x * 0.0050 * _wAmp + _wBuf * 0.0007 * _wAmp;          // 侧倾 + 抖动
+          _wTf = 0.8 * _wAmp;                                                // 镜头略微“吸气”（FOV +0.8° 以内）
+        }
+      }
+      var _wDt = Math.min(_dtc, 0.05);
+      var _r;
+      _r = _wcSpring(_wc.x, _wc.vx, _wTx, 1.8, 0.42, _wDt); _wc.x = _r[0]; _wc.vx = _r[1];
+      _r = _wcSpring(_wc.y, _wc.vy, _wTy, 1.8, 0.42, _wDt); _wc.y = _r[0]; _wc.vy = _r[1];
+      _r = _wcSpring(_wc.z, _wc.vz, _wTz, 1.8, 0.42, _wDt); _wc.z = _r[0]; _wc.vz = _r[1];
+      _r = _wcSpring(_wc.f, _wc.vf, _wTf, 1.8, 0.55, _wDt); _wc.f = _r[0]; _wc.vf = _r[1];
+      // 聚焦某块石头 / 打开面板 / 入场动画期间淡出，避免和构图打架
+      var _wGate = _introProgress * panelSlowT * (1 - focusE);
+      if(_wGate > 0.001){
+        camera.rotateX(_wc.x * _wGate);
+        camera.rotateY(_wc.y * _wGate);
+        camera.rotateZ(_wc.z * _wGate);
+      }
+
       // Apply scaled by introProgress × panelSlowT — zero at start, full after landing
       var _swayMul = _introProgress * panelSlowT;
       camera.rotation.x += _swayOuter.x * _swayMul;
@@ -8260,7 +8310,7 @@ resetIdleTimer();
                  + _fovSway.ma * Math.sin(t * _fovSway.mf + _fovSway.p1)
                  + _vNoise(t * 0.038 + _vnSeeds[4]) * _fovSway.la * 0.18);
       _FOV_BASE = 55 - 8*focusE;                      // 聚焦时镜头收窄，更有长焦压缩感
-      _fovCurrent += ((_FOV_BASE + _dfov * 19.1 * _swayMul) - _fovCurrent) * _k120(0.028, _dtc);
+      _fovCurrent += ((_FOV_BASE + _dfov * 19.1 * _swayMul + _wc.f * _wGate) - _fovCurrent) * _k120(0.028, _dtc);
       camera.fov = _fovCurrent;
       camera.updateProjectionMatrix();
     }
@@ -13351,6 +13401,32 @@ document.addEventListener('keydown', e => {
   inner.addEventListener('pointerdown', stop, {passive:true});
   // 抽屉关闭时清理
   new MutationObserver(function(){ if(!panel.classList.contains('on')) stop(); }).observe(panel, {attributes:true, attributeFilter:['class']});
+})();
+</script>
+<script>
+/* ═══ 背景色相极慢漂移（冷灰底 ±4° / 饱和 ±2% / 周期约 6 分钟）
+   只改 --bg：作品图、金色强调、晶体都不受影响。
+   隐藏标签页时暂停；开启「减少动态效果」时保持静止。 ═══ */
+(function(){
+  try{
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var root=document.documentElement, H0=216, S0=10, L0=6.2, PERIOD=360000, T0=Date.now(), last='';
+    function hsl2hex(h,s,l){
+      s/=100; l/=100;
+      var a=s*Math.min(l,1-l);
+      function f(n){ var k=(n+h/30)%12, c=l-a*Math.max(-1,Math.min(k-3,Math.min(9-k,1)));
+        return Math.round(255*c).toString(16).padStart(2,'0'); }
+      return '#'+f(0)+f(8)+f(4);
+    }
+    function tick(){
+      if(document.hidden) return;
+      var ph=((Date.now()-T0)%PERIOD)/PERIOD*Math.PI*2;
+      var h=H0+4*Math.sin(ph), s=S0+2*Math.sin(ph*0.7+1.3);
+      var c=hsl2hex(h,s,L0);
+      if(c!==last){ last=c; root.style.setProperty('--bg',c); }
+    }
+    tick(); setInterval(tick,2000);
+  }catch(e){}
 })();
 </script>
 </body>
