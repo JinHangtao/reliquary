@@ -995,14 +995,18 @@ body::after {
   /* Text blocks use frosted glass cards to ensure clarity and readability. */
   .lb-side{
     width:100%;position:static;top:auto;transform:none;
-    background:rgba(9,10,12,.55);
+    /* 与灯箱按钮统一的审美：去掉明显的描边，改成半透明冷灰填充 + 极淡内描边，圆角加大呼应圆形按钮 */
+    background:rgba(255,255,255,.04);
     backdrop-filter:blur(12px) saturate(.8);
     -webkit-backdrop-filter:blur(12px) saturate(.8);
-    border:1px solid rgba(52,48,40,.7);
-    border-radius:12px;
-    padding:16px 18px 14px;
+    border:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
+    border-radius:18px;
+    padding:16px 20px 15px;
     transition:opacity .3s cubic-bezier(.4,0,.2,1);
   }
+  /* 文字卡片里那条短分隔线也一并调暗，不再比卡片外框更显眼 */
+  .lb-side .lb-rule{background:rgba(255,255,255,.08);}
 }
 /* ── loader overlay ── */
 #loader {
