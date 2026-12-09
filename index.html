@@ -4843,35 +4843,34 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   };
   setInterval(window._healGridImgs, 700);
 
-  // ── 收起 READ MORE 后的视口锚定 ──
-  // 问题：长帖展开后，用户滚到帖子底部点「COLLAPSE」，帖子瞬间变短，下面的内容整体上移，
-  //       用户被丢在后面某条帖子的中间。
-  // 做法：收起动画(.52s)期间，逐帧调整 panelInner 的 scrollTop，让这条帖子的顶部平滑滑到
-  //       固定标题栏的正下方；如果帖子顶部本来就在可视范围内，则什么都不动。
-  //       PC 与手机共用；用户中途滚动/触摸会立刻停止，不抢控制权。
-  function _anchorAfterCollapse(anchor){
+  // ── 收起 READ MORE 后的视口锚定（PC 横屏 / 手机竖屏共用同一套逻辑）──
+  // 直觉：你点的是「COLLAPSE」这个按钮，那它就应该留在手指/鼠标底下不动——
+  //       帖子正文从上方向按钮收拢，下一条帖子紧跟在按钮下面，不用再往回翻。
+  // 做法：收起动画(.52s)期间，每一帧反推 panelInner.scrollTop，让按钮在屏幕上的位置钉死；
+  //       只有当「收拢后的帖子顶部」会被固定标题栏盖住时，才让按钮顺滑地下沉一小段，
+  //       保证帖子的标题始终看得到。用户中途滚动/触摸会立刻交还控制权。
+  function _anchorAfterCollapse(btn, art, startY, finalY){
     var sc = document.getElementById('panelInner');
-    if(!sc || !anchor) return;
-    var head = sc.querySelector('.panel-head');
-    var GAP = 14;
-    function limitTop(){ return (head ? head.getBoundingClientRect().bottom : sc.getBoundingClientRect().top) + GAP; }
-    var a0 = anchor.getBoundingClientRect().top;
-    if(a0 >= limitTop() - 1) return;                 // 顶部已在视野内，保持原位
+    if(!sc || !btn) return;
     if(sc._clpRaf){ cancelAnimationFrame(sc._clpRaf); sc._clpRaf = 0; }
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    var DUR = reduce ? 1 : 520, t0 = performance.now();
+    var DUR = reduce ? 1 : 540, t0 = performance.now();
     var evs = ['wheel','touchstart','mousedown','keydown'];
+    var prevAnchor = sc.style.overflowAnchor;
+    sc.style.overflowAnchor = 'none';               // 关掉浏览器自带的滚动锚定，避免和我们逐帧修正打架
     function stop(){
       if(sc._clpRaf){ cancelAnimationFrame(sc._clpRaf); sc._clpRaf = 0; }
       evs.forEach(function(ev){ sc.removeEventListener(ev, stop, true); });
+      sc.style.overflowAnchor = prevAnchor;
     }
     evs.forEach(function(ev){ sc.addEventListener(ev, stop, {capture:true, passive:true}); });
     function step(now){
       var p = Math.min(1, (now - t0) / DUR);
-      var e = 1 - Math.pow(1 - p, 3);                // easeOutCubic，与收起动画节奏接近
-      var want = a0 + (limitTop() - a0) * e;         // 帖子顶部在视口中的目标位置
-      var cur  = anchor.getBoundingClientRect().top;
-      sc.scrollTop += (cur - want);
+      var e = 1 - Math.pow(1 - p, 3);                // easeOutCubic
+      var want = startY + (finalY - startY) * e;     // 按钮在屏幕上的目标位置
+      var cur  = btn.getBoundingClientRect().top;
+      var d = cur - want;
+      if(Math.abs(d) > 0.2) sc.scrollTop += d;
       if(p < 1){ sc._clpRaf = requestAnimationFrame(step); }
       else { stop(); }
     }
@@ -4892,16 +4891,32 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         if(!el || !self) return;
         var expanded = el.getAttribute('data-exp') === '1';
         if(expanded){
-          // Collapse: animate to scrollHeight first (needed for transition from auto),
-          // force reflow so the browser registers the starting point, then set target.
+          // ── 收起前先量好：按钮当前位置、收拢后「帖子顶部 → 按钮」的距离 ──
+          var sc   = document.getElementById('panelInner');
+          var art  = el.closest('.blog-art') || wrap || el;
+          var head = sc && sc.querySelector('.panel-head');
+          var startY = self.getBoundingClientRect().top;
+          var gap    = startY - el.getBoundingClientRect().bottom;      // 正文底 → 按钮 的固定间距
+          var bodyOff = el.getBoundingClientRect().top - art.getBoundingClientRect().top;
+          // 用一个绝对定位的隐形探针量出「收拢高度」(px)，不会触发布局变化，也就不会被浏览器夹住 scrollTop
+          var probe = document.createElement('div');
+          probe.style.cssText = 'position:absolute;left:0;top:0;width:0;visibility:hidden;pointer-events:none;'
+            + 'font-size:' + getComputedStyle(el).fontSize + ';height:' + colH;
+          el.parentNode.appendChild(probe);
+          var colPx = probe.offsetHeight;
+          probe.remove();
+          // Collapse: 先固定在展开高度，强制回流，再设目标高度，transition 才会生效
           el.style.maxHeight = el.scrollHeight + 'px';
-          el.getBoundingClientRect(); // force reflow
+          el.getBoundingClientRect();
+          var limitTop = (head ? head.getBoundingClientRect().bottom : (sc ? sc.getBoundingClientRect().top : 0)) + 14;
+          var finalOff = bodyOff + colPx + gap;                         // 收拢后：帖子顶部到按钮的距离
+          var finalY   = Math.max(startY, limitTop + finalOff);         // 帖子顶部不被标题栏盖住
+          // 开始收起
           el.style.maxHeight = colH;
           el.setAttribute('data-exp', '0');
           self.textContent = '\u2014 READ MORE';
           if(wrap) wrap.classList.remove('expanded');
-          // 收起后把这条帖子的顶部带回视野，避免停在下面一堆帖子的中间
-          _anchorAfterCollapse(el.closest('.blog-art') || wrap || el);
+          _anchorAfterCollapse(self, art, startY, finalY);
         } else {
           el.style.maxHeight = el.scrollHeight + 'px';
           el.setAttribute('data-exp', '1');
