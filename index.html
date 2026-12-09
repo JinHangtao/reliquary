@@ -4843,6 +4843,41 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   };
   setInterval(window._healGridImgs, 700);
 
+  // ── 收起 READ MORE 后的视口锚定 ──
+  // 问题：长帖展开后，用户滚到帖子底部点「COLLAPSE」，帖子瞬间变短，下面的内容整体上移，
+  //       用户被丢在后面某条帖子的中间。
+  // 做法：收起动画(.52s)期间，逐帧调整 panelInner 的 scrollTop，让这条帖子的顶部平滑滑到
+  //       固定标题栏的正下方；如果帖子顶部本来就在可视范围内，则什么都不动。
+  //       PC 与手机共用；用户中途滚动/触摸会立刻停止，不抢控制权。
+  function _anchorAfterCollapse(anchor){
+    var sc = document.getElementById('panelInner');
+    if(!sc || !anchor) return;
+    var head = sc.querySelector('.panel-head');
+    var GAP = 14;
+    function limitTop(){ return (head ? head.getBoundingClientRect().bottom : sc.getBoundingClientRect().top) + GAP; }
+    var a0 = anchor.getBoundingClientRect().top;
+    if(a0 >= limitTop() - 1) return;                 // 顶部已在视野内，保持原位
+    if(sc._clpRaf){ cancelAnimationFrame(sc._clpRaf); sc._clpRaf = 0; }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var DUR = reduce ? 1 : 520, t0 = performance.now();
+    var evs = ['wheel','touchstart','mousedown','keydown'];
+    function stop(){
+      if(sc._clpRaf){ cancelAnimationFrame(sc._clpRaf); sc._clpRaf = 0; }
+      evs.forEach(function(ev){ sc.removeEventListener(ev, stop, true); });
+    }
+    evs.forEach(function(ev){ sc.addEventListener(ev, stop, {capture:true, passive:true}); });
+    function step(now){
+      var p = Math.min(1, (now - t0) / DUR);
+      var e = 1 - Math.pow(1 - p, 3);                // easeOutCubic，与收起动画节奏接近
+      var want = a0 + (limitTop() - a0) * e;         // 帖子顶部在视口中的目标位置
+      var cur  = anchor.getBoundingClientRect().top;
+      sc.scrollTop += (cur - want);
+      if(p < 1){ sc._clpRaf = requestAnimationFrame(step); }
+      else { stop(); }
+    }
+    sc._clpRaf = requestAnimationFrame(step);
+  }
+
   function _bindCollapseButtons(root){
     var btns = root.querySelectorAll('[data-clp-body]');
     btns.forEach(function(btn){
@@ -4865,6 +4900,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           el.setAttribute('data-exp', '0');
           self.textContent = '\u2014 READ MORE';
           if(wrap) wrap.classList.remove('expanded');
+          // 收起后把这条帖子的顶部带回视野，避免停在下面一堆帖子的中间
+          _anchorAfterCollapse(el.closest('.blog-art') || wrap || el);
         } else {
           el.style.maxHeight = el.scrollHeight + 'px';
           el.setAttribute('data-exp', '1');
