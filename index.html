@@ -10273,7 +10273,7 @@ function _mxPick(dir){
     p.out[id] = { delay:[0,30,60][i], dur:[260,240,300][i], dx: -dir * (2 + f.dx * .25) * e.dx, dy: -[5,4,6][i], blur:[2.5,2,2][i] };
     p.in[id]  = { delay: f.gap[i] * j(), dur: f.dur[i] * j(), dx: dir * f.dx * e.dx * j(), dy: f.dy * e.dy * j(),
                   blur: f.blur * e.bl * j(), sc: (id === 'lbTitle' ? f.sc : 1), ease: f.ease,
-                  ls: (id === 'lbTitle') ? [.06 + f.ls, .06] : (id === 'lbEn' ? [.30 + f.ls * 2, .22] : null) };
+                  ls: null };   // 不再做字距动画：字距变化会让标题/英文名折行数在动画中途来回变，整栏跟着上下蹦
   });
   return p;
 }
@@ -10333,7 +10333,6 @@ function _mxIn(title, en, desc, tok){
       var tf = 'translate(' + o.dx + 'px,' + o.dy + 'px)' + (o.sc !== 1 ? ' scale(' + o.sc + ')' : '');
       var from = { opacity:0, transform: tf, filter:'blur(' + o.blur + 'px)' };
       var to   = { opacity:1, transform:'none', filter:'blur(0px)' };
-      if(o.ls){ from.letterSpacing = o.ls[0] + 'em'; to.letterSpacing = o.ls[1] + 'em'; }
       _MX.anims.push(el.animate([from, to], { duration:o.dur, delay:o.delay, easing:o.ease, fill:'backwards' }));
       longest = Math.max(longest, o.delay + o.dur);
     });
