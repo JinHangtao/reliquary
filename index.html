@@ -9525,12 +9525,21 @@ function _lbFitSide(){
   if(!side || side.style.position === 'static') return;   // 图上文下的横图布局不在此处理
   side.classList.remove('lb-fit'); side.style.width = ''; side.style.transform = '';
   var M = 16, vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  var r = side.getBoundingClientRect();
+  // 量位置时扣掉切图滑动动画带来的 translate，否则滑动途中会误判"文字超出屏幕"
+  var _rc = function(){
+    var q = side.getBoundingClientRect(), ox = 0, oy = 0;
+    try{
+      var tr = getComputedStyle(side).translate;
+      if(tr && tr !== 'none'){ var m = tr.split(' '); ox = parseFloat(m[0]) || 0; oy = parseFloat(m[1]) || 0; }
+    }catch(e){}
+    return { left:q.left - ox, right:q.right - ox, top:q.top - oy, bottom:q.bottom - oy, width:q.width };
+  };
+  var r = _rc();
   if(!r.width) return;
   if(r.right > vw - M){
     side.classList.add('lb-fit');
     side.style.width = Math.max(80, Math.floor(vw - M - r.left)) + 'px';
-    r = side.getBoundingClientRect();
+    r = _rc();
   }
   if(r.bottom > vh - M){
     var dy = Math.min(r.bottom - (vh - M), Math.max(0, r.top - M));
@@ -10329,6 +10338,47 @@ function _mxIn(title, en, desc, tok){
   }, wait));
 }
 
+// ══ 切图时的布局衔接（FLIP）══
+// 每张图宽高不同 → 换图那一刻 .lb-col 宽度 / 图片高度瞬间改变，导致：
+//   ① 旁边的文字栏（还在淡出）被"拦腰"瞬移到新位置；② ← → ✕ 三个按钮瞬间跳到新的图片宽度处。
+// 做法：布局改变前量一次位置，布局改变后再量一次，用 CSS 独立属性 translate 把元素从旧位置平滑滑到新位置
+// （translate 与 transform 叠加，不会打架）。滑动中途再切图，则从"此刻看到的位置"接着滑，不会跳。
+var _LB_FLIP_IDS = ['lbSide','lbPrev','lbNext','lbClose'];
+var _LB_FLIP_DELAY = { lbSide:0, lbPrev:0, lbNext:40, lbClose:80 };
+var _lbFlipAnims = [];
+function _lbFlipOK(){
+  try{ return !!(window.CSS && CSS.supports && CSS.supports('translate','1px 1px')) && !_lbReduced(); }catch(e){ return false; }
+}
+function _lbFlipCancel(){
+  _lbFlipAnims.forEach(function(a){ try{ a.cancel(); }catch(e){} });
+  _lbFlipAnims = [];
+}
+function _lbFlipSnap(){
+  if(!_lbFlipOK()) return null;
+  var snap = _LB_FLIP_IDS.map(function(id){
+    var el = document.getElementById(id);
+    if(!el) return null;
+    var r = el.getBoundingClientRect();           // 含正在进行的 translate：取的是"此刻看到的位置"
+    return { el:el, id:id, x:r.left, y:r.top };
+  }).filter(Boolean);
+  _lbFlipCancel();                                // 之后量"新位置"时不能带着旧动画
+  return snap;
+}
+function _lbFlipPlay(snap){
+  if(!snap) return;
+  snap.forEach(function(sn){
+    var r = sn.el.getBoundingClientRect();
+    var dx = sn.x - r.left, dy = sn.y - r.top;
+    if(Math.abs(dx) < .5 && Math.abs(dy) < .5) return;
+    try{
+      var a = sn.el.animate(
+        [{ translate: dx.toFixed(2) + 'px ' + dy.toFixed(2) + 'px' }, { translate: '0px 0px' }],
+        { duration: 620, delay: _LB_FLIP_DELAY[sn.id] || 0, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+      _lbFlipAnims.push(a);
+    }catch(e){}
+  });
+}
+
 function _lbShow(idx, opening){
   _lbStop();
   _lbCancelAnim();
@@ -10340,6 +10390,7 @@ function _lbShow(idx, opening){
     if(_pa > -1 && _pb > -1 && _pl > 1){ _dir = (((_pb - _pa + _pl) % _pl) <= _pl / 2) ? 1 : -1; }
   }
   window._lbLastShown = idx;
+  if(opening) _lbFlipCancel();
   if(window._lbResetZoom) window._lbResetZoom(true);
   var d    = _lbMeta[idx] || {title:'',en:'',desc:''};
   var el   = document.querySelector('[data-lbidx="'+idx+'"]');
@@ -10425,9 +10476,11 @@ function _lbShow(idx, opening){
     if(_lbPre !== pre || tok !== _lbTok) return;
     pre.onload = null; pre.onerror = null;
     src = pre.currentSrc || pre.src;   // 若走了重试地址，用真正加载成功的那个
+    var _snap = (!opening && _lbIsOn) ? _lbFlipSnap() : null;   // 布局改变前先记下文字栏与三个按钮的位置
     commit();
     if(window.innerWidth > 768) layoutDesktop(pre.naturalWidth, pre.naturalHeight);
     _lbFitSide();
+    if(_snap) _lbFlipPlay(_snap);                               // 再从旧位置平滑滑到新位置
     afterLayout();
   }
 
