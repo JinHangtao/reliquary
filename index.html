@@ -881,7 +881,7 @@ body::after {
 /* 默认透明：JS 只通过内联 opacity 显示它。否则首次打开时计算值是 1，会触发一次 1→0 的 .3s 过渡，卡片底色/边框闪一下 */
 .lb-side{opacity:0;}
 .lb-idx{font-family:'Jost',sans-serif;font-weight:400;font-size:.52rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-.lb-title{font-family:'ZCOOL QingKe HuangYou',serif;font-size:1.45rem;color:var(--cream);letter-spacing:.06em;line-height:1.25;margin-bottom:5px}
+.lb-title{transform-origin:left center;font-family:'ZCOOL QingKe HuangYou',serif;font-size:1.45rem;color:var(--cream);letter-spacing:.06em;line-height:1.25;margin-bottom:5px}
 .lb-en{font-family:'Jost',sans-serif;font-weight:300;font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--fg-d);margin-bottom:8px}
 .lb-rule{height:1px;background:var(--line2);margin-bottom:16px}
 .lb-desc{font-family:'Jost',sans-serif;font-weight:300;font-size:.67rem;line-height:2.1;color:var(--fg-d);letter-spacing:.04em;white-space:pre-line}
@@ -10237,70 +10237,95 @@ window._lbRefreshText = function(sec){
 // ══ 切图文字过渡（低调版：整块柔和交叠，不拆字）══
 // 旧文字：轻轻上浮 + 微虚化 + 淡出；新文字：自下方缓缓浮起，由虚到清。
 // 标题 / 英文名 / 正文的位移、时长、延迟各有一点点不同，像是依次被"唤醒"，而不是同时硬换。
-var _MX = { timers: [], anims: [], phase: 'idle', outEnd: 0, rule: null };
-var _MX_P = {
-  lbTitle: { out:{delay:0,   dur:260, dy:-5, blur:2.5},
-             in: {delay:0,   dur:820, dy:10, blur:4,   ease:'cubic-bezier(.22,1,.36,1)'} },
-  lbEn:    { out:{delay:30,  dur:240, dy:-4, blur:2},
-             in: {delay:110, dur:900, dy:6,  blur:3,   ease:'cubic-bezier(.22,1,.36,1)', ls:[.30,.22]} },
-  lbDesc:  { out:{delay:60,  dur:300, dy:-6, blur:2},
-             in: {delay:210, dur:1000,dy:8,  blur:3.5, ease:'cubic-bezier(.19,1,.22,1)'} }
-};
+var _MX = { timers: [], anims: [], phase: 'idle', outEnd: 0, rule: null, last: -1, cur: null };
+// 每次切图从几套"同一家族、略有不同"的参数里挑一套（绝不连续两次相同），再叠加极小的随机抖动，
+// 所以相邻两个项目的文字入场永远不会一模一样；同时感知切换方向：下一张 → 文字从右侧微微漂入，上一张 → 从左侧。
+var _MX_IDS = ['lbTitle','lbEn','lbDesc'];
+// dy 纵向起点 / dx 横向漂移 / blur 虚化 / sc 标题起始缩放 / ls 标题字距起点偏移(em) / gap 三行错开 / dur 三行时长 / rule 分隔线收缩幅度
+var _MX_FL = [
+  { dy:10, dx:3,  blur:4,   sc:1,    ls:0,     gap:[0,110,210], dur:[820,900,1000],  ease:'cubic-bezier(.22,1,.36,1)', rule:.45 },  // 缓升
+  { dy:6,  dx:11, blur:5,   sc:1,    ls:.02,   gap:[0,100,200], dur:[880,940,1040],  ease:'cubic-bezier(.16,1,.3,1)',  rule:.30 },  // 横漂
+  { dy:-7, dx:4,  blur:3.5, sc:.985, ls:-.015, gap:[0,120,230], dur:[900,860,1060],  ease:'cubic-bezier(.25,1,.5,1)',  rule:.60 },  // 自上轻落
+  { dy:8,  dx:6,  blur:2.5, sc:1,    ls:0,     gap:[0,70,140],  dur:[700,780,880],   ease:'cubic-bezier(.22,1,.36,1)', rule:.50 },  // 紧凑
+  { dy:5,  dx:2,  blur:7,   sc:1.01, ls:.03,   gap:[0,150,300], dur:[980,1000,1120], ease:'cubic-bezier(.19,1,.22,1)', rule:.35 }   // 雾化舒展
+];
+// 三行各自再差一点：标题最明显，英文名最轻，正文居中
+var _MX_EL = { lbTitle:{dy:1, dx:1, bl:1}, lbEn:{dy:.65, dx:.8, bl:.75}, lbDesc:{dy:.85, dx:.65, bl:.9} };
+function _mxPick(dir){
+  var n = _MX_FL.length, k;
+  do { k = Math.floor(Math.random() * n); } while(k === _MX.last && n > 1);
+  _MX.last = k;
+  var f = _MX_FL[k];
+  var j = function(){ return .92 + Math.random() * .16; };
+  var p = { rule: f.rule * (.9 + Math.random() * .2), out:{}, in:{} };
+  _MX_IDS.forEach(function(id, i){
+    var e = _MX_EL[id];
+    // 旧文字：朝"来时的反方向"轻轻退出，和图片的切换方向呼应
+    p.out[id] = { delay:[0,30,60][i], dur:[260,240,300][i], dx: -dir * (2 + f.dx * .25) * e.dx, dy: -[5,4,6][i], blur:[2.5,2,2][i] };
+    p.in[id]  = { delay: f.gap[i] * j(), dur: f.dur[i] * j(), dx: dir * f.dx * e.dx * j(), dy: f.dy * e.dy * j(),
+                  blur: f.blur * e.bl * j(), sc: (id === 'lbTitle' ? f.sc : 1), ease: f.ease,
+                  ls: (id === 'lbTitle') ? [.06 + f.ls, .06] : (id === 'lbEn' ? [.30 + f.ls * 2, .22] : null) };
+  });
+  return p;
+}
 function _mxClear(){ _MX.timers.forEach(clearTimeout); _MX.timers = []; }
 function _mxCancelAnims(){ _MX.anims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); _MX.anims = []; }
 function _mxReset(){
   _mxClear(); _mxCancelAnims(); _MX.phase = 'idle';
   if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} _MX.rule = null; }
 }
-// 分隔线：随文字轻轻收一下再舒展
-function _mxRule(total){
+// 分隔线：随文字轻轻收一下再舒展（收缩幅度每次略不同）
+function _mxRule(total, depth){
   var rule = document.querySelector('#lbSide .lb-rule');
   if(!rule || !rule.animate) return;
   if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} }
+  var d = depth || .45;
   _MX.rule = rule.animate([
-    { transform:'scaleX(1)',   opacity:1 },
-    { transform:'scaleX(.45)', opacity:.35, offset:.3 },
-    { transform:'scaleX(.45)', opacity:.35, offset:.42 },
-    { transform:'scaleX(1)',   opacity:1 }
+    { transform:'scaleX(1)', opacity:1 },
+    { transform:'scaleX(' + d + ')', opacity:.35, offset:.3 },
+    { transform:'scaleX(' + d + ')', opacity:.35, offset:.42 },
+    { transform:'scaleX(1)', opacity:1 }
   ], { duration: total, easing: 'cubic-bezier(.32,.72,0,1)' });
 }
-// 旧文字：上浮、虚化、淡出（结束后保持透明，等新文字接上）
+// 旧文字：漂开、虚化、淡出（结束后保持透明，等新文字接上）
 function _mxOut(){
   if(_MX.phase === 'out') return;          // 连点切图：已经在淡出，不重复起动画
   _mxClear();
+  var cur = _MX.cur || _mxPick(1);
   var end = 0;
-  ['lbTitle','lbEn','lbDesc'].forEach(function(id){
-    var el = document.getElementById(id), o = _MX_P[id].out;
-    var a = el.animate([{ opacity:0, transform:'translateY(' + o.dy + 'px)', filter:'blur(' + o.blur + 'px)' }],
+  _MX_IDS.forEach(function(id){
+    var el = document.getElementById(id), o = cur.out[id];
+    var a = el.animate([{ opacity:0, transform:'translate(' + o.dx + 'px,' + o.dy + 'px)', filter:'blur(' + o.blur + 'px)' }],
       { duration:o.dur, delay:o.delay, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });   // 只写终点：起点取当前状态，连点时不跳
     _MX.anims.push(a);
     end = Math.max(end, o.delay + o.dur);
   });
   _MX.phase = 'out';
   _MX.outEnd = Date.now() + end;
-  _mxRule(end + 700);
+  _mxRule(end + 700, cur.rule);
 }
-// 新文字：等旧文字淡完 → 换内容（此刻不可见，顺便重新量版）→ 依次浮起变清晰
+// 新文字：等旧文字淡完 → 换内容（此刻不可见，顺便重新量版）→ 依次漂入、由虚到清
 function _mxIn(title, en, desc, tok){
   var wait = Math.max(0, _MX.outEnd - Date.now());
   _MX.timers.push(setTimeout(function(){
     if(tok !== _lbTok || !_lbIsOn) return;
+    var cur = _MX.cur || _mxPick(1);
     var vals = { lbTitle: title, lbEn: en, lbDesc: desc };
     _mxCancelAnims();
-    Object.keys(vals).forEach(function(id){
-      var el = document.getElementById(id), o = _MX_P[id].in;
-      el.textContent = vals[id];
-    });
+    _MX_IDS.forEach(function(id){ document.getElementById(id).textContent = vals[id]; });
     _lbFitSide();
-    Object.keys(vals).forEach(function(id){
-      var el = document.getElementById(id), o = _MX_P[id].in;
-      var from = { opacity:0, transform:'translateY(' + o.dy + 'px)', filter:'blur(' + o.blur + 'px)' };
+    var longest = 0;
+    _MX_IDS.forEach(function(id){
+      var el = document.getElementById(id), o = cur.in[id];
+      var tf = 'translate(' + o.dx + 'px,' + o.dy + 'px)' + (o.sc !== 1 ? ' scale(' + o.sc + ')' : '');
+      var from = { opacity:0, transform: tf, filter:'blur(' + o.blur + 'px)' };
       var to   = { opacity:1, transform:'none', filter:'blur(0px)' };
-      if(o.ls){ from.letterSpacing = o.ls[0] + 'em'; to.letterSpacing = o.ls[1] + 'em'; }   // 英文名字距从略松收紧到正常
+      if(o.ls){ from.letterSpacing = o.ls[0] + 'em'; to.letterSpacing = o.ls[1] + 'em'; }
       _MX.anims.push(el.animate([from, to], { duration:o.dur, delay:o.delay, easing:o.ease, fill:'backwards' }));
+      longest = Math.max(longest, o.delay + o.dur);
     });
     _MX.phase = 'in';
-    _MX.timers.push(setTimeout(function(){ if(_MX.phase === 'in') _MX.phase = 'idle'; }, 1300));
+    _MX.timers.push(setTimeout(function(){ if(_MX.phase === 'in') _MX.phase = 'idle'; }, longest + 100));
   }, wait));
 }
 
@@ -10308,6 +10333,13 @@ function _lbShow(idx, opening){
   _lbStop();
   _lbCancelAnim();
   var tok = ++_lbTok;
+  // 切换方向：沿 _lbSibs 环形顺序判断是"下一张"还是"上一张"，供文字过渡呼应图片的去向
+  var _dir = 1;
+  if(!opening && window._lbLastShown != null){
+    var _pa = _lbSibs.indexOf(window._lbLastShown), _pb = _lbSibs.indexOf(idx), _pl = _lbSibs.length;
+    if(_pa > -1 && _pb > -1 && _pl > 1){ _dir = (((_pb - _pa + _pl) % _pl) <= _pl / 2) ? 1 : -1; }
+  }
+  window._lbLastShown = idx;
   if(window._lbResetZoom) window._lbResetZoom(true);
   var d    = _lbMeta[idx] || {title:'',en:'',desc:''};
   var el   = document.querySelector('[data-lbidx="'+idx+'"]');
@@ -10321,7 +10353,7 @@ function _lbShow(idx, opening){
   img.classList.remove('lb-fadein');
   img.style.opacity = '0';
   var _mxOn = !opening && !_lbReduced() && side.style.opacity === '1' && !!document.getElementById('lbTitle').textContent;
-  if(_mxOn){ _mxOut(); }
+  if(_mxOn){ _MX.cur = _mxPick(_dir); _mxOut(); }
   else { _mxReset(); side.style.opacity = '0'; }
 
   // 80ms 后没回来就显示 spinner
