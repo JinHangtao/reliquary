@@ -10284,18 +10284,26 @@ function _mxReset(){
   _mxClear(); _mxCancelAnims(); _MX.phase = 'idle';
   if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} _MX.rule = null; }
 }
-// 分隔线：随文字轻轻收一下再舒展（收缩幅度每次略不同）
-function _mxRule(total, depth){
-  var rule = document.querySelector('#lbSide .lb-rule');
+// 分隔线：节奏与文字完全同步——不再自己「收缩 + 变暗」演独角戏。
+// 退场：和英文名同一拍，同样轻轻漂开、淡出；入场：落在英文名与正文之间，用同一条缓动曲线、同样的漂移方向浮现，
+// 仅带一点点横向舒展（起点 .65~.8 倍宽），幅度远小于以前。
+function _mxRuleOut(o){
+  var rule = document.getElementById('lbRule');
   if(!rule || !rule.animate) return;
   if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} }
-  var d = depth || .45;
+  _MX.rule = rule.animate([{ opacity:0, transform:'translate(' + o.dx + 'px,' + o.dy + 'px) scaleX(.85)' }],
+    { duration:o.dur, delay:o.delay, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });
+}
+function _mxRuleIn(o, depth, delay){
+  var rule = document.getElementById('lbRule');
+  if(!rule || !rule.animate) return 0;
+  if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} }
+  var sx = .5 + (depth || .45) * .5;
   _MX.rule = rule.animate([
-    { transform:'scaleX(1)', opacity:1 },
-    { transform:'scaleX(' + d + ')', opacity:.35, offset:.3 },
-    { transform:'scaleX(' + d + ')', opacity:.35, offset:.42 },
-    { transform:'scaleX(1)', opacity:1 }
-  ], { duration: total, easing: 'cubic-bezier(.32,.72,0,1)' });
+    { opacity:0, transform:'translate(' + o.dx + 'px,' + o.dy + 'px) scaleX(' + sx.toFixed(3) + ')' },
+    { opacity:1, transform:'none' }
+  ], { duration:o.dur, delay:delay, easing:o.ease, fill:'backwards' });
+  return delay + o.dur;
 }
 // 旧文字：漂开、虚化、淡出（结束后保持透明，等新文字接上）
 function _mxOut(){
@@ -10312,7 +10320,7 @@ function _mxOut(){
   });
   _MX.phase = 'out';
   _MX.outEnd = Date.now() + end;
-  _mxRule(end + 700, cur.rule);
+  _mxRuleOut(cur.out.lbEn);   // 横条与英文名同一拍退场
 }
 // 新文字：等旧文字淡完 → 换内容（此刻不可见，顺便重新量版）→ 依次漂入、由虚到清
 function _mxIn(title, en, desc, tok){
@@ -10322,6 +10330,7 @@ function _mxIn(title, en, desc, tok){
     var cur = _MX.cur || _mxPick(1);
     var vals = { lbTitle: title, lbEn: en, lbDesc: desc };
     _mxCancelAnims();
+    if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} _MX.rule = null; }
     // 换文字会改变文字栏高度：竖图时文字栏以中线定位（标题随之上下蹦），横图时整个灯箱内容会重新居中（图与按钮跟着蹦）。
     // 换字前量一次、换字后量一次，把它们从"原来看到的位置"平滑滑到新位置，标题就沿着一条线轻轻落位，不再突跳。
     // 标题 / 英文名行数变化时，横条和下方文字也会被顶下或收回：一并纳入，让它们和文字同步柔和滑到新位置，而不是瞬跳
@@ -10338,6 +10347,9 @@ function _mxIn(title, en, desc, tok){
       _MX.anims.push(el.animate([from, to], { duration:o.dur, delay:o.delay, easing:o.ease, fill:'backwards' }));
       longest = Math.max(longest, o.delay + o.dur);
     });
+    // 横条：入场时机取英文名与正文之间，缓动/时长/漂移方向与英文名一致
+    var _oe = cur.in.lbEn, _od = cur.in.lbDesc;
+    longest = Math.max(longest, _mxRuleIn(_oe, cur.rule, (_oe.delay + _od.delay) / 2));
     _MX.phase = 'in';
     _MX.timers.push(setTimeout(function(){ if(_MX.phase === 'in') _MX.phase = 'idle'; }, longest + 100));
   }, wait));
