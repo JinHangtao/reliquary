@@ -877,7 +877,7 @@ body::after {
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.22),0 0 0 .5px rgba(255,255,255,.06);
   animation:lbBreath 2.2s cubic-bezier(.37,0,.63,1) infinite alternate;will-change:transform,opacity;}
 @keyframes lbBreath{from{transform:scale(.88);opacity:.4;}to{transform:scale(1.04);opacity:1;}}
-.lb-side{width:188px;flex-shrink:0;padding-bottom:0;position:absolute;left:calc(100% + 32px);top:78%;transform:translateY(-50%);transition:none;}
+.lb-side{width:188px;flex-shrink:0;padding-bottom:0;position:absolute;left:calc(100% + 32px);top:calc(78% - 100px);transform:none;transition:none;}
 /* 默认透明：JS 只通过内联 opacity 显示它。否则首次打开时计算值是 1，会触发一次 1→0 的 .3s 过渡，卡片底色/边框闪一下 */
 .lb-side{opacity:0;}
 .lb-idx{font-family:'Jost',sans-serif;font-weight:400;font-size:.52rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
@@ -892,6 +892,7 @@ body::after {
   /* 横图：文字在图片下方（JS 把 #lbSide 设为 position:static）→ 只展示 3 行 */
   .lb-side[style*="position: static"] .lb-desc{-webkit-line-clamp:3;line-clamp:3;max-width:min(100%,520px);line-height:1.8}
   .lb-side[style*="position: static"] .lb-title{font-size:1.25rem}
+  .lb-side[style*="position: static"] .lb-desc{min-height:5.4em}   /* 预留 3 行：正文行数变化不再改变整体高度 */
   .lb-side[style*="position: static"] .lb-en{margin-bottom:6px}
   .lb-side[style*="position: static"] .lb-rule{margin-bottom:10px}
   /* 检测到文字栏会超出屏幕 → JS 加 .lb-fit：栏宽收窄，取消行数限制，用更多行展示全部文字 */
@@ -9543,7 +9544,7 @@ function _lbFitSide(){
   }
   if(r.bottom > vh - M){
     var dy = Math.min(r.bottom - (vh - M), Math.max(0, r.top - M));
-    if(dy > 0) side.style.transform = 'translateY(calc(-50% - ' + Math.round(dy) + 'px))';
+    if(dy > 0) side.style.transform = 'translateY(-' + Math.round(dy) + 'px)';
   }
 }
 window.addEventListener('resize', function(){ if(window._lbIsOn || (typeof _lbIsOn !== 'undefined' && _lbIsOn)) _lbFitSide(); }, {passive:true});
@@ -10458,17 +10459,20 @@ function _lbShow(idx, opening){
 
   var _tries = 0;
 
-  function layoutDesktop(nw, nh){
+  function layoutDesktop(nw, nh, freezeSide){
     var lbImgEl  = document.getElementById('lbImg');
     var lbImgBox = document.getElementById('lbImgBox');
     var lbColEl  = document.querySelector('.lb-col');
     var lbSideEl = document.getElementById('lbSide');
+    var _keepSide = !!(freezeSide && lbSideEl && lbSideEl.style.position !== 'static' && !(nw && nh && nw > nh));
+    var _kw = _keepSide ? lbSideEl.style.width : '', _kt = _keepSide ? lbSideEl.style.transform : '';
     // 先复位，再按横/竖图重新设定
     lbImgEl.style.width=''; lbImgEl.style.maxWidth=''; lbImgEl.style.maxHeight=''; lbImgEl.style.objectFit='';
     if(lbImgBox) lbImgBox.style.width='';
     if(lbColEl)  lbColEl.style.width='';
     if(lbSideEl){ lbSideEl.style.position=''; lbSideEl.style.transform='';
-      lbSideEl.style.left=''; lbSideEl.style.top=''; lbSideEl.style.width=''; lbSideEl.style.marginTop=''; }
+      lbSideEl.style.left=''; lbSideEl.style.top=''; lbSideEl.style.width=''; lbSideEl.style.marginTop='';
+      if(_keepSide){ lbSideEl.style.width=_kw; lbSideEl.style.transform=_kt; } }
     if(nw && nh && nw > nh){
       lbImgEl.style.width='auto'; lbImgEl.style.maxWidth='78vw';
       lbImgEl.style.maxHeight='72vh'; lbImgEl.style.objectFit='contain';
@@ -10485,8 +10489,8 @@ function _lbShow(idx, opening){
     src = pre.currentSrc || pre.src;   // 若走了重试地址，用真正加载成功的那个
     var _snap = (!opening && _lbIsOn) ? _lbFlipSnap() : null;   // 布局改变前先记下文字栏与三个按钮的位置
     commit();
-    if(window.innerWidth > 768) layoutDesktop(pre.naturalWidth, pre.naturalHeight);
-    _lbFitSide();
+    if(window.innerWidth > 768) layoutDesktop(pre.naturalWidth, pre.naturalHeight, _mxOn);
+    if(!_mxOn) _lbFitSide();   // 文字待换时（旧文字正在淡出）不重排，换字后 _mxIn 会重新适配
     if(_snap) _lbFlipPlay(_snap);                               // 再从旧位置平滑滑到新位置
     afterLayout();
   }
