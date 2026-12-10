@@ -1456,7 +1456,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
       <p class="lb-idx"     id="lbIdx"></p>
       <h3 class="lb-title" id="lbTitle"></h3>
       <p class="lb-en"      id="lbEn"></p>
-      <div class="lb-rule"></div>
+      <div class="lb-rule" id="lbRule"></div>
       <p class="lb-desc"    id="lbDesc"></p>
     </div>
   </div>
@@ -10324,7 +10324,8 @@ function _mxIn(title, en, desc, tok){
     _mxCancelAnims();
     // 换文字会改变文字栏高度：竖图时文字栏以中线定位（标题随之上下蹦），横图时整个灯箱内容会重新居中（图与按钮跟着蹦）。
     // 换字前量一次、换字后量一次，把它们从"原来看到的位置"平滑滑到新位置，标题就沿着一条线轻轻落位，不再突跳。
-    var _fs = _lbFlipSnap(['lbSide','lbImgBox','lbPrev','lbNext','lbClose']);
+    // 标题 / 英文名行数变化时，横条和下方文字也会被顶下或收回：一并纳入，让它们和文字同步柔和滑到新位置，而不是瞬跳
+    var _fs = _lbFlipSnap(['lbSide','lbImgBox','lbPrev','lbNext','lbClose','lbEn','lbRule','lbDesc']);
     _MX_IDS.forEach(function(id){ document.getElementById(id).textContent = vals[id]; });
     _lbFitSide();
     if(_fs) _lbFlipPlay(_fs, 700, true);
