@@ -980,7 +980,7 @@ body::after {
   /* ── 内容层：入场上浮，退场自动还原（remove .on 触发） ── */
   .lb{align-items:center;overflow:visible;justify-content:center;}
   .lb-wrap{
-    flex-direction:column;gap:16px;max-width:95vw;align-items:center;padding:20px 0;margin-top:0;
+    flex-direction:column;gap:16px;width:95vw;max-width:95vw;align-items:center;padding:20px 0;margin-top:0;
     overflow:visible;max-height:95dvh;
   }
   .lb-img{
@@ -9520,7 +9520,24 @@ function _lbEndClip(img){
 // 灯箱文字介绍「出屏检测」（仅电脑端、文字在图片右侧的布局）：
 // 量一下文字栏的真实位置，右边超出屏幕 → 收窄栏宽并改成更多行展示全部文字；
 // 下方超出屏幕 → 整体上移。文字栏此时还是透明的，用户看不到调整过程。
+// 手机竖屏：按本组里最长的文字给三行文字预留高度，切图时外框高度保持不变
+function _lbReserve(){
+  var narrow = window.innerWidth <= 768;
+  [['lbTitle','title'],['lbEn','en'],['lbDesc','desc']].forEach(function(p){
+    var el = document.getElementById(p[0]), now = el.textContent, max = 0;
+    el.style.minHeight = '';
+    if(!narrow) return;
+    _lbSibs.forEach(function(k){
+      var d = _lbMeta[k]; if(!d) return;
+      el.textContent = (d[p[1]] || '').replace(/\n\n/g,'\n');
+      max = Math.max(max, el.offsetHeight);
+    });
+    el.textContent = now;
+    el.style.minHeight = max + 'px';
+  });
+}
 function _lbFitSide(){
+  _lbReserve();
   if(window.innerWidth <= 768) return;
   var side = document.getElementById('lbSide');
   if(!side || side.style.position === 'static') return;   // 图上文下的横图布局不在此处理
