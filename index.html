@@ -10321,8 +10321,12 @@ function _mxIn(title, en, desc, tok){
     var cur = _MX.cur || _mxPick(1);
     var vals = { lbTitle: title, lbEn: en, lbDesc: desc };
     _mxCancelAnims();
+    // 换文字会改变文字栏高度：竖图时文字栏以中线定位（标题随之上下蹦），横图时整个灯箱内容会重新居中（图与按钮跟着蹦）。
+    // 换字前量一次、换字后量一次，把它们从"原来看到的位置"平滑滑到新位置，标题就沿着一条线轻轻落位，不再突跳。
+    var _fs = _lbFlipSnap(['lbSide','lbImgBox','lbPrev','lbNext','lbClose']);
     _MX_IDS.forEach(function(id){ document.getElementById(id).textContent = vals[id]; });
     _lbFitSide();
+    if(_fs) _lbFlipPlay(_fs, 700, true);
     var longest = 0;
     _MX_IDS.forEach(function(id){
       var el = document.getElementById(id), o = cur.in[id];
@@ -10344,27 +10348,31 @@ function _mxIn(title, en, desc, tok){
 // 做法：布局改变前量一次位置，布局改变后再量一次，用 CSS 独立属性 translate 把元素从旧位置平滑滑到新位置
 // （translate 与 transform 叠加，不会打架）。滑动中途再切图，则从"此刻看到的位置"接着滑，不会跳。
 var _LB_FLIP_IDS = ['lbSide','lbPrev','lbNext','lbClose'];
-var _LB_FLIP_DELAY = { lbSide:0, lbPrev:0, lbNext:40, lbClose:80 };
-var _lbFlipAnims = [];
+var _LB_FLIP_DELAY = { lbSide:0, lbImgBox:0, lbPrev:0, lbNext:40, lbClose:80 };
+var _lbFlipAnims = [];   // [{ id, a }]
 function _lbFlipOK(){
   try{ return !!(window.CSS && CSS.supports && CSS.supports('translate','1px 1px')) && !_lbReduced(); }catch(e){ return false; }
 }
-function _lbFlipCancel(){
-  _lbFlipAnims.forEach(function(a){ try{ a.cancel(); }catch(e){} });
-  _lbFlipAnims = [];
+function _lbFlipCancel(ids){
+  _lbFlipAnims = _lbFlipAnims.filter(function(o){
+    if(ids && ids.indexOf(o.id) < 0) return true;
+    try{ o.a.cancel(); }catch(e){}
+    return false;
+  });
 }
-function _lbFlipSnap(){
+function _lbFlipSnap(ids){
   if(!_lbFlipOK()) return null;
-  var snap = _LB_FLIP_IDS.map(function(id){
+  ids = ids || _LB_FLIP_IDS;
+  var snap = ids.map(function(id){
     var el = document.getElementById(id);
     if(!el) return null;
     var r = el.getBoundingClientRect();           // 含正在进行的 translate：取的是"此刻看到的位置"
     return { el:el, id:id, x:r.left, y:r.top };
   }).filter(Boolean);
-  _lbFlipCancel();                                // 之后量"新位置"时不能带着旧动画
+  _lbFlipCancel(ids);                             // 之后量"新位置"时不能带着旧动画
   return snap;
 }
-function _lbFlipPlay(snap){
+function _lbFlipPlay(snap, dur, noStagger){
   if(!snap) return;
   snap.forEach(function(sn){
     var r = sn.el.getBoundingClientRect();
@@ -10373,8 +10381,8 @@ function _lbFlipPlay(snap){
     try{
       var a = sn.el.animate(
         [{ translate: dx.toFixed(2) + 'px ' + dy.toFixed(2) + 'px' }, { translate: '0px 0px' }],
-        { duration: 620, delay: _LB_FLIP_DELAY[sn.id] || 0, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
-      _lbFlipAnims.push(a);
+        { duration: dur || 620, delay: noStagger ? 0 : (_LB_FLIP_DELAY[sn.id] || 0), easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+      _lbFlipAnims.push({ id: sn.id, a: a });
     }catch(e){}
   });
 }
