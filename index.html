@@ -917,25 +917,6 @@ body::after {
   #lbSide[style*="opacity: 1"] .lb-title,#lbSide[style*="opacity: 1"] .lb-en,
   #lbSide[style*="opacity: 1"] .lb-desc,#lbSide[style*="opacity: 1"] .lb-rule{transform:none;transition:opacity .2s linear;transition-delay:0s}
 }
-/* ══ 切图文字「摩斯电码」过渡 ══
-   旧文字逐字 → 变成 · – 符号 → 消散；新文字逐字 · – 符号闪现 → 解码成真字。
-   每个字保留真实字形占位（只是把字形变透明，用 ::after 叠上符号），所以过渡期间排版不会抖动。
-   标题 / 英文名 / 正文的节奏、方向、符号大小各有一点点不同（参数在 JS 的 _MX_P）。 */
-.lb-title{--mx-c:var(--cream);--mx-s:.62em;--pk:.95}
-.lb-en{--mx-c:var(--fg-d);--mx-s:.95em;--pk:.8}
-.lb-desc{--mx-c:var(--fg-d);--mx-s:.9em;--pk:.65}
-.mx{position:relative;display:inline}
-.mx::after{content:attr(data-m);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-family:'Jost',sans-serif;font-weight:400;font-size:var(--mx-s);letter-spacing:.14em;text-indent:.14em;line-height:1;
-  text-transform:none;white-space:nowrap;color:var(--gold);opacity:0;pointer-events:none;}
-.mx.i{animation:mxGlyphIn var(--du,.5s) var(--d,0s) cubic-bezier(.32,.72,0,1) both}
-.mx.i::after{animation:mxSymIn var(--du,.5s) var(--d,0s) cubic-bezier(.32,.72,0,1) both}
-.mx.o{animation:mxGlyphOut var(--du,.25s) var(--d,0s) cubic-bezier(.4,0,.6,1) both}
-.mx.o::after{animation:mxSymOut var(--du,.25s) var(--d,0s) cubic-bezier(.4,0,.6,1) both}
-@keyframes mxGlyphIn{0%,52%{color:transparent}100%{color:var(--mx-c)}}
-@keyframes mxSymIn{0%{opacity:0;transform:scale(.5)}20%{opacity:var(--pk);transform:scale(1)}52%{opacity:var(--pk);transform:scale(1)}100%{opacity:0;transform:scale(1.2)}}
-@keyframes mxGlyphOut{0%{color:var(--mx-c)}38%,100%{color:transparent}}
-@keyframes mxSymOut{0%,6%{opacity:0;transform:scale(.6)}36%{opacity:var(--pk);transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
 .lb-col{display:flex;flex-direction:column;flex-shrink:0;}
 .lb-btns{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:10px 0;opacity:0;transition:opacity .34s cubic-bezier(.4,0,.2,1);}
 .lb-btns[style*="opacity: 1"]{transition:none;}
@@ -10253,89 +10234,73 @@ window._lbRefreshText = function(sec){
   }catch(_e){}
 };
 
-// ══ 切图文字「摩斯电码」过渡 ══
-var _MX = { timers: [], phase: 'idle', outEnd: 0, rule: null };
-// 三段文字各自的节奏（base 起始延迟 / step 逐字间隔 / cap 整段最长扩散 / jit 随机抖动 / dur 单字时长 / rev 反向）
+// ══ 切图文字过渡（低调版：整块柔和交叠，不拆字）══
+// 旧文字：轻轻上浮 + 微虚化 + 淡出；新文字：自下方缓缓浮起，由虚到清。
+// 标题 / 英文名 / 正文的位移、时长、延迟各有一点点不同，像是依次被"唤醒"，而不是同时硬换。
+var _MX = { timers: [], anims: [], phase: 'idle', outEnd: 0, rule: null };
 var _MX_P = {
-  lbTitle: { out:{base:0,  step:20, cap:120, jit:30,  dur:260},
-             in: {base:40, step:30, cap:200, jit:40,  dur:560} },
-  lbEn:    { out:{base:30, step:10, cap:110, jit:40,  dur:240},
-             in: {base:120,step:14, cap:200, jit:50,  dur:520, rev:true} },
-  lbDesc:  { out:{base:60, step:3,  cap:110, jit:70,  dur:220},
-             in: {base:190,step:4,  cap:360, jit:120, dur:600} }
+  lbTitle: { out:{delay:0,   dur:260, dy:-5, blur:2.5},
+             in: {delay:0,   dur:820, dy:10, blur:4,   ease:'cubic-bezier(.22,1,.36,1)'} },
+  lbEn:    { out:{delay:30,  dur:240, dy:-4, blur:2},
+             in: {delay:110, dur:900, dy:6,  blur:3,   ease:'cubic-bezier(.22,1,.36,1)', ls:[.30,.22]} },
+  lbDesc:  { out:{delay:60,  dur:300, dy:-6, blur:2},
+             in: {delay:210, dur:1000,dy:8,  blur:3.5, ease:'cubic-bezier(.19,1,.22,1)'} }
 };
 function _mxClear(){ _MX.timers.forEach(clearTimeout); _MX.timers = []; }
-function _mxReset(){ _mxClear(); _MX.phase = 'idle'; if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} _MX.rule = null; } }
-// 每个字固定映射到一串 · / –（同一个字永远是同一组符号；中文 2 个符号，其他 1 个）
-function _mxSym(ch){
-  var c = ch.charCodeAt(0), h = (Math.imul(c, 2654435761) >>> 0), n = c > 0x2E7F ? 2 : 1, s = '';
-  for(var i = 0; i < n; i++) s += (((h >>> (i * 3 + 5)) & 3) < 2) ? '·' : '–';
-  return s;
+function _mxCancelAnims(){ _MX.anims.forEach(function(a){ try{ a.cancel(); }catch(e){} }); _MX.anims = []; }
+function _mxReset(){
+  _mxClear(); _mxCancelAnims(); _MX.phase = 'idle';
+  if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} _MX.rule = null; }
 }
-// 把一段文字拆成逐字 <span class="mx i|o">，返回最晚一个字的结束时间（ms）
-function _mxRun(el, text, mode, o){
-  var chars = Array.from(text || ''), vis = 0;
-  chars.forEach(function(c){ if(!/\s/.test(c)) vis++; });
-  var step = Math.min(o.step, o.cap / Math.max(1, vis - 1));
-  var frag = document.createDocumentFragment(), k = 0, end = 0;
-  chars.forEach(function(ch){
-    if(/\s/.test(ch)){ frag.appendChild(document.createTextNode(ch)); return; }
-    var i = o.rev ? (vis - 1 - k) : k; k++;
-    var d = o.base + i * step + Math.random() * o.jit;
-    var sp = document.createElement('span');
-    sp.className = 'mx ' + (mode === 'in' ? 'i' : 'o');
-    sp.setAttribute('data-m', _mxSym(ch));
-    sp.style.setProperty('--d', Math.round(d) + 'ms');
-    sp.style.setProperty('--du', o.dur + 'ms');
-    sp.textContent = ch;
-    frag.appendChild(sp);
-    if(d + o.dur > end) end = d + o.dur;
-  });
-  el.textContent = '';
-  el.appendChild(frag);
-  return end;
-}
-// 分隔线：随文字一起「收短 → 停一下 → 重新延展」，像电报的间隔
+// 分隔线：随文字轻轻收一下再舒展
 function _mxRule(total){
   var rule = document.querySelector('#lbSide .lb-rule');
   if(!rule || !rule.animate) return;
   if(_MX.rule){ try{ _MX.rule.cancel(); }catch(e){} }
   _MX.rule = rule.animate([
     { transform:'scaleX(1)',   opacity:1 },
-    { transform:'scaleX(.12)', opacity:.25, offset:.34 },
-    { transform:'scaleX(.12)', opacity:.25, offset:.5 },
+    { transform:'scaleX(.45)', opacity:.35, offset:.3 },
+    { transform:'scaleX(.45)', opacity:.35, offset:.42 },
     { transform:'scaleX(1)',   opacity:1 }
   ], { duration: total, easing: 'cubic-bezier(.32,.72,0,1)' });
 }
-// 旧文字：译成摩斯符号并消散
+// 旧文字：上浮、虚化、淡出（结束后保持透明，等新文字接上）
 function _mxOut(){
-  if(_MX.phase === 'out') return;          // 连点切图：已经在消散，不重复起动画
+  if(_MX.phase === 'out') return;          // 连点切图：已经在淡出，不重复起动画
   _mxClear();
   var end = 0;
   ['lbTitle','lbEn','lbDesc'].forEach(function(id){
-    var el = document.getElementById(id);
-    end = Math.max(end, _mxRun(el, el.textContent, 'out', _MX_P[id].out));
+    var el = document.getElementById(id), o = _MX_P[id].out;
+    var a = el.animate([{ opacity:0, transform:'translateY(' + o.dy + 'px)', filter:'blur(' + o.blur + 'px)' }],
+      { duration:o.dur, delay:o.delay, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' });   // 只写终点：起点取当前状态，连点时不跳
+    _MX.anims.push(a);
+    end = Math.max(end, o.delay + o.dur);
   });
   _MX.phase = 'out';
   _MX.outEnd = Date.now() + end;
-  _mxRule(end + 620);
+  _mxRule(end + 700);
 }
-// 新文字：等旧文字散完 → 摩斯符号闪现 → 解码成真字
+// 新文字：等旧文字淡完 → 换内容（此刻不可见，顺便重新量版）→ 依次浮起变清晰
 function _mxIn(title, en, desc, tok){
   var wait = Math.max(0, _MX.outEnd - Date.now());
   _MX.timers.push(setTimeout(function(){
     if(tok !== _lbTok || !_lbIsOn) return;
-    var vals = { lbTitle: title, lbEn: en, lbDesc: desc }, end = 0;
+    var vals = { lbTitle: title, lbEn: en, lbDesc: desc };
+    _mxCancelAnims();
     Object.keys(vals).forEach(function(id){
-      end = Math.max(end, _mxRun(document.getElementById(id), vals[id], 'in', _MX_P[id].in));
+      var el = document.getElementById(id), o = _MX_P[id].in;
+      el.textContent = vals[id];
+    });
+    _lbFitSide();
+    Object.keys(vals).forEach(function(id){
+      var el = document.getElementById(id), o = _MX_P[id].in;
+      var from = { opacity:0, transform:'translateY(' + o.dy + 'px)', filter:'blur(' + o.blur + 'px)' };
+      var to   = { opacity:1, transform:'none', filter:'blur(0px)' };
+      if(o.ls){ from.letterSpacing = o.ls[0] + 'em'; to.letterSpacing = o.ls[1] + 'em'; }   // 英文名字距从略松收紧到正常
+      _MX.anims.push(el.animate([from, to], { duration:o.dur, delay:o.delay, easing:o.ease, fill:'backwards' }));
     });
     _MX.phase = 'in';
-    _lbFitSide();      // 此刻所有字形都是透明的：趁机重新量版，不会被看到抖动
-    _MX.timers.push(setTimeout(function(){   // 播完：还原成干净的纯文本节点
-      if(_MX.phase !== 'in') return;
-      Object.keys(vals).forEach(function(id){ document.getElementById(id).textContent = vals[id]; });
-      _MX.phase = 'idle';
-    }, end + 80));
+    _MX.timers.push(setTimeout(function(){ if(_MX.phase === 'in') _MX.phase = 'idle'; }, 1300));
   }, wait));
 }
 
@@ -10352,7 +10317,7 @@ function _lbShow(idx, opening){
   var side = document.getElementById('lbSide');
   var spin = document.getElementById('lbSpinner');
 
-  // 立刻隐藏旧图；文字：切图时走「摩斯电码」过渡（旧字散成符号），打开 / 文字栏本就不可见时沿用原来的淡入
+  // 立刻隐藏旧图；文字：切图时走柔和交叠过渡（旧文字轻轻淡出），打开 / 文字栏本就不可见时沿用原来的淡入
   img.classList.remove('lb-fadein');
   img.style.opacity = '0';
   var _mxOn = !opening && !_lbReduced() && side.style.opacity === '1' && !!document.getElementById('lbTitle').textContent;
