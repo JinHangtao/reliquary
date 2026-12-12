@@ -1466,6 +1466,20 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 // Global lightbox meta store — populated by openPanel() each time images render
 var _lbMeta = {};
 
+/* 灯箱副标题追加公元年份：出生年 2006（2023年17岁、2022年16岁），年份 = 2006 + 年龄；
+   范围如 Ages 14–16 → 2020–2022。年龄取自作品原始英文行（localize 会把它清空/挪走，所以用 _en0 备份）；
+   原本没有写年龄的作品（如海报）保持不变。 */
+window._lbEnYear = function(im){
+  if(!im) return '';
+  var base = im.en || '';
+  var raw  = im._en0 != null ? im._en0 : base;
+  var m = String(raw).match(/Ages?\s+(\d+)(?:\s*[–-]\s*(\d+))?/);
+  if(!m) return base;
+  var y1 = 2006 + parseInt(m[1],10);
+  var y  = m[2] ? (y1 + '–' + (2006 + parseInt(m[2],10))) : String(y1);
+  return base ? (base + ' · ' + y) : y;
+};
+
 /**
  * esc(str) — HTML-escape a plain-text value before splicing into innerHTML strings.
  * Converts the five characters that can break out of an HTML context:
@@ -5317,7 +5331,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       html += '<div class="gx-grid">';
       sec.images.forEach(function(img, imgIdx){
         var lbIdx = sec.id + '_' + imgIdx;
-        _lbMeta[lbIdx] = { title: img.cn, en: img.en, desc: img.desc || '' };
+        _lbMeta[lbIdx] = { title: img.cn, en: window._lbEnYear(img), desc: img.desc || '' };
         var ratio = isTwoCol ? '3/4' : '16/9';
         html += '<div class="gx-card" data-lbidx="'+esc(lbIdx)+'" data-lbsrc="'+esc(img.src)+'" data-tilt data-cap onclick="openLb(\''+esc(lbIdx)+'\')" '
           + 'style="--span:'+_gxPlan[imgIdx][0]+';--s2:'+_gxPlan[imgIdx][1]+';--off:'+_gxPlan[imgIdx][2]+'px;--start:'+_gxPlan[imgIdx][3]+';position:relative;overflow:hidden;border-radius:11px;aspect-ratio:'+ratio+';background:#0e0d0c;border:1px solid #1e1c1a;cursor:none;">'
@@ -10252,7 +10266,7 @@ window._lbRefreshText = function(sec){
     var loc = (window.I18N && sec) ? window.I18N.localize(sec) : null;
     if(loc && loc.images) loc.images.forEach(function(im, i){
       var k = sec.id + '_' + i;
-      if(_lbMeta[k]) _lbMeta[k] = { title: im.cn, en: im.en, desc: im.desc || '' };
+      if(_lbMeta[k]) _lbMeta[k] = { title: im.cn, en: window._lbEnYear(im), desc: im.desc || '' };
     });
     var d = _lbMeta[curLbIdx]; if(!d) return;
     document.getElementById('lbTitle').textContent = d.title;
@@ -12552,6 +12566,7 @@ document.addEventListener('keydown', e => {
     if(cur !== 'zh-CN' && sec.images){
       c.images = sec.images.map(function(im){
         var n = {}, q; for(q in im) n[q] = im[q];
+        n._en0 = im.en;   // 备份原始英文行，供灯箱算年份
         if((cur === 'en' || cur === 'it') && im.en){ n.cn = (cur === 'it' && IT_CAP[im.en]) || im.en; n.en = ''; }
         if(im.desc) n.desc = descOf(im.desc);
         return n;
