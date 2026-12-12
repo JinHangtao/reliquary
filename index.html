@@ -11010,38 +11010,43 @@ document.addEventListener('keydown', function(e){
     var vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
     if(Math.abs(vx) < .05 && Math.abs(vy) < .05){ end(); return; }
 
-    // 惯性抖动的成因与修复：
-    //  1) 旧版用 rAF 回调参数当时间，它可能早于 touchend 时刻的 performance.now()，
-    //     第一帧 d 为负 → 图片反向倒退一帧。现统一用 performance.now()，且不小于 0。
+    // 惯性抖动/掉帧的成因与修复：
+    //  1) 旧版用 rAF 参数当时间，却与 touchend 时刻的 performance.now() 混用，第一帧 d 可能为负 → 倒退一帧。
+    //     现在全程只用 rAF 时间戳（对齐屏幕刷新，不受主线程抖动影响），并把起点定在"首帧之前一个标称帧"，
+    //     这样第一帧就能前进、不会停顿，也不会出现负时间。
     //  2) 旧版逐帧累加 v*d，帧间隔不均匀时步长忽大忽小。
-    //     现改为按起始时间的闭式解 x(t)=x0+v0·τ·(1-e^(-t/τ))，轨迹与帧率无关。
-    //  3) 慢速尾段是小数像素位移，放大图在亚像素位置反复重采样会闪烁。
-    //     现把位移吸附到设备像素网格，停止时也落在整像素上。
-    var TAU = 240, STOP = .03;
+    //     现改为按起始时间的闭式解 x(t)=x0+v0·τ·(1-e^(-t/τ))，轨迹与帧率无关，滑行曲线不变。
+    //  3) 位移保持亚像素精度（图层在 GPU 上做 transform，亚像素位移本身是平滑的）；
+    //     逐帧吸附整像素会让慢速尾段变成"走一格停一格"，反而掉帧，所以只在最后一帧吸附一次，避免静止时发虚。
+    var TAU = 240, STOP = .012, FRAME = 16.7;
     var dpr = window.devicePixelRatio || 1;
     var snap = function(v){ return Math.round(v * dpr) / dpr; };
-    var x0 = tx, y0 = ty, t0 = now;
+    var x0 = tx, y0 = ty, T0 = null;
     var doneX = false, doneY = false;
-    (function f(){
-      var t = Math.max(0, performance.now() - t0);
+    function f(ts){
+      if(T0 === null) T0 = ts - FRAME;
+      var t = Math.max(0, ts - T0);
       var e = Math.exp(-t / TAU), k = TAU * (1 - e);
-      var nx = tx, ny = ty;
       if(!doneX){
-        nx = x0 + vx * k;
+        var nx = x0 + vx * k;
         if(nx < L.x0 || nx > L.x1){ nx = fit(nx, L.x0, L.x1, false); doneX = true; }
         else if(Math.abs(vx * e) < STOP) doneX = true;
-        nx = snap(nx);
+        tx = nx;
       }
       if(!doneY){
-        ny = y0 + vy * k;
+        var ny = y0 + vy * k;
         if(ny < L.y0 || ny > L.y1){ ny = fit(ny, L.y0, L.y1, false); doneY = true; }
         else if(Math.abs(vy * e) < STOP) doneY = true;
-        ny = snap(ny);
+        ty = ny;
       }
-      tx = nx; ty = ny; apply();
-      if(doneX && doneY){ anim = 0; end(); }
-      else anim = requestAnimationFrame(f);
-    })();
+      if(doneX && doneY){
+        // 最后一帧：吸附到设备像素并夹回边界内，静止后图片清晰
+        tx = Math.min(L.x1, Math.max(L.x0, snap(tx)));
+        ty = Math.min(L.y1, Math.max(L.y0, snap(ty)));
+        apply(); anim = 0; end();
+      } else { apply(); anim = requestAnimationFrame(f); }
+    }
+    anim = requestAnimationFrame(f);
   }
 
   function beginPan(t){
