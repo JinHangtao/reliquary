@@ -6435,6 +6435,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   //
   //  所有石头都从“视锥之外”的上游入场；母体碎裂时碎片从母体内部迸出，且母体当场变小、发光。
   // ══════════════════════════════════════════════════════════════════
+  // 小石头飘出多远才被回收：1 = 原来的距离，1.5 = 远 50%，2 = 远一倍
+  var MINI_FLY_EXTRA = 1.6;
   function _miniShellR(){ return Math.max(Math.hypot(visW, visH) * 1.7, 640); }
   function _rndUnit(out){
     var u = Math.random()*2 - 1, th = Math.random()*Math.PI*2, r = Math.sqrt(1 - u*u);
@@ -8797,7 +8799,10 @@ resetIdleTimer();
         var _p = m.group.position;
         var _R = _miniShellR();
         var _d2 = _p.x*_p.x + _p.y*_p.y + _p.z*_p.z;
-        if((_d2 > _R*_R && (_p.x*m.vx + _p.y*m.vy + _p.z*m.vz) > 0) || _d2 > _R*_R*7.8){
+        // [飘得更远] 回收半径 = 入场半径 × MINI_FLY_EXTRA（调大 → 石头飘得更远才消失）。
+        // 同时必须已经离开画面才回收：球壳在远景深处会切进可见区域，以前石头会在画面里直接“啪”地消失。
+        var _RE = _R * MINI_FLY_EXTRA;
+        if((_d2 > _RE*_RE && (_p.x*m.vx + _p.y*m.vy + _p.z*m.vz) > 0 && !_inView(_p.x,_p.y,_p.z)) || _d2 > _R*_R*7.8){
           m.alive = false;
           m.group.visible = false;
           m.breakAt = null;
