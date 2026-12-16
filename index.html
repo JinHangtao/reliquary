@@ -7904,11 +7904,16 @@ resetIdleTimer();
     _bloomW = Math.floor(window.innerWidth  * _pxRatio());
     _bloomH = Math.floor(window.innerHeight * _pxRatio());
     fboScene.setSize(_bloomW, _bloomH);
-    fboExtract.setSize(Math.floor(_bloomW/_bloomDiv),     Math.floor(_bloomH/_bloomDiv));
-    fboDown.setSize(  Math.floor(_bloomW/(_bloomDiv*2)),  Math.floor(_bloomH/(_bloomDiv*2)));
-    fboDown2.setSize( Math.floor(_bloomW/(_bloomDiv*4)),  Math.floor(_bloomH/(_bloomDiv*4)));
-    fboUp2.setSize(   Math.floor(_bloomW/(_bloomDiv*2)),  Math.floor(_bloomH/(_bloomDiv*2)));
-    fboUp.setSize(    Math.floor(_bloomW/_bloomDiv),      Math.floor(_bloomH/_bloomDiv));
+    // 泛光 FBO 不跟随入场降档(_introScale)：只有主场景降到 0.7×，泛光链始终按完整比例，
+    // 这样入场结束恢复 1× 时光晕的采样精度/亮度不变（运行时 _prScale 降档仍然生效）。
+    var _fr  = Math.max(0.7, _bloomRatio() * window._prScale);
+    var _fbW = Math.floor(window.innerWidth  * _fr);
+    var _fbH = Math.floor(window.innerHeight * _fr);
+    fboExtract.setSize(Math.floor(_fbW/_bloomDiv),     Math.floor(_fbH/_bloomDiv));
+    fboDown.setSize(  Math.floor(_fbW/(_bloomDiv*2)),  Math.floor(_fbH/(_bloomDiv*2)));
+    fboDown2.setSize( Math.floor(_fbW/(_bloomDiv*4)),  Math.floor(_fbH/(_bloomDiv*4)));
+    fboUp2.setSize(   Math.floor(_fbW/(_bloomDiv*2)),  Math.floor(_fbH/(_bloomDiv*2)));
+    fboUp.setSize(    Math.floor(_fbW/_bloomDiv),      Math.floor(_fbH/_bloomDiv));
     // uResolution = input texture size (not output FBO size)
     var _brw = Math.floor(window.innerWidth  * _bloomRatio());
     var _brh = Math.floor(window.innerHeight * _bloomRatio());
