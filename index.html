@@ -3779,7 +3779,18 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
 
   var aspect = W/H;
   var visH = 520 * Math.tan(27.5 * Math.PI/180);
-  var visW = visH * aspect;
+  // ── 设备尺寸适配（等比缩放）──────────────────────────────────────
+  // 构图按“参考画面”设计：电脑/平板 16:10(1.6)，手机 390x844。
+  // 屏幕比参考更窄（平板竖屏、更高更窄的手机）时，用 camera.zoom 把整个画面等比缩小，
+  // 保证整幅构图完整进入屏幕；比参考更宽的电脑屏保持原行为（角落石头贴边）。
+  // 手机的构图固定按参考比例排布并居中，所以不同大小的手机看到的是同一幅画面的等比缩放。
+  var _REF_ASPECT    = isMobile ? (390/844) : 1.6;
+  var _layoutAspect  = isMobile ? _REF_ASPECT : Math.max(aspect, _REF_ASPECT);
+  var _visH0         = visH;
+  window._fitZoomFor = function(a){ return Math.min(1, a / _layoutAspect); };
+  camera.zoom = window._fitZoomFor(aspect);
+  camera.updateProjectionMatrix();
+  var visW = visH * _layoutAspect;
 
   var CORNER_SCALE = isMobile ? 52 : 115;
   var cx  = visW - CORNER_SCALE*0.38;
@@ -3816,6 +3827,10 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       [  80, -140, -20],
     ];
   }
+
+  // 排布完成后，visW/visH 改回“屏幕实际可见的世界范围”，供小水晶生成范围等使用
+  visW = _visH0 * aspect / camera.zoom;
+  visH = _visH0 / camera.zoom;
 
   SECTIONS.forEach(function(sec,i){
     var pos   = positions2D[i];
@@ -8279,7 +8294,7 @@ resetIdleTimer();
       _ff.set(_fPos.x-_ex, _fPos.y-_ey, _fPos.z-_ez).normalize();
       _rt.crossVectors(_ff, _fUp).normalize();
       var _dist  = Math.sqrt((_fPos.x-_ex)*(_fPos.x-_ex)+(_fPos.y-_ey)*(_fPos.y-_ey)+(_fPos.z-_ez)*(_fPos.z-_ez));
-      var _halfH = _dist * Math.tan(camera.fov*0.5*Math.PI/180);
+      var _halfH = _dist * Math.tan(camera.fov*0.5*Math.PI/180) / camera.zoom;
       var _halfW = _halfH * camera.aspect;
       var _lx = _fPos.x, _ly = _fPos.y, _lz = _fPos.z;
       if(isTouchDev){
@@ -8953,8 +8968,8 @@ if(idleDriftSpeed > 0.000005){
       var inv = camera.matrixWorldInverse;
       _sunUni.key.value.copy(_SUN_KEY_W).transformDirection(inv);   // 世界光 → 视图空间
       _sunUni.rim.value.copy(_SUN_RIM_W).transformDirection(inv);
-      var f0 = (H*0.5) / Math.tan(27.5*Math.PI/180);                 // 默认 FOV 55° 的焦距(px)
-      var f  = (H*0.5) / Math.tan(camera.fov*0.5*Math.PI/180);       // 当前焦距（含 FOV 呼吸/聚焦收窄）
+      var f0 = (H*0.5) * camera.zoom / Math.tan(27.5*Math.PI/180);                 // 默认 FOV 55° 的焦距(px)
+      var f  = (H*0.5) * camera.zoom / Math.tan(camera.fov*0.5*Math.PI/180);       // 当前焦距（含 FOV 呼吸/聚焦收窄）
       var cx = CW*0.5 - CANVAS_OVERHANG*0.5, cy = H*0.5;             // three 画布比视口宽 8vw，左右各挂 4vw
       var v = _bgTmpV;
       var cp = camera.position;
@@ -9272,13 +9287,15 @@ if(idleDriftSpeed > 0.000005){
     renderer.setSize(CW, H, false);
     canvas.style.width  = CW + 'px';
     canvas.style.height = H + 'px';
-    camera.aspect=CW/H; camera.updateProjectionMatrix();
+    camera.aspect=CW/H;
+    camera.zoom = window._fitZoomFor ? window._fitZoomFor(W/H) : 1;
+    camera.updateProjectionMatrix();
     conCanvas.width=W; conCanvas.height=H;
     // Recalculate visible world dimensions so mini crystal spawn bounds stay accurate
     var _aspect = W/H;
     var _visH = 520 * Math.tan(27.5 * Math.PI/180);
-    visH = _visH;
-    visW = _visH * _aspect;
+    visH = _visH / camera.zoom;
+    visW = _visH * _aspect / camera.zoom;
   });
 
   // Orientation change — crystal positions are baked at init, reload to recalculate
