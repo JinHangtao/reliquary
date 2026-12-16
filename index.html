@@ -3290,6 +3290,13 @@ window._sceneState = {
     var r = Math.max(1.0, Math.min(base, Math.sqrt(_PX_BUDGET / area)));
     return Math.max(0.7, r * window._prScale * (window._introScale || 1));
   }
+  // 泛光扩散专用像素比：不含入场降档(_introScale)和运行时降档(_prScale)，
+  // 避免渲染分辨率切换时光晕宽度跟着变（入场后光晕“少一层”的问题）
+  function _bloomRatio(){
+    var base = Math.min(dpr * ssaa, isMobile ? 1.75 : 2.25);
+    var area = Math.max(1, window.innerWidth * 1.08 * window.innerHeight);
+    return Math.max(1.0, Math.min(base, Math.sqrt(_PX_BUDGET / area)));
+  }
   var renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:false, alpha:true,
     powerPreference: isMobile ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(_pxRatio());
@@ -7889,10 +7896,12 @@ resetIdleTimer();
     fboUp2.setSize(   Math.floor(_bloomW/(_bloomDiv*2)),  Math.floor(_bloomH/(_bloomDiv*2)));
     fboUp.setSize(    Math.floor(_bloomW/_bloomDiv),      Math.floor(_bloomH/_bloomDiv));
     // uResolution = input texture size (not output FBO size)
-    _matDown.uniforms.uResolution.value.set( Math.floor(_bloomW/_bloomDiv),      Math.floor(_bloomH/_bloomDiv));
-    _matDown2.uniforms.uResolution.value.set(Math.floor(_bloomW/(_bloomDiv*2)),  Math.floor(_bloomH/(_bloomDiv*2)));
-    _matUp2.uniforms.uResolution.value.set(  Math.floor(_bloomW/(_bloomDiv*4)),  Math.floor(_bloomH/(_bloomDiv*4)));
-    _matUp.uniforms.uResolution.value.set(   Math.floor(_bloomW/_bloomDiv),      Math.floor(_bloomH/_bloomDiv));
+    var _brw = Math.floor(window.innerWidth  * _bloomRatio());
+    var _brh = Math.floor(window.innerHeight * _bloomRatio());
+    _matDown.uniforms.uResolution.value.set( Math.floor(_brw/_bloomDiv),      Math.floor(_brh/_bloomDiv));
+    _matDown2.uniforms.uResolution.value.set(Math.floor(_brw/(_bloomDiv*2)),  Math.floor(_brh/(_bloomDiv*2)));
+    _matUp2.uniforms.uResolution.value.set(  Math.floor(_brw/(_bloomDiv*4)),  Math.floor(_brh/(_bloomDiv*4)));
+    _matUp.uniforms.uResolution.value.set(   Math.floor(_brw/_bloomDiv),      Math.floor(_brh/_bloomDiv));
     // FXAA needs full-res scene size for texel offset calculation
     _matComposite.uniforms.uSceneSize.value.set(_bloomW, _bloomH);
   }
