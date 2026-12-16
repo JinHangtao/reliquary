@@ -7379,10 +7379,24 @@ function _zoomWobble(dt, vD, D){
   });
   // On mobile: gyroscope drives gentle camera tilt (same feel as desktop parallax)
   if(isMobile){
+    // 陀螺仪：入场动画期间完全忽略；入场结束后以“当时的手机姿态”为零点，
+    // 并在 ~3s 内逐渐放开增益，灵敏度比之前低一半，避免入场完成时石头突然跳一下。
+    var _gyroRef = null, _gyroT0 = 0, _gyroGain = 0, _gyroX = 0, _gyroY = 0;
+    var GYRO_RAMP_MS = 3000, GYRO_SENS_X = 0.22, GYRO_SENS_Y = 0.13;
     window.addEventListener('deviceorientation',function(e){
-      if(e.gamma==null) return;
-      camTx = Math.max(-8, Math.min(8,  e.gamma * 0.5));
-      camTy = Math.max(-6, Math.min(6, (e.beta - 45) * 0.3));
+      if(e.gamma==null || e.beta==null) return;
+      if(!introsDone){ _gyroRef = null; return; }          // 入场期间不响应
+      var now = performance.now();
+      if(!_gyroRef){ _gyroRef = {g:e.gamma, b:e.beta}; _gyroT0 = now; _gyroGain = 0; _gyroX = 0; _gyroY = 0; }
+      _gyroGain = Math.min(1, (now - _gyroT0) / GYRO_RAMP_MS);
+      _gyroGain = _gyroGain * _gyroGain * (3 - 2 * _gyroGain);   // smoothstep
+      var tx = Math.max(-8, Math.min(8, (e.gamma - _gyroRef.g) * GYRO_SENS_X));
+      var ty = Math.max(-6, Math.min(6, (e.beta  - _gyroRef.b) * GYRO_SENS_Y));
+      // 低通滤波：抖动/突然转动被磨平
+      _gyroX += (tx - _gyroX) * 0.08;
+      _gyroY += (ty - _gyroY) * 0.08;
+      camTx = _gyroX * _gyroGain;
+      camTy = _gyroY * _gyroGain;
     },{passive:true});
   }
 
