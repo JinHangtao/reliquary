@@ -2296,7 +2296,8 @@ window._sceneState = {
     // [FIX 彗星突然消失] 星空层已被平移 (_msx,_msy) 并滚转/缩放；彗星原先只画一份、不做平铺，
     // 镜头一转它就被推出屏幕，_msx 取模回绕时更会整体跳出一个 W。
     // 这里把彗星（头+尾迹同一个偏移）折回到"以当前视图中心为中心的那一块 W×H"里，永远在可见范围内。
-    var _cwcx = _bgCx - _msx, _cwcy = _bgCy - _msy;
+    var _cmx = _msx, _cmy = _msy, _cwcx = _bgCx - _cmx, _cwcy = _bgCy - _cmy;
+    var _ccs = Math.cos(_stRoll), _csn = Math.sin(_stRoll);
     _movingStars.forEach(function(s){
       s.x+=s.dx; s.y+=s.dy;
 
@@ -2368,14 +2369,23 @@ window._sceneState = {
         if(s.trail.length > 0) s.trail = [];
       }
 
+      // ── 彗星常驻：星空层是无限平铺的，彗星也在所有可见的平铺副本里各画一份 ──
+      // 任意镜头角度（极限俯仰/滚转/FOV 拉远）下，只要某个副本落在屏幕内就会画出来，不会再有"转到极限就没了"。
+      for(var _tix = -2; _tix <= 2; _tix++){
+      for(var _tiy = -2; _tiy <= 2; _tiy++){
+        var _cox = _tix*W, _coy = _tiy*H;
+        // 该副本经 星空变换(平移→缩放→滚转) 后的屏幕位置；离屏(含尾迹余量)就跳过
+        var _ddx = px + _cox + _cmx - _bgCx, _ddy = py + _coy + _cmy - _bgCy;
+        var _scx = _bgCx + _bgZoom*(_ccs*_ddx - _csn*_ddy), _scy = _bgCy + _bgZoom*(_csn*_ddx + _ccs*_ddy);
+        if(_scx < -320 || _scx > W + 320 || _scy < -320 || _scy > H + 320) continue;
       // ── Draw comet trail ──
       // Ion tail: tip = cold blue-white (200,220,255), lerps to star color at head
       if(s.trail.length > 1 && _perf !== 'low'){
         var _tLen = s.trail.length;
         for(var _ti = 1; _ti < _tLen; _ti++){
           var _t0 = s.trail[_ti-1], _t1 = s.trail[_ti];
-          var _t0x = _t0.x*W + driftPx * s.depth + _wox, _t0y = _t0.y*H + _woy;
-          var _t1x = _t1.x*W + driftPx * s.depth + _wox, _t1y = _t1.y*H + _woy;
+          var _t0x = _t0.x*W + driftPx * s.depth + _wox + _cox, _t0y = _t0.y*H + _woy + _coy;
+          var _t1x = _t1.x*W + driftPx * s.depth + _wox + _cox, _t1y = _t1.y*H + _woy + _coy;
           var _tp  = _ti / _tLen;
           var _tcr = Math.round(200 + (s.cr - 200) * _tp);
           var _tcg = Math.round(220 + (s.cg - 220) * _tp);
@@ -2394,15 +2404,17 @@ window._sceneState = {
 
       // ── Draw star head ──
       if(s.big){
-        var g=ctx.createRadialGradient(px,py,0,px,py,s.r*4);
+        var g=ctx.createRadialGradient(px+_cox,py+_coy,0,px+_cox,py+_coy,s.r*4);
         g.addColorStop(0,'rgba('+s.cr+','+s.cg+','+s.cb+','+(a*.3)+')');
         g.addColorStop(1,'rgba('+s.cr+','+s.cg+','+s.cb+',0)');
-        ctx.beginPath();ctx.arc(px,py,s.r*4,0,Math.PI*2);
+        ctx.beginPath();ctx.arc(px+_cox,py+_coy,s.r*4,0,Math.PI*2);
         ctx.fillStyle=g;ctx.fill();
       }
-      ctx.beginPath();ctx.arc(px,py,s.r,0,Math.PI*2);
+      ctx.beginPath();ctx.arc(px+_cox,py+_coy,s.r,0,Math.PI*2);
       ctx.fillStyle='rgba('+s.cr+','+s.cg+','+s.cb+','+Math.min(a,.75)+')';
       ctx.fill();
+      }
+      }
     });
 
     // ── Cosmic ray light flashes ──
