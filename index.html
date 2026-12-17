@@ -2053,7 +2053,16 @@ window._sceneState = {
     var _bgRoll = _bgOn ? _bgv.roll : 0;
     var _stRoll = _bgOn ? _bgv.st.roll : 0;                                  // 星空自己的滚转（陀螺积分，翻过头顶也连续）
     var _bgZoom = _bgOn && _bgv.f0 ? _bgv.f/_bgv.f0 : 1; // focal length ratio: stars scale with FOV exactly like the planet (dolly distance never matters at infinity)
-    var _stX = _bgOn ? _bgv.st.x : 0, _stY = _bgOn ? _bgv.st.y : 0;     // 星空（无穷远）
+    // ── 星球与星空“拍在同一张图里”：两者共用同一个位移速率 ──
+    // 星空是平面平移：屏幕位移 = 焦距×转角（各处一样）。
+    // 星球是真透视投影：偏离画面中心越远，同样的转角位移越大（约 1+tan²φ 倍，星球在右侧 ≈ 1.6 倍）——这就是它“太灵敏”的原因。
+    // 下面把星球的位移换算回与星空相同的速率（见星球投影后的修正），并给两者一个共同的增益 _SKY_GAIN（想整体更灵敏/更沉就调它）。
+    var _SKY_GAIN = 1.15;   // 兜底；有相机数据时由下面按星球位置算出，使星空与星球每弧度的像素数完全相等
+    if(_bgOn && _bgv.f0){
+      var _gR0 = Math.hypot((isMob ? (W + (pl.r*.65)*.08) : (pl.x*W)) - _bgCx, (isMob ? (H*.25) : (pl.y*H)) - _bgCy);
+      if(_gR0 > 1){ _SKY_GAIN = Math.max(1, Math.min(1.4, (_gR0 / Math.atan(_gR0/_bgv.f0)) / _bgv.f0)); }
+    }
+    var _stX = _bgOn ? _bgv.st.x * _SKY_GAIN : 0, _stY = _bgOn ? _bgv.st.y * _SKY_GAIN : 0;     // 星空（无穷远）
     // Stars at infinity: no parallax, no lag. Offsets come straight from the camera's integrated rotation (same camera, same frame as the planet).
 
     var _nbX = _bgOn ? _bgv.nb.x : 0, _nbY = _bgOn ? _bgv.nb.y : 0;     // 星云（很远但有限）
@@ -2067,6 +2076,21 @@ window._sceneState = {
     var _plDefX = isMob ? (W + (pl.r*.65)*.08) : (pl.x*W);
     var _plDefY = isMob ? (H*.25) : (pl.y*H);
     var _plp = (_bgOn && window._bgProject) ? window._bgProject(_plDefX, _plDefY, 1400) : null;
+    // 速率对齐（全角度、无状态）：用“等距投影”定位星球 —— 屏幕距中心 = K×(视线与星球方向的夹角)。
+    // 夹角每增加 1 弧度，位移固定 K 像素，这正是星空“焦距×转角”的线性规律；而不是透视的 f·tan(角)（越偏越快）。
+    // 只取决于相机当前朝向：没有累积状态 → 不会漂移，翻到头顶/背面/俯视/转多少圈都连续，不再需要任何重置。
+    // 真实投影（_plp）仍负责：星球是否在相机前方（背对时不绘制）、光照方向。
+    // 注意：星球在相机侧后方（不再绘制圆盘）时，位置依然连续地算出来，供它的“光”继续使用（光不会因为星球看不见而突然消失）。
+    if(_plp && _bgv.f0){
+      var _eqS = Math.sqrt(_plp.dx*_plp.dx + _plp.dy*_plp.dy);               // sin(夹角)
+      var _eqA = Math.atan2(_eqS, -_plp.dz);                                  // 夹角 α（0 ~ π）
+      var _eqR0 = Math.hypot(_plDefX - _bgCx, _plDefY - _bgCy);               // 默认机位下星球离中心的像素距离
+      var _eqA0 = Math.atan(_eqR0 / _bgv.f0);
+      var _eqK  = _eqA0 > 1e-4 ? _eqR0 / _eqA0 : _bgv.f0;                     // 每弧度的像素数（默认位置恰好落在原位）
+      var _eqR  = _bgZoom * _eqK * _eqA;
+      if(_eqS > 1e-5){ _plp.x = _bgCx + _eqR*_plp.dx/_eqS;  _plp.y = _bgCy - _eqR*_plp.dy/_eqS; }
+      else { _plp.x = _bgCx;  _plp.y = _bgCy; }
+    }
     var _plS = _plp ? Math.max(0.0001, _plp.s) : 1;
     // 星球相对镜头的方位：_lcos = 视线与星球方向夹角的余弦（1=正对，0=侧面，-1=背对）；
     // (_lux,_luy) = 屏幕上指向星球的单位向量。星球在画面外/身后时，光照仍然依此方位给出
@@ -2815,7 +2839,9 @@ window._sceneState = {
 
       // Pass 2: planet light spill — 用等比坐标系确保是正圆
       ctx.save();
-      _applyPlanetXform(false);               // 光晕跟着星球的投影位置与大小
+      // 光晕跟着星球的位置与大小。不用 _applyPlanetXform：它在星球转到相机侧后方时会把大小置 0，
+      // 光晕就在那一帧整个消失。这里大小只跟焦距走、位置随朝向连续滑出画面，光会自然地越来越弱而不是“啪”地没掉。
+      if(_plp){ ctx.translate(_plp.x, _plp.y); ctx.scale(_bgZoom, _bgZoom); ctx.translate(-_plDefX, -_plDefY); }
       if(isTablet){ ctx.scale(1, _tabAR); }  // 压缩Y轴 → 正方形坐标系
 
       var _plBreath = 0.82 + 0.12 * Math.sin(t * 0.007)
@@ -9005,6 +9031,15 @@ if(idleDriftSpeed > 0.000005){
       var _rUpY = _bgTmpV.y;
       _bgTmpV.set(0,1,0).applyQuaternion(camera.quaternion);
       bg.roll = Math.atan2(_rUpY, _bgTmpV.y);
+      // 相机相对默认机位(单位四元数)的净转角 → 旋转向量，供星球做与星空同速的线性定位
+      (function(){
+        var q = camera.quaternion, qx=q.x, qy=q.y, qz=q.z, qw=q.w;
+        if(qw < 0){ qx=-qx; qy=-qy; qz=-qz; qw=-qw; }
+        var n = Math.sqrt(qx*qx+qy*qy+qz*qz);
+        var k = n < 1e-6 ? 2 : 2*Math.atan2(n, qw)/n;
+        bg.rv = bg.rv || {x:0,y:0,z:0};
+        bg.rv.x = qx*k; bg.rv.y = qy*k; bg.rv.z = qz*k;
+      })();
       bg.f = f; bg.f0 = f0; bg.cx = cx; bg.cy = cy; bg.ready = true;
       // 把“默认视角下位于屏幕(px0,py0)、在主体后方 Zn 处”的天体，投影到当前相机
       // 天体按“天球方向”处理：只取方向、不取距离 → 相机推拉/平移不会改变它的大小和屏幕位置，
