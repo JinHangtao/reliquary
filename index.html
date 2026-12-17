@@ -2293,6 +2293,10 @@ window._sceneState = {
     // ── 4 moving stars — drawn per frame with parallax + shock wave + comet trail ──
     var _starBreath = (_perf === 'low') ? 1.0 : (0.88 + 0.12 * Math.sin(t * 0.078));
     var _plScreenX = pl.x * W, _plScreenY = pl.y * H;
+    // [FIX 彗星突然消失] 星空层已被平移 (_msx,_msy) 并滚转/缩放；彗星原先只画一份、不做平铺，
+    // 镜头一转它就被推出屏幕，_msx 取模回绕时更会整体跳出一个 W。
+    // 这里把彗星（头+尾迹同一个偏移）折回到"以当前视图中心为中心的那一块 W×H"里，永远在可见范围内。
+    var _cwcx = _bgCx - _msx, _cwcy = _bgCy - _msy;
     _movingStars.forEach(function(s){
       s.x+=s.dx; s.y+=s.dy;
 
@@ -2325,6 +2329,9 @@ window._sceneState = {
       var fl = tide*(.72+.28*Math.sin(t*s.sp*22+s.ph));
       var a  = s.base * fl * _starBreath * s.fadeA;
       var px = s.x*W + driftPx * s.depth, py = s.y*H;
+      var _wox = ((px - _cwcx + W*0.5) % W + W) % W - W*0.5 + _cwcx - px;
+      var _woy = ((py - _cwcy + H*0.5) % H + H) % H - H*0.5 + _cwcy - py;
+      px += _wox; py += _woy;
 
       // Occultation
       var _odx = px-_plScreenX, _ody = py-_plScreenY;
@@ -2367,8 +2374,8 @@ window._sceneState = {
         var _tLen = s.trail.length;
         for(var _ti = 1; _ti < _tLen; _ti++){
           var _t0 = s.trail[_ti-1], _t1 = s.trail[_ti];
-          var _t0x = _t0.x*W + driftPx * s.depth, _t0y = _t0.y*H;
-          var _t1x = _t1.x*W + driftPx * s.depth, _t1y = _t1.y*H;
+          var _t0x = _t0.x*W + driftPx * s.depth + _wox, _t0y = _t0.y*H + _woy;
+          var _t1x = _t1.x*W + driftPx * s.depth + _wox, _t1y = _t1.y*H + _woy;
           var _tp  = _ti / _tLen;
           var _tcr = Math.round(200 + (s.cr - 200) * _tp);
           var _tcg = Math.round(220 + (s.cg - 220) * _tp);
@@ -7362,9 +7369,29 @@ function _zoomWobble(dt, vD, D){
     });
     window.addEventListener('keyup', function(e){ delete _viewKeys[e.key.toLowerCase()]; _viewKeys.shift = e.shiftKey; });
     window.addEventListener('blur', function(){ _viewKeys = {}; });
-    canvas.addEventListener('dblclick', function(e){
-      if(panelOpen || focusE > 0.02 || hoveredIdx >= 0) return;
-      _viewResetAll();
+    // [FIX 双击复位偶发失效] 原来依赖浏览器 dblclick 事件 + 逐帧的 hoveredIdx：
+    //   · hoveredIdx 只在鼠标移动时更新坐标，镜头惯性/晃动/石头漂移时它会"过期"——
+    //     指针下其实是空白，但旧的悬停结果仍 >= 0，双击被直接 return；
+    //   · 浏览器 dblclick 还要求两次点击落在同一元素、间隔/位移都够小，镜头晃动时容易丢。
+    // 现在：自己用 mouseup 计时判断双击，并在双击瞬间对指针位置重新做一次射线检测，只有真的点在石头上才不复位。
+    var _dcT = 0, _dcX = 0, _dcY = 0, _dcV = new THREE.Vector2();
+    function _dcOnStone(cx, cy){
+      _dcV.set(((cx + CANVAS_OVERHANG * 0.5) / CW) * 2 - 1, -(cy / H) * 2 + 1);
+      raycaster.setFromCamera(_dcV, camera);
+      return raycaster.intersectObjects(allMeshes, true).length > 0;
+    }
+    canvas.addEventListener('mouseup', function(e){
+      if(e.button !== 0) return;
+      if(_viewDrag.moved){ _dcT = 0; return; }          // 拖拽结束不算点击
+      var now = performance.now();
+      if(now - _dcT < 380 && Math.hypot(e.clientX - _dcX, e.clientY - _dcY) < 14){
+        _dcT = 0;
+        if(panelOpen || focusE > 0.02) return;
+        if(_dcOnStone(e.clientX, e.clientY)) return;    // 双击在石头上：交给石头的点击逻辑
+        _viewResetAll();
+      } else {
+        _dcT = now; _dcX = e.clientX; _dcY = e.clientY;
+      }
     });
   }
 
