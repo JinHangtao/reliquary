@@ -1812,7 +1812,7 @@ window._sceneState = {
   // ITU-R BT.601 star color distribution: ~60% warm white (F/G type), ~25% blue-white (A/B type), ~15% warm gold (K type)
   // Performance: 15996 static stars drawn ONCE to offscreen canvas, blit each frame (1 drawImage vs 16000 arcs)
   // Only 4 "wandering" stars drawn per-frame — simulate Barnard's Star proper-motion outliers
-  var _MOVING_STARS = 4;
+  var _MOVING_STARS = 3 + Math.floor(Math.random() * 4);   // 每次进入随机 3～6 颗彗星
   var _movingAssigned = 0;
 
   var tiers = isMob
@@ -1896,7 +1896,29 @@ window._sceneState = {
   // Also override r/dx/dy/base to make comet trails visible —
   // stars picked from tier-0 have r≈0.04px and speed≈0.05px/frame,
   // way too small to see a trail. Force them to a perceptible size.
+  // 彗星出生位置：在整个屏幕里"拉开距离"随机撒点（拒绝采样：互相至少隔 _minD），
+  // 方向角也按 n 等分再加抖动，避免几颗彗星挤在一起或朝同一个方向飘。
+  var _cmPts = [];
+  (function(){
+    var n = _movingStars.length, minD = 0.5 / Math.sqrt(n) * 0.9;   // n 越多间距越小
+    for(var i = 0; i < n; i++){
+      var best = null, bestD = -1;
+      for(var tries = 0; tries < 40; tries++){
+        var cx = 0.04 + Math.random()*0.92, cy = 0.06 + Math.random()*0.88, md = 9;
+        for(var j = 0; j < _cmPts.length; j++){
+          var d = Math.hypot(cx - _cmPts[j].x, (cy - _cmPts[j].y) * (H > 0 && W > 0 ? H/W : 0.6));
+          if(d < md) md = d;
+        }
+        if(md > bestD){ bestD = md; best = {x:cx, y:cy}; }
+        if(md >= minD) break;
+      }
+      _cmPts.push(best);
+    }
+  })();
+  var _cmAng0 = Math.random() * Math.PI * 2;
   _movingStars.forEach(function(s, _mi){
+    s.x = _cmPts[_mi].x; s.y = _cmPts[_mi].y;
+    s.depth = 0.1 + Math.random() * 0.6;
     s.trail     = [];
     s.trailLen  = 28 + Math.floor(Math.random() * 63);
     s.fadeA     = 1.0;
@@ -1906,7 +1928,7 @@ window._sceneState = {
     s.base = 0.42 + Math.random() * 0.18;
     s.big  = false;
     var _spd = (0.00009 + Math.random() * 0.00006);
-    var _ang = Math.random() * Math.PI * 2;
+    var _ang = _cmAng0 + _mi * (Math.PI * 2 / _movingStars.length) + (Math.random() - 0.5) * 0.9;
     s.dx = Math.cos(_ang) * _spd;
     s.dy = Math.sin(_ang) * _spd * 0.5;
   });
