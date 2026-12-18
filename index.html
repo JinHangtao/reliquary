@@ -2098,20 +2098,19 @@ window._sceneState = {
     var _plDefX = isMob ? (W + (pl.r*.65)*.08) : (pl.x*W);
     var _plDefY = isMob ? (H*.25) : (pl.y*H);
     var _plp = (_bgOn && window._bgProject) ? window._bgProject(_plDefX, _plDefY, 1400) : null;
-    // 速率对齐（全角度、无状态）：用“等距投影”定位星球 —— 屏幕距中心 = K×(视线与星球方向的夹角)。
-    // 夹角每增加 1 弧度，位移固定 K 像素，这正是星空“焦距×转角”的线性规律；而不是透视的 f·tan(角)（越偏越快）。
-    // 只取决于相机当前朝向：没有累积状态 → 不会漂移，翻到头顶/背面/俯视/转多少圈都连续，不再需要任何重置。
-    // 真实投影（_plp）仍负责：星球是否在相机前方（背对时不绘制）、光照方向。
-    // 注意：星球在相机侧后方（不再绘制圆盘）时，位置依然连续地算出来，供它的“光”继续使用（光不会因为星球看不见而突然消失）。
+    // 速率对齐（左右 = 上下，全角度、无状态）：星球位置 = 默认位置 + 增益×焦距×（相机坐标系下的“水平角/俯仰角”变化量）。
+    // 水平角 lon = atan2(x, -z)：相机左右转 δ，lon 恰好变 δ（与方位无关）；
+    // 俯仰角 pa  = atan2(y, -z)：相机上下转 δ，pa  恰好变 δ。
+    // 星空是 水平滑动 = f0·左右转角、垂直滑动 = f0·俯仰转角，两个方向同一个系数 → 星球与星空在 X、Y 两个方向都是同一个速率。
+    // （上一版的“等距投影”左右准、上下却会偏快 α/sinα 倍，所以按 Y 轴移动时才觉得和 X 轴不一样。）
+    // 只取决于相机当前朝向：没有累积状态 → 不漂移；真实投影（_plp）仍负责：是否在相机前方（背对时不绘制）、光照方向；
+    // 星球在相机侧后方时位置依然连续算出，光晕不会突然消失。
     if(_plp && _bgv.f0){
-      var _eqS = Math.sqrt(_plp.dx*_plp.dx + _plp.dy*_plp.dy);               // sin(夹角)
-      var _eqA = Math.atan2(_eqS, -_plp.dz);                                  // 夹角 α（0 ~ π）
-      var _eqR0 = Math.hypot(_plDefX - _bgCx, _plDefY - _bgCy);               // 默认机位下星球离中心的像素距离
-      var _eqA0 = Math.atan(_eqR0 / _bgv.f0);
-      var _eqK  = _eqA0 > 1e-4 ? _eqR0 / _eqA0 : _bgv.f0;                     // 每弧度的像素数（默认位置恰好落在原位）
-      var _eqR  = _bgZoom * _eqK * _eqA;
-      if(_eqS > 1e-5){ _plp.x = _bgCx + _eqR*_plp.dx/_eqS;  _plp.y = _bgCy - _eqR*_plp.dy/_eqS; }
-      else { _plp.x = _bgCx;  _plp.y = _bgCy; }
+      var _lonN = Math.atan2(_plp.dx, -_plp.dz), _paN = Math.atan2(_plp.dy, -_plp.dz);
+      var _lon0 = Math.atan((_plDefX - _bgCx) / _bgv.f0), _pa0 = Math.atan(-(_plDefY - _bgCy) / _bgv.f0);   // 默认机位下的角度
+      var _gF = _SKY_GAIN * _bgv.f0;                                                                       // 每弧度的像素数（与星空相同）
+      _plp.x = _bgCx + _bgZoom*((_plDefX - _bgCx) + _gF*(_lonN - _lon0));
+      _plp.y = _bgCy + _bgZoom*((_plDefY - _bgCy) - _gF*(_paN  - _pa0));
     }
     var _plS = _plp ? Math.max(0.0001, _plp.s) : 1;
     // 星球相对镜头的方位：_lcos = 视线与星球方向夹角的余弦（1=正对，0=侧面，-1=背对）；
