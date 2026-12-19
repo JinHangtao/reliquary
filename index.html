@@ -2106,11 +2106,11 @@ window._sceneState = {
     // 只取决于相机当前朝向：没有累积状态 → 不漂移；真实投影（_plp）仍负责：是否在相机前方（背对时不绘制）、光照方向；
     // 星球在相机侧后方时位置依然连续算出，光晕不会突然消失。
     if(_plp && _bgv.f0){
-      var _lonN = Math.atan2(_plp.dx, -_plp.dz), _paN = Math.atan2(_plp.dy, -_plp.dz);
-      var _lon0 = Math.atan((_plDefX - _bgCx) / _bgv.f0), _pa0 = Math.atan(-(_plDefY - _bgCy) / _bgv.f0);   // 默认机位下的角度
-      var _gF = _SKY_GAIN * _bgv.f0;                                                                       // 每弧度的像素数（与星空相同）
-      _plp.x = _bgCx + _bgZoom*((_plDefX - _bgCx) + _gF*(_lonN - _lon0));
-      _plp.y = _bgCy + _bgZoom*((_plDefY - _bgCy) - _gF*(_paN  - _pa0));
+      // 星球与星空共用同一套“天球平移”：同一份位移、同一个滚转、同一个缩放（只看到星环边缘时也与星空严格同速）
+      var _ux = (_plDefX - _bgCx) + _stX, _uy = (_plDefY - _bgCy) + _stY;   // 未取模的 _stX/_stY
+      var _rc = Math.cos(_stRoll), _rs = Math.sin(_stRoll);
+      _plp.x = _bgCx + _bgZoom * (_rc*_ux - _rs*_uy);
+      _plp.y = _bgCy + _bgZoom * (_rs*_ux + _rc*_uy);
     }
     var _plS = _plp ? Math.max(0.0001, _plp.s) : 1;
     // 星球相对镜头的方位：_lcos = 视线与星球方向夹角的余弦（1=正对，0=侧面，-1=背对）；
