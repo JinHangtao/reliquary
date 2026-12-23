@@ -5165,7 +5165,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       el.removeAttribute('data-cl');
       el.style.scale = ''; el.style.transformOrigin = ''; el.style.opacity = '1'; el.style.borderRadius = '10px';
     });
-    _bInner.querySelectorAll('.wk-cat,.panel-body>p').forEach(function(n){ n.style.opacity = ''; });
+    _bInner.querySelectorAll('.wk-cat,.panel-body>p,.panel-hero,.panel-head .panel-close').forEach(function(n){ n.style.opacity = ''; n.style.scale = ''; n.style.transformOrigin = ''; });
     var _h = _bInner.querySelector('.panel-head'), _b = _bInner.querySelector('.panel-body');
     [_h,_b].forEach(function(n){ if(n){ n.style.translate = ''; n.style.opacity = ''; if(n === _b && n.querySelector('.wk')) n.style.transform = ''; } });
   }
@@ -5176,6 +5176,13 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     if(toF === 1) _burstResetContent();
     // 收回：先记下每张帖子卡片的位置，之后按圆形遮罩的真实半径逐张处理
     var _cards = null;
+    var _texts = [], _from = null;                   // 外篇：标题、小字也要跟卡片一起飞回石头
+    if(toF === 0 && _bInner.querySelector('.wk')){
+      _bInner.querySelectorAll('.panel-hero,.panel-head .panel-close,.wk-cat,.panel-body>p').forEach(function(el){
+        var r = el.getBoundingClientRect();
+        _texts.push({ el:el, x:r.left, y:r.top });
+      });
+    }
     if(toF === 0){
       _cards = [];
       _bInner.querySelectorAll('.blog-art').forEach(function(el){
@@ -5202,8 +5209,16 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         // 有帖子卡片时：整体不再统一淡出（那样卡片只会原地变淡），把消失交给每张卡片自己
         if(_cards && _cards.length){ _pb = _sm(_e / 0.3); _bInner.style.opacity = _sm(_e / 0.5).toFixed(3); }
         if(_bd){ _bd.style.translate = _wkOnly ? '' : '0 ' + ((1-_pb)*14).toFixed(2) + 'px'; _bd.style.opacity = _wkOnly ? '' : _pb.toFixed(3); }
-        if(_wkOnly){ _bInner.style.opacity = ''; _bInner.querySelectorAll('.wk-cat,.panel-body>p').forEach(function(n){ n.style.opacity = _sm(_e).toFixed(3); }); }
-        if(_hd){ _hd.style.translate = '0 ' + ((1-_ph2)*10).toFixed(2) + 'px'; _hd.style.opacity = _ph2.toFixed(3); }
+        if(_wkOnly) _bInner.style.opacity = '';
+        if(_hd){ _hd.style.translate = _wkOnly ? '' : '0 ' + ((1-_ph2)*10).toFixed(2) + 'px'; _hd.style.opacity = _wkOnly ? '' : _ph2.toFixed(3); }
+        if(_wkOnly){
+          if(!_from) _from = { x:c.x, y:c.y };
+          var _tx0 = _from.x + (c.x - _from.x)*k, _ty0 = _from.y + (c.y - _from.y)*k;
+          _texts.forEach(function(t){
+            t.el.style.transformOrigin = (_tx0 - t.x).toFixed(1) + 'px ' + (_ty0 - t.y).toFixed(1) + 'px';
+            t.el.style.scale = (1 - k*k*k).toFixed(4);
+          });
+        }
         // ── 帖子卡片：圆形遮罩的前沿扫过哪张，哪张就朝石头的方向缩小、变圆、淡出 ──
         if(_cards){
           for(var _ci = 0; _ci < _cards.length; _ci++){
