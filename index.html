@@ -1411,13 +1411,13 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 @container (min-width:480px){
 .wk>.blog-art{grid-column:span 2}
 .wk{grid-template-columns:repeat(2,minmax(0,1fr))}
-.wk>.blog-art:nth-child(n+2){grid-column:span 1}
-.wk>.blog-art:nth-child(n+2) .wk-text{padding:14px 16px 16px}
-.wk>.blog-art:nth-child(n+2) h3{font-size:1.1rem}
-.wk>.blog-art:nth-child(n+2) p{font-size:.74rem}
-.wk>.blog-art:nth-child(n+2) i,.wk>.blog-art:nth-child(n+2) small{display:none}
-.wk>.blog-art:nth-child(n+2) nav{padding:0 16px 16px;gap:6px}
-.wk>.blog-art:nth-child(n+2) .wk-pill{padding:4px 10px}
+.wk>.blog-art:not(.wk-main){grid-column:span 1}
+.wk>.blog-art:not(.wk-main) .wk-text{padding:14px 16px 16px}
+.wk>.blog-art:not(.wk-main) h3{font-size:1.1rem}
+.wk>.blog-art:not(.wk-main) p{font-size:.74rem}
+.wk>.blog-art:not(.wk-main) i,.wk>.blog-art:not(.wk-main) small{display:none}
+.wk>.blog-art:not(.wk-main) nav{padding:0 16px 16px;gap:6px}
+.wk>.blog-art:not(.wk-main) .wk-pill{padding:4px 10px}
 }
 </style>
 </head>
@@ -3170,13 +3170,13 @@ window._sceneState = {
         ],
       },
     },
-   { id:'works', label:'Projects', cn:'项目', num:'Works', sub:'Tools · Spaces · Links', body:'',
+   { id:'works', label:'Outer Chapters', cn:'外篇', num:'Works', sub:'创作，换了一种存在方式', body:'',
    works:[
-     {t:'Atelier Mise 米斯', d:['创作与排版工作台','創作與排版工作台','A workstation for making and layout','Uno spazio per creare e impaginare'], l:[['atelier-mise.vercel.app','https://atelier-mise.vercel.app/en']]},
-     {t:'Breathwheel', d:['冥想视听空间','冥想視聽空間','An audiovisual space for meditation','Uno spazio audiovisivo per meditare'], l:[['jinhangtao.github.io/Breathwheel','https://jinhangtao.github.io/Breathwheel/']]},
-     {t:'Blog', d:['日常与文字','日常與文字','Notes and everyday writing','Appunti e scrittura quotidiana'], l:[['jinhangtao.github.io/blog','https://jinhangtao.github.io/blog']]},
-     {t:'YouTube', d:['影片频道','影片頻道','Video channel','Canale video'], l:[['@MatteoJing','https://www.youtube.com/@MatteoJing']]},
-     {t:'Apps', d:['手机与桌面客户端下载','手機與桌面客戶端下載','Downloads for mobile and desktop','Download per mobile e desktop'], l:[['Android','https://github.com/JinHangtao/blog/releases/download/v1.0/app-debug.apk'],['Flutter','https://github.com/JinHangtao/blog/releases/download/v1.0/app-release.apk'],['Windows','https://github.com/JinHangtao/blog/releases/download/v1.0/Atelier.JH.Setup.1.0.0.exe'],['Tauri','https://github.com/JinHangtao/blog/releases/download/v1.0/Atelier.JH_0.1.0_x64-setup.exe']]},
+     {t:'Blog', c:0, n:['博客','部落格','Blog','Blog'], d:['日常与文字','日常與文字','Notes and everyday writing','Appunti e scrittura quotidiana'], l:[['jinhangtao.github.io/blog','https://jinhangtao.github.io/blog']]},
+     {t:'Atelier Mise 米斯', c:1, n:['米斯 · 工作台','米斯 · 工作檯','Atelier Mise','Atelier Mise'], d:['创作与排版工作台','創作與排版工作台','A workstation for making and layout','Uno spazio per creare e impaginare'], l:[['atelier-mise.vercel.app','https://atelier-mise.vercel.app/en']]},
+     {t:'Apps', c:1, n:['Atelier JH 客户端','Atelier JH 用戶端','Atelier JH Apps','App Atelier JH'], d:['Atelier JH 的安装包下载，可装在 Android 手机或 Windows 电脑上。两个平台各有两个版本，文件发布在 GitHub。','Atelier JH 的安裝檔下載，可安裝在 Android 手機或 Windows 電腦上。兩個平台各有兩個版本，檔案發布於 GitHub。','Installers for Atelier JH on Android phones and Windows computers. Two builds for each, released on GitHub.','Installazione di Atelier JH per telefoni Android e computer Windows. Due versioni per ciascuno, pubblicate su GitHub.'], l:[['Android','https://github.com/JinHangtao/blog/releases/download/v1.0/app-debug.apk'],['Android · Flutter','https://github.com/JinHangtao/blog/releases/download/v1.0/app-release.apk'],['Windows','https://github.com/JinHangtao/blog/releases/download/v1.0/Atelier.JH.Setup.1.0.0.exe'],['Windows · Tauri','https://github.com/JinHangtao/blog/releases/download/v1.0/Atelier.JH_0.1.0_x64-setup.exe']]},
+     {t:'Breathwheel', c:2, n:['呼吸轮','呼吸輪','Breathwheel','Breathwheel'], d:['冥想视听空间','冥想視聽空間','An audiovisual space for meditation','Uno spazio audiovisivo per meditare'], l:[['jinhangtao.github.io/Breathwheel','https://jinhangtao.github.io/Breathwheel/']]},
+     {t:'YouTube', c:2, n:['YouTube','YouTube','YouTube','YouTube'], d:['影片频道','影片頻道','Video channel','Canale video'], l:[['@MatteoJing','https://www.youtube.com/@MatteoJing']]},
    ]},
    { id:'painting', label:'Fine Art', cn:'绘画', num:'01',
       sub:'Graphite · Charcoal · Oil · Ages 13–16',
@@ -5177,8 +5177,9 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       el.removeAttribute('data-cl');
       el.style.scale = ''; el.style.transformOrigin = ''; el.style.opacity = '1'; el.style.borderRadius = '10px';
     });
+    _bInner.querySelectorAll('.wk-cat,.panel-body>p').forEach(function(n){ n.style.opacity = ''; });
     var _h = _bInner.querySelector('.panel-head'), _b = _bInner.querySelector('.panel-body');
-    [_h,_b].forEach(function(n){ if(n){ n.style.translate = ''; n.style.opacity = ''; } });
+    [_h,_b].forEach(function(n){ if(n){ n.style.translate = ''; n.style.opacity = ''; if(n === _b && n.querySelector('.wk')) n.style.transform = ''; } });
   }
   function _burstRun(toF, ms, ease, getXY, ringK, done, delay){
     cancelAnimationFrame(_bRAF);
@@ -5199,7 +5200,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       var k = Math.max(0, Math.min(1, (now - t0) / ms));
       _bF = f0 + (toF - f0) * ease(k);
       var c = getXY(), R = (_burstMax(c.x, c.y) + _B_FEATHER) * _bF;
-      var F = _burstMask(c.x - _bRect.left, c.y - _bRect.top, R);
+      var _wkOnly = toF === 0 && !!_bInner.querySelector('.wk');
+      var F = _wkOnly ? (_burstClear(), Math.min(_B_FEATHER, R * 0.6)) : _burstMask(c.x - _bRect.left, c.y - _bRect.top, R);
       var _e = Math.max(0, Math.min(1, (_bF - 0.05) / 0.7)); if(_bShade) _bShade.style.opacity = (_e*_e*(3-2*_e)).toFixed(3);   // 左侧暗部只做淡入淡出（合成层，不重绘）
       // 关闭时：作品内容的透明度和暗部底色(_bShade)用同一条曲线一起消退，
       // 底色退掉之后，图片不会再单独裸露在场景上
@@ -5211,7 +5213,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         var _pb = _sm((_e - 0.0) / 0.75), _ph2 = _sm((_e - 0.12) / 0.88);
         // 有帖子卡片时：整体不再统一淡出（那样卡片只会原地变淡），把消失交给每张卡片自己
         if(_cards && _cards.length){ _pb = _sm(_e / 0.3); _bInner.style.opacity = _sm(_e / 0.5).toFixed(3); }
-        if(_bd){ _bd.style.translate = _bd.querySelector('.wk') ? '' : '0 ' + ((1-_pb)*14).toFixed(2) + 'px'; _bd.style.opacity = _pb.toFixed(3); }
+        if(_bd){ _bd.style.translate = _wkOnly ? '' : '0 ' + ((1-_pb)*14).toFixed(2) + 'px'; _bd.style.opacity = _wkOnly ? '' : _pb.toFixed(3); }
+        if(_wkOnly){ _bInner.style.opacity = ''; _bInner.querySelectorAll('.wk-cat,.panel-body>p').forEach(function(n){ n.style.opacity = _sm(_e).toFixed(3); }); }
         if(_hd){ _hd.style.translate = '0 ' + ((1-_ph2)*10).toFixed(2) + 'px'; _hd.style.opacity = _ph2.toFixed(3); }
         // ── 帖子卡片：圆形遮罩的前沿扫过哪张，哪张就朝石头的方向缩小、变圆、淡出 ──
         if(_cards){
@@ -5222,10 +5225,12 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
             var _q = _sm01((R - _a) / Math.max(1, _b - _a));
             var _el = _cd.el;
             _el.setAttribute('data-cl', '1');
-            _el.style.transformOrigin = (c.x - _cd.x).toFixed(1) + 'px ' + (c.y - _cd.y).toFixed(1) + 'px';
-            _el.style.scale = (0.5 + 0.5*_q).toFixed(4);
-            _el.style.opacity = _q.toFixed(3);
-            _el.style.borderRadius = (10 + 24*(1 - _q)).toFixed(1) + 'px';
+            if(_wkOnly){ if(!_cd.s) _cd.s = {x:c.x, y:c.y}; var _pull = k*k*k; }
+            var _tx = _wkOnly ? _cd.s.x + (c.x - _cd.s.x)*k : c.x, _ty = _wkOnly ? _cd.s.y + (c.y - _cd.s.y)*k : c.y;
+            _el.style.transformOrigin = (_tx - _cd.x).toFixed(1) + 'px ' + (_ty - _cd.y).toFixed(1) + 'px';
+            _el.style.scale = _wkOnly ? (1 - _pull).toFixed(4) : (0.5 + 0.5*_q).toFixed(4);
+            if(!_wkOnly) _el.style.opacity = _q.toFixed(3);
+            if(!_wkOnly) _el.style.borderRadius = (10 + 24*(1 - _q)).toFixed(1) + 'px';
           }
         }
       }
@@ -5548,7 +5553,9 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     if(sec.works){
       var _wi = {'zh-CN':0,'zh-TW':1,'en':2,'it':3}[(window.I18N && window.I18N.lang) || 'zh-CN'] || 0;
       html += '<div class="wk">';
+      var CATS = [['文字','文字','Writing','Scrittura'],['创作工具与应用','創作工具與應用程式','Creative tools & apps','Strumenti creativi e app'],['体验与影像','體驗與影像','Experiences & video','Esperienze e video']], cat = -1;
       sec.works.forEach(function(w){
+        if(w.c !== cat){ cat = w.c; html += '<h4 class="wk-cat">'+esc(CATS[cat][_wi])+'</h4>'; }
         var one = w.l.length === 1;
         var A = function(x, cls, inner, extra){ return '<a class="'+cls+'" href="'+x[1]+'" target="_blank" rel="noopener"'+(extra||'')+'>'+inner+'</a>'; };
         var k = /^Atelier/.test(w.t) ? 'mise' : w.t.toLowerCase();
@@ -5557,8 +5564,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
                 : k === 'apps' ? '<span class="wk-dev"></span><span class="wk-dev"></span>' : '';
         if(window._wkShots && window._wkShots[k]) art = '<img src="'+window._wkShots[k]+'" alt="" decoding="async">';
         var cover = '<span class="wk-cover wk-'+k+'" aria-hidden="true">'+art+'</span>';
-        var text = '<span class="wk-text"><h3>'+esc(w.t)+'</h3><p>'+esc(w.d[_wi])+'</p>'+(one ? '<small>'+esc(w.l[0][0])+'</small><i>↗</i>' : '')+'</span>';
-        html += '<article class="blog-art">' + (one
+        var text = '<span class="wk-text"><h3>'+esc(w.n[_wi])+'</h3><p>'+esc(w.d[_wi])+'</p>'+(one ? '<small>'+esc(w.l[0][0])+'</small><i>↗</i>' : '')+'</span>';
+        html += '<article class="blog-art'+(k === 'blog' ? ' wk-main' : '')+'">' + (one
           ? A(w.l[0], 'wk-row', cover+text)
           : '<div class="wk-row">'+cover+text+'<nav>'+w.l.map(function(x){ return A(x, 'wk-pill', esc(x[0])); }).join('')+'</nav></div>') + '</article>';
       });
@@ -6209,7 +6216,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     _plxEye.style.transform    = _reset;
     // Preserve the current scroll-scale when resetting parallax offset to 0
     _plxTitle.style.transform  = 'translate3d(0,0,0) scale('+_plx.titleScale.toFixed(4)+')';
-    _plxBody.style.transform   = _reset;
+    if(!(_burstOn() && _plxBody.querySelector('.wk'))) _plxBody.style.transform = _reset;
     window._plxOff = {x:0, y:0};
     if(!_plxFog) _plxFog = document.querySelector('#panel .panel-topblur .tb');
     if(_plxFog){ _plxFog.style.transition = 'transform 0.4s cubic-bezier(.4,0,.2,1)'; _plxFog.style.transform = _reset;
@@ -12543,7 +12550,7 @@ document.addEventListener('keydown', e => {
 
   var SEC = {
     about:   {cn:{'zh-TW':'關於',en:'Introduction',it:'Introduzione'}, sub:{en:'Jin Hangtao · 2025–2026',it:'Jin Hangtao · 2025–2026'}, body:{en:ABOUT_EN,it:ABOUT_IT}},
-    works:   {cn:{'zh-TW':'項目',en:'Projects',it:'Progetti'}},
+    works:   {cn:{'zh-TW':'外篇',en:'Outer Chapters',it:'Capitoli esterni'}, sub:{'zh-TW':'創作，換了一種存在方式',en:'The work, in another form',it:'L’opera, in un’altra forma'}},
     painting:{cn:{'zh-TW':'繪畫',en:'Drawing',it:'Disegno'}},
     '3d':    {cn:{'zh-TW':'三維',en:'3D',it:'3D'}},
     photo:   {cn:{'zh-TW':'攝影',en:'Photo',it:'Fotografia'}},
@@ -13947,6 +13954,38 @@ window._wkShots={"mise": "data:image/webp;base64,UklGRuBKAABXRUJQVlA4INRKAADwvQG
 .wk .blog-art.wk-light i,.wk .blog-art.wk-light .wk-pill{color:#2a2723;border-color:rgba(0,0,0,.16)}
 .wk .blog-art.wk-light .wk-pill:hover,.wk .blog-art.wk-light a.wk-row:hover i{background:#1b1a18;color:#f5f3ee}
 .wk .blog-art.wk-light .wk-veil{display:none}
+/* 桌面端：整齐网格 + “灯光聚焦”悬停 */
+@media (min-width:769px) and (hover:hover) and (pointer:fine){
+  .wk>.blog-art{display:flex;flex-direction:column;border-color:rgba(255,255,255,.07)!important}
+  .wk>.blog-art .wk-row{flex:1;display:flex;flex-direction:column;transition:filter .7s cubic-bezier(.2,.8,.2,1)}
+  .wk>.blog-art .wk-cover{flex:none;aspect-ratio:1200/630!important}
+  .wk>.blog-art nav{margin-top:auto}
+  .wk>.blog-art:hover,.wk>.blog-art:focus-within{border-color:rgba(255,255,255,.07)!important;box-shadow:0 26px 50px -24px rgba(0,0,0,.9)!important}
+  .wk>.blog-art:has(:focus-visible){outline:1px solid rgba(255,255,255,.22);outline-offset:3px}
+  .wk a{outline:none;-webkit-tap-highlight-color:transparent}
+  /* 所有封面保持原色，不做压暗 */
+  .wk .wk-veil{display:none}
+  /* 画面缓缓靠近 */
+  .wk .wk-cover img{transition:transform 1.6s cubic-bezier(.2,.8,.2,1)!important}
+  .wk .blog-art:hover .wk-cover img{transform:scale(1.045)}
+  .wk i{border-color:rgba(255,255,255,.18);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .wk a.wk-row:hover i{background:transparent;color:#f5f0e8;transform:translate(3px,-3px)}
+  body.wk-hot #cur-r{opacity:0}
+}
+/* 分类标题 */
+.wk-cat{grid-column:1/-1;margin:14px 0 -4px;display:flex;align-items:center;gap:12px;font:500 .78rem/1.6 Jost,'Noto Serif SC',sans-serif;letter-spacing:.18em;color:#b9b3a9}
+.wk-cat::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+.wk-cat:first-child{margin-top:0}
+/* 图片底部直接淡出到卡片底色，避免接缝线 */
+.wk .blog-art:not(.wk-tone) .wk-cover{-webkit-mask-image:linear-gradient(#000 76%,transparent 98%);mask-image:linear-gradient(#000 76%,transparent 98%)}
+.wk .blog-art.wk-tone .wk-cover::after{display:none}
+.wk .blog-art.wk-tone .wk-cover img{-webkit-mask-image:linear-gradient(#000 76%,transparent 98%);mask-image:linear-gradient(#000 76%,transparent 98%);transform-origin:center bottom}
+/* 应用封面：黑白的电脑与平板 */
+.wk .wk-apps{background:#111}
+.wk .wk-apps .wk-dev{box-sizing:border-box;border:4px solid #2e2e2e;background:linear-gradient(150deg,#232323,#161616 60%);box-shadow:0 0 0 1px #5a5a5a,0 16px 30px rgba(0,0,0,.55)}
+.wk .wk-apps .wk-dev:first-child{left:16%;top:17%;width:52%;height:52%;border-radius:8px 8px 2px 2px}
+.wk .wk-apps .wk-dev:first-child::after{content:'';position:absolute;left:-12%;right:-12%;top:calc(100% + 4px);height:6px;border-radius:0 0 8px 8px;background:#6a6a6a}
+.wk .wk-apps .wk-dev+.wk-dev{left:66%;top:29%;width:21%;height:45%;border-radius:9px}
 </style>
 <script id="wk-float-js">
 /* Projects 卡片：桌面缓慢 3D 漂浮，悬停时只停稳、提亮；手机端与 Gallery 一致（只随滚动变明暗） */
@@ -14009,6 +14048,7 @@ function tick(now){
     var focus=el.contains(document.activeElement)&&el.querySelector(':focus-visible');
     if(!closing) c.lit=ease(c.lit,(over||focus)?1:f*.82,.3,dt);
     c.veil.style.opacity=((1-c.lit)*.28).toFixed(3);
+    if(closing && !M && !calm){ el.style.setProperty('transform','translateY('+(c.fy||0).toFixed(2)+'px)','important'); return; }
     if(M||calm){ rest(c); return; }
     hot=hot||over;
     c.amp=ease(c.amp,1,.5,dt);
@@ -14020,7 +14060,7 @@ function tick(now){
     /* 收回动画会把缩放基点移到石头上；这里抵消掉，让倾斜始终绕卡片自身中心 */
     var dx=0, dy=0;
     if(el.hasAttribute('data-cl')){ var o=el.style.transformOrigin.split(' '); dx=w/2-parseFloat(o[0]); dy=h/2-parseFloat(o[1]); }
-    rx*=c.out; ry*=c.out; fy*=c.out;
+    rx*=c.out; ry*=c.out; fy*=c.out; c.fy=fy;
     el.style.setProperty('transform','translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) perspective(900px) translate3d(0,'+fy.toFixed(2)+'px,0) rotateX('+rx.toFixed(3)+'deg) rotateY('+ry.toFixed(3)+'deg) translate('+(-dx).toFixed(1)+'px,'+(-dy).toFixed(1)+'px)','important');
     el.style.setProperty('box-shadow','0 '+(16-fy).toFixed(1)+'px 34px -18px rgba(0,0,0,.75)','important');
   });
