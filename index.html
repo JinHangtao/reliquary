@@ -3119,9 +3119,58 @@ window._sceneState = {
         ],
       },
     },
-   { id:'orbit', label:'Orbit', cn:'星核', num:'∞',
-  sub:'All Works · 金航滔',
+   { id:'blog', label:'Blog', cn:'部落格', num:'Blog',
+  sub:'日常 · Writing · 金航滔',
   body:'',
+  posts:[
+    { id:'Atelier-Mise',
+      date:'2026 · 6 · 6',
+      title:'独立开发 <em>5</em> 个月，我造了一套新品类画布编辑器',
+      body:[
+        '从构思到现在刚好五个月。我不确定自己中途放弃过多少次，但每次回来都把上次的东西推掉重写。这个过程很难用「有趣」来形容，更接近一种痛。',
+        '这个应用叫 <a href="https://atelier-mise.vercel.app/en" target="_blank" style="color:var(--gold);border-bottom:1px solid var(--gold-d)">Atelier Mise</a>，一个独立画布编辑器。在没有边界的画布上自由思考，然后直接把结果导出来。',
+        '<img src="images/my app02.png" loading="lazy" decoding="async" style="width:100%;border-radius:10px;margin:14px 0;">',
+        '<section-break>核心功能全部自研确保可控结构</section-break>',
+        '很多 bug 花了好几天，查到最后发现是自己两周前挖的坑。有些功能设计了三四个版本，最后用的是最早那个最简单的。坐在那里看着屏幕，真的会怀疑自己当初为什么要做这件事。',
+        '<img src="images/my app03.png" loading="lazy" decoding="async" style="width:100%;border-radius:10px;margin:14px 0;">',
+        '但停不下来。因为我找不到一个工具是我真正想用的那种——思考过程和最终结果能在同一个地方完成，不用来回倒腾。自己造是一个路子。',
+        '<img src="images/my app.png" loading="lazy" decoding="async" style="width:100%;border-radius:10px;margin:14px 0;">',
+        '<section-break>现在的样子</section-break>',
+        '自由画布、自由穿页、画线连接、图片编辑、排版导出只截取页面内容作为HTML，PPT，WORD。',
+        '有Online和Offline。在线版：<a href="https://atelier-mise.vercel.app/en" target="_blank" style="color:var(--gold);border-bottom:1px solid var(--gold-d)">atelier-mise.vercel.app</a>',
+        '<img src="images/my app01.png" loading="lazy" decoding="async" style="width:100%;border-radius:10px;margin:14px 0;">',
+        '五个月，我想完成。这是给自己20岁生日礼物了。',
+      ],
+    },
+        { date:'2026 · 3 · 13',
+          title:'成瘾性和意志关系',
+          body:'意志不是能解决成瘾的方法，在小时候沉迷电子游戏甚至熬夜的时候我觉得是意志力自控力的问题，后来在阅读脑科学的视频研究后发现有一个小东西，叫伏隔核，只有花生米那么大，却几乎主导了所有让你停不下来的行为。\n它释放的多巴胺不是快乐本身，是对快乐的预期。越得不到，越保留希望和兴奋，这就是为什么刷完一个视频会马上刷下一个，不是上一个有多好，是因为下一个可能更好。\n成瘾不是我们不够努力，是大脑的回路被训练到了我们感觉会后悔和不可控制的方向了。意志力在这里几乎是以卵击石。\n但有趣的是，画画、运动、创作，同样能激活这个地方，大脑不会先判断这件事对你来说是不是好事，它更容易被当下的感觉驱动。所以与其跟自己的脑子硬刚，不如换一个东西喂它。',
+        },
+        { date:'2026 · 2 · 15',
+          title:'开源模型',
+          body:'comfyui 太推薦這個 ai 生成模型，用得比較多 https://civitai.com/models/133005/juggernaut-xl\n下載之後放入 checkpoints 這個文件夾裏就好了，在 C:\\用户\\[用户名]\\文档\\ComfyUI\\models 裏面。',
+        },
+        { date:'2026 · 2 · 7',
+          title:'japan，第一次出國',
+          body:'我想起了第一次出國，在2019年疫情之前去的，還是挺感慨的。',
+          video:'images/日本.mp4',
+          videoPoster:'images/日本视频封面.jpg',
+        },
+        { date:'2026 · 2 · 7',
+          title:'貓貓',
+          body:'發現一個豬咪🐖，但是我手上什麽都沒有，就拍了個照片挺無聊。',
+          img:'images/貓貓.jpg',
+        },
+        { date:'2025 · Winter',
+          title:'聖誕樹',
+          body:'可愛的樹樹🎄，聖誕快樂🦌',
+          img:'images/樹木.png',
+        },
+        { date:'2025 · Winter',
+          title:'我開創了我的 blog',
+          body:'我建立一個 blog 網站，内容還在更新嘿嘿，來玩兒（有意思）',
+        },
+      ],
     },
     { id:'painting', label:'Fine Art', cn:'绘画', num:'01',
       sub:'Graphite · Charcoal · Oil · Ages 13–16',
@@ -4637,17 +4686,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   function _openPanelNextFrame(sec){
     if(_panelOpening) return;
     _panelOpening = true;
-    if(sec.id === 'orbit' && window.__orbit){
-      // 镜头先朝石头推近一点，再让星核接管画面
-      setTimeout(function(){ _panelOpening = false; window.__orbit.open(); }, 260);
-      return;
-    }
     requestAnimationFrame(function(){ _panelOpening = false; openPanel(sec); });
   }
-  window.__orbitClosed = function(){
-    setCamFocus(null); _hoverDisarm(); hoveredIdx = -1;
-    camTx = 0; camTy = 0; camCx = 0; camCy = 0; window._camSnapFlag = true; idleDriftSpeed = 0;
-  };
   var _hintDismissed = false;
 
   // ── panelClose press-scale — registered ONCE, never inside openPanel ──
@@ -8181,8 +8221,6 @@ resetIdleTimer();
 
   function animate(){
     requestAnimationFrame(animate);
-    if(window.__orbitActive && performance.now() - (window.__orbitSince || (window.__orbitSince = performance.now())) > 1000){ clock.getDelta(); return; }
-    if(!window.__orbitActive) window.__orbitSince = 0;
     if((window._lbOpen || window._lbFlying) && document.body.classList.contains('panel-open')){   // [fix] 抽屉已关（panel-open 已摘）时场景必须照常渲染：手机端 _lbFlying 要等落地交接+560ms 才复位，期间关抽屉会让镜头回位卡住 2-3s
       // [fix 手机黑屏] 灯箱期间若发生过 resize（手机地址栏/工具栏收放会触发），#bg / #three / #constellation 的画布已被清空，
       // 而暂停的主循环不会重画 → 飞回落地时露出黑底，直到 _lbFlying 复位才恢复。有脏标记就补画这一帧。
@@ -12478,7 +12516,7 @@ document.addEventListener('keydown', e => {
 
   var SEC = {
     about:   {cn:{'zh-TW':'關於',en:'Introduction',it:'Introduzione'}, sub:{en:'Jin Hangtao · 2025–2026',it:'Jin Hangtao · 2025–2026'}, body:{en:ABOUT_EN,it:ABOUT_IT}},
-    orbit:   {cn:{'zh-TW':'星核',en:'All works',it:'Tutte le opere'}},
+    blog:    {cn:{'zh-TW':'部落格',en:'Journal',it:'Diario'},     sub:{en:'Daily · Writing · Jin Hangtao',it:'Quotidiano · Scrittura · Jin Hangtao'}},
     painting:{cn:{'zh-TW':'繪畫',en:'Drawing',it:'Disegno'}},
     '3d':    {cn:{'zh-TW':'三維',en:'3D',it:'3D'}},
     photo:   {cn:{'zh-TW':'攝影',en:'Photo',it:'Fotografia'}},
@@ -12499,7 +12537,128 @@ document.addEventListener('keydown', e => {
   function descOf(d){ var m = DESC_L[cur]; return (m && m[d]) || d; }
 
 
-  var POSTS = {};
+  // ── 帖子（blog posts）多语言 ──
+  // 键 = post.id（没有 id 就用原始 title）。没有对应翻译时一律回退原文，永远不会空白。
+  // 数组正文里的 null 表示「沿用原文同位置的那一项」（用于图片，免得重复写 <img>）。
+  var PA = function(txt){ return '<a href="https://atelier-mise.vercel.app/en" target="_blank" style="color:var(--gold);border-bottom:1px solid var(--gold-d)">'+txt+'</a>'; };
+  var POSTS = {
+    'Atelier-Mise': {
+      'zh-TW': {
+        title: '獨立開發 <em>5</em> 個月，我造了一套新品類畫布編輯器',
+        body: [
+          '從構思到現在剛好五個月。我不確定自己中途放棄過多少次，但每次回來都把上次的東西推掉重寫。這個過程很難用「有趣」來形容，更接近一種痛。',
+          '這個應用叫 ' + PA('Atelier Mise') + '，一個獨立畫布編輯器。在沒有邊界的畫布上自由思考，然後直接把結果匯出來。',
+          null,
+          '<section-break>核心功能全部自研確保可控結構</section-break>',
+          '很多 bug 花了好幾天，查到最後發現是自己兩週前挖的坑。有些功能設計了三四個版本，最後用的是最早那個最簡單的。坐在那裡看著螢幕，真的會懷疑自己當初為什麼要做這件事。',
+          null,
+          '但停不下來。因為我找不到一個工具是我真正想用的那種——思考過程和最終結果能在同一個地方完成，不用來回折騰。自己造是一個路子。',
+          null,
+          '<section-break>現在的樣子</section-break>',
+          '自由畫布、自由穿頁、畫線連接、圖片編輯、排版匯出，只擷取頁面內容作為 HTML、PPT、WORD。',
+          '有 Online 和 Offline。線上版：' + PA('atelier-mise.vercel.app'),
+          null,
+          '五個月，我想完成。這是給自己 20 歲生日的禮物了。'
+        ]
+      },
+      'en': {
+        title: '<em>5</em> months of solo development: I built a new kind of canvas editor',
+        body: [
+          'It has been exactly five months from the first idea to now. I am not sure how many times I gave up along the way, but every time I came back I tore down what I had and rewrote it. It is hard to call this process \u201cfun\u201d \u2014 it is closer to pain.',
+          'The app is called ' + PA('Atelier Mise') + ', a standalone canvas editor. Think freely on a boundless canvas, then export the result directly.',
+          null,
+          '<section-break>Core features, all built in-house for a controllable structure</section-break>',
+          'Many bugs took days, only for me to find out in the end that I had dug the hole myself two weeks earlier. Some features went through three or four designs, and the one I finally used was the earliest and simplest. Sitting there staring at the screen, you genuinely start to wonder why you set out to do this at all.',
+          null,
+          'But I could not stop. I could not find a tool I truly wanted to use \u2014 one where the thinking process and the final result live in the same place, with no shuffling back and forth. Building it myself was one way out.',
+          null,
+          '<section-break>How it looks now</section-break>',
+          'Free canvas, free movement between pages, line connections, image editing, and layout export \u2014 capturing only the page content as HTML, PPT or WORD.',
+          'Available Online and Offline. Online version: ' + PA('atelier-mise.vercel.app'),
+          null,
+          'Five months, and I wanted to finish it. It is my 20th birthday present to myself.'
+        ]
+      }
+    },
+
+    '成瘾性和意志关系': {
+      'zh-TW': {
+        title: '成癮性和意志的關係',
+        body: '意志不是能解決成癮的方法，在小時候沉迷電子遊戲甚至熬夜的時候我覺得是意志力自控力的問題，後來在閱讀腦科學的影片研究後發現有一個小東西，叫伏隔核，只有花生米那麼大，卻幾乎主導了所有讓你停不下來的行為。\n它釋放的多巴胺不是快樂本身，是對快樂的預期。越得不到，越保留希望和興奮，這就是為什麼刷完一個影片會馬上刷下一個，不是上一個有多好，是因為下一個可能更好。\n成癮不是我們不夠努力，是大腦的迴路被訓練到了我們感覺會後悔和不可控制的方向了。意志力在這裡幾乎是以卵擊石。\n但有趣的是，畫畫、運動、創作，同樣能啟動這個地方，大腦不會先判斷這件事對你來說是不是好事，它更容易被當下的感覺驅動。所以與其跟自己的腦子硬剛，不如換一個東西餵它。'
+      },
+      'en': {
+        title: 'Addiction and Willpower',
+        body: 'Willpower is not the cure for addiction. When I was young, hooked on video games and staying up late, I assumed it was a problem of willpower and self-control. Later, after watching videos on neuroscience, I learned about a tiny structure called the nucleus accumbens \u2014 only the size of a peanut, yet it drives almost every behavior that keeps you from stopping.\nThe dopamine it releases is not pleasure itself but the anticipation of pleasure. The less you get, the more hope and excitement you hold on to. That is why you finish one video and immediately start the next: not because the last one was so good, but because the next one might be better.\nAddiction is not a lack of effort. The brain\u2019s circuits have been trained toward a direction we end up regretting and cannot control. Against that, willpower is almost like throwing an egg at a rock.\nInterestingly, drawing, exercise and creating can activate the same place. The brain does not first judge whether something is good for you; it is more easily driven by how things feel right now. So instead of fighting your own brain head-on, feed it something else.'
+      }
+    },
+
+    '开源模型': {
+      'zh-CN': {
+        title: '开源模型',
+        body: 'comfyui 太推荐这个 ai 生成模型，用得比较多 https://civitai.com/models/133005/juggernaut-xl\n下载之后放入 checkpoints 这个文件夹里就好了，在 C:\\用户\\[用户名]\\文档\\ComfyUI\\models 里面。'
+      },
+      'zh-TW': {
+        title: '開源模型',
+        body: 'comfyui 太推薦這個 ai 生成模型，用得比較多 https://civitai.com/models/133005/juggernaut-xl\n下載之後放入 checkpoints 這個資料夾裡就好了，在 C:\\使用者\\[使用者名稱]\\文件\\ComfyUI\\models 裡面。'
+      },
+      'en': {
+        title: 'Open-source model',
+        body: 'I highly recommend this AI generation model for ComfyUI \u2014 it is the one I use most: https://civitai.com/models/133005/juggernaut-xl\nAfter downloading, just put it in the checkpoints folder, found in C:\\Users\\[username]\\Documents\\ComfyUI\\models.'
+      }
+    },
+
+    'japan，第一次出國': {
+      'zh-CN': { title: 'japan，第一次出国', body: '我想起了第一次出国，在2019年疫情之前去的，还是挺感慨的。' },
+      'en':    { title: 'Japan, my first trip abroad', body: 'I remembered my first trip abroad, in 2019, before the pandemic. It still stirs a lot of feeling.' }
+    },
+
+    '貓貓': {
+      'zh-CN': { title: '猫猫', body: '发现一只猪咪🐖，但是我手上什么都没有，就拍了张照片，挺无聊的。' },
+      'en':    { title: 'Kitty', body: 'Found a pig-kitty 🐖, but I had nothing with me, so I just snapped a photo \u2014 a bit dull.' }
+    },
+
+    '聖誕樹': {
+      'zh-CN': { title: '圣诞树', body: '可爱的树树🎄，圣诞快乐🦌' },
+      'en':    { title: 'Christmas Tree', body: 'A lovely little tree 🎄 Merry Christmas 🦌' }
+    },
+
+    '我開創了我的 blog': {
+      'zh-CN': { title: '我开创了我的 blog', body: '我建立了一个 blog 网站，内容还在更新嘿嘿，来玩儿（有意思）' },
+      'en':    { title: 'I started my blog', body: 'I built a blog website. Content is still being updated, hehe \u2014 come hang out (it is fun).' }
+    }
+  };
+
+
+  POSTS['Atelier-Mise'].it = {
+    title: '<em>5</em> mesi di sviluppo in solitaria: ho costruito un nuovo tipo di editor a tela',
+    body: [
+      'Sono passati esattamente cinque mesi dalla prima idea a oggi. Non so quante volte ho mollato, ma ogni volta che tornavo demolivo quello che avevo e lo riscrivevo. È difficile chiamare questo processo “divertente” — somiglia più a una sofferenza.',
+      'L’app si chiama ' + PA('Atelier Mise') + ', un editor a tela autonomo. Pensa liberamente su una tela senza confini, poi esporta direttamente il risultato.',
+      null,
+      '<section-break>Funzioni principali, tutte sviluppate internamente per una struttura controllabile</section-break>',
+      'Molti bug mi hanno preso giorni, solo per scoprire alla fine di essermi scavato la buca da solo due settimane prima. Alcune funzioni hanno avuto tre o quattro versioni, e quella che ho usato alla fine era la prima e la più semplice. Seduto lì a fissare lo schermo, ti viene davvero da chiederti perché ti sei messo a farlo.',
+      null,
+      'Ma non riuscivo a fermarmi. Non trovavo uno strumento che volessi davvero usare — uno in cui il processo di pensiero e il risultato finale stessero nello stesso posto, senza andare avanti e indietro. Costruirlo da solo era una via d’uscita.',
+      null,
+      '<section-break>Com’è adesso</section-break>',
+      'Tela libera, movimento libero tra le pagine, collegamenti con linee, modifica delle immagini ed esportazione dell’impaginazione — catturando solo il contenuto della pagina in HTML, PPT o WORD.',
+      'Disponibile Online e Offline. Versione online: ' + PA('atelier-mise.vercel.app'),
+      null,
+      'Cinque mesi, e volevo portarlo a termine. È il mio regalo di 20 anni a me stesso.'
+    ]
+  };
+  POSTS['成瘾性和意志关系'].it = {
+    title: 'Dipendenza e forza di volontà',
+    body: 'La forza di volontà non è la cura della dipendenza. Da piccolo, fissato con i videogiochi e a stare alzato fino a tardi, pensavo fosse un problema di volontà e autocontrollo. Poi, guardando dei video di neuroscienze, ho scoperto una piccola struttura chiamata nucleo accumbens — grande quanto un’arachide, eppure alla guida di quasi ogni comportamento che ti impedisce di fermarti.\nLa dopamina che rilascia non è il piacere in sé ma l’attesa del piacere. Meno ottieni, più speranza ed eccitazione conservi. Per questo finisci un video e subito ne guardi un altro: non perché il precedente fosse così bello, ma perché il prossimo potrebbe esserlo di più.\nLa dipendenza non è mancanza di impegno. I circuiti del cervello sono stati addestrati in una direzione di cui ci pentiamo e che non riusciamo a controllare. Contro questo, la forza di volontà è come lanciare un uovo contro una roccia.\nMa, cosa interessante, disegnare, fare sport e creare possono attivare lo stesso punto. Il cervello non giudica prima se una cosa ti fa bene; si lascia guidare più facilmente da come ti senti adesso. Quindi, invece di scontrarti di petto con il tuo cervello, nutrilo con qualcos’altro.'
+  };
+  POSTS['开源模型'].it = {
+    title: 'Modello open source',
+    body: 'Consiglio vivamente questo modello di generazione IA per ComfyUI — è quello che uso di più: https://civitai.com/models/133005/juggernaut-xl\nDopo averlo scaricato, mettilo nella cartella checkpoints, che si trova in C:\\Users\\[nome utente]\\Documents\\ComfyUI\\models.'
+  };
+  POSTS['japan，第一次出國'].it = { title: 'Giappone, il mio primo viaggio all’estero', body: 'Mi sono ricordato del mio primo viaggio all’estero, nel 2019, prima della pandemia. Mi emoziona ancora molto.' };
+  POSTS['貓貓'].it = { title: 'Gattino', body: 'Ho trovato un gattino-maialino 🐖, ma non avevo niente con me, così ho solo scattato una foto — un po’ noioso.' };
+  POSTS['聖誕樹'].it = { title: 'Albero di Natale', body: 'Un grazioso alberello 🎄 Buon Natale 🦌' };
+  POSTS['我開創了我的 blog'].it = { title: 'Ho aperto il mio blog', body: 'Ho costruito un sito blog. I contenuti sono ancora in aggiornamento, eheh — vieni a farci un giro (è divertente).' };
 
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   // 日期随语言变格式：英文 → "Jun 6, 2026" / "Winter 2025"；中文保持原样
@@ -13540,7 +13699,7 @@ document.addEventListener('keydown', e => {
 
   var queue = [], active = 0, started = false, done = false;
   function panelOpen(){ var p=document.getElementById('panel'); return !!(p && p.classList.contains('on')); }
-  function blocked(){ return document.hidden || panelOpen() || window.__orbitActive; }
+  function blocked(){ return document.hidden || panelOpen(); }
 
   function idle(fn){
     if(window.requestIdleCallback) requestIdleCallback(fn, {timeout:1500});
@@ -13730,546 +13889,6 @@ document.addEventListener('keydown', e => {
     }
     tick(); setInterval(tick,2000);
   }catch(e){}
-})();
-</script>
-<script id="orbit">
-/* ══════════════════════════════════════════════
-   ORBIT · 星核 — 所有作品汇聚成一颗星球
-   新作品只要写进 SECTIONS 就会自动出现（不在缩略图拼图里的会直接读原图）
-   ══════════════════════════════════════════════ */
-(function(){
-  var ATLAS = {"src":"images/orbit-atlas.jpg","w":3200,"h":2880,"map":{"images/david.jpg":[2,2,224,316],"images/父母.jpg":[322,2,250,316],"images/自画像.png":[642,2,209,316],"images/人像习作.png":[962,2,208,316],"images/画室之窗.jpg":[1282,2,222,316],"images/仰望.jpg":[1602,2,231,316],"images/大卫.jpg":[1922,2,243,316],"images/爱奥尼柱头.jpg":[2242,2,222,316],"images/走廊.jpg":[2562,2,237,316],"images/韩老师与其女儿.jpg":[2882,2,236,316],"images/大衣里的孩子.jpg":[2,322,221,316],"images/自画像 · 全身.png":[322,322,205,316],"images/側面.png":[642,322,228,316],"images/modell01.jpg":[962,322,237,316],"images/modell.jpg":[1282,322,237,316],"images/modell02.jpg":[1602,322,316,237],"images/modell7.jpg":[1922,322,237,316],"images/modell6.jpg":[2242,322,228,316],"images/modell9.jpg":[2562,322,223,316],"images/modell03.jpg":[2882,322,237,316],"images/男性人像.jpg":[2,642,220,316],"images/习作一览.png":[322,642,232,316],"images/四联写生.png":[642,642,238,316],"images/人像习作组.png":[962,642,237,316],"images/综合练习.png":[1282,642,232,316],"images/习作组合.png":[1602,642,248,316],"images/FANTASY REAL.png":[1922,642,316,173],"images/cyber.png":[2242,642,316,173],"images/地下室.png":[2562,642,316,172],"images/fozu.png":[2882,642,316,173],"images/nemeton.jpg":[2,962,316,173],"images/桌子.png":[322,962,316,156],"images/极光.png":[642,962,316,173],"images/屏幕截图 2025-01-31 223830.png":[962,962,316,173],"images/城土..png":[1282,962,316,173],"images/地铁.png":[1602,962,316,244],"images/雪夜.png":[1922,962,316,172],"images/黑洞(1).png":[2242,962,316,173],"images/地球(1).png":[2562,962,316,173],"images/作業.(1).png":[2882,962,316,173],"images/作业.png":[2,1282,316,174],"images/作業.png":[322,1282,316,174],"images/产品.jpg":[642,1282,316,173],"images/产品1.jpg":[962,1282,316,174],"images/产品3.png":[1282,1282,316,178],"images/女孩.png":[1602,1282,316,177],"images/買花.png":[1922,1282,316,177],"images/樹.png":[2242,1282,316,176],"images/列車.png":[2562,1282,316,177],"images/街.png":[2882,1282,316,177],"images/車站.png":[2,1602,316,176],"images/洗手.png":[322,1602,316,179],"images/牌子.png":[642,1602,316,177],"images/廣告牌子.png":[962,1602,316,178],"images/雨夜商店.png":[1282,1602,316,126],"images/海灘.png":[1602,1602,316,126],"images/采集.png":[1922,1602,316,126],"images/漁場.png":[2242,1602,316,126],"images/救援.png":[2562,1602,316,126],"images/街道.png":[2882,1602,316,126],"images/城市.png":[2,1922,316,126],"images/采集地.png":[322,1922,316,126],"images/地鐵.png":[642,1922,316,126],"images/森林.png":[962,1922,316,126],"images/sound-cover-01.jpg":[1282,1922,316,177],"images/日式海報.png":[1602,1922,223,316],"images/日係海報.png":[1922,1922,224,316],"images/面具海報.png":[2242,1922,223,316],"images/尊貴海報.png":[2562,1922,223,316],"images/ShiFi海報.png":[2882,1922,224,316],"images/schifi海報.png":[2,2242,224,316],"images/poster01.png":[322,2242,316,229],"images/poster02.png":[642,2242,316,229],"images/layout.png":[962,2242,221,316],"images/layout3.png":[1282,2242,226,316],"images/layout9.png":[1602,2242,221,316],"images/layout8.png":[1922,2242,221,316],"images/layout7.png":[2242,2242,221,316],"images/layout6.png":[2562,2242,221,316],"images/layout5.png":[2882,2242,221,316],"images/layout4.png":[2,2562,216,316],"images/layout2.png":[322,2562,221,316],"images/layout10.png":[642,2562,221,316],"images/copertina-2.png":[962,2562,253,316],"images/render.png":[1282,2562,214,316],"images/COPERTINA3.png":[1602,2562,253,316],"images/COPERTINA2.png":[1922,2562,257,316]}};
-  var SATELLITE = { href:'https://atelier-mise.vercel.app/en', title:'Atelier Mise',
-    images:['images/my app.png','images/my app01.png','images/my app02.png','images/my app03.png'] };
-  var T = {
-    'zh-CN':{line:'越往外，越接近现在',now:'此刻',close:'返回',open:'进入',age:'岁',video:'影像',sound:'声音',tool:'独立开发的画布编辑器 · 2026'},
-    'zh-TW':{line:'越往外，越接近現在',now:'此刻',close:'返回',open:'進入',age:'歲',video:'影像',sound:'聲音',tool:'獨立開發的畫布編輯器 · 2026'},
-    en:{line:'Farther out, closer to now',now:'now',close:'Return',open:'Enter',age:'Age ',video:'Moving image',sound:'Sound',tool:'An independent canvas editor · 2026'},
-    it:{line:'Più lontano dal centro, più vicino a ora',now:'ora',close:'Torna',open:'Entra',age:'Età ',video:'Video',sound:'Suono',tool:'Un editor su tela indipendente · 2026'}
-  };
-  function lang(){ var l=(window.I18N&&window.I18N.lang)||'zh-CN'; return T[l]?l:'zh-CN'; }
-  function tr(k){ return T[lang()][k]; }
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-  var css = document.createElement('style');
-  css.textContent =
-   '#orb{position:fixed;inset:0;z-index:9500;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:radial-gradient(ellipse at 50% 50%,#100d0a 0%,#070708 52%,#030304 100%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}'
-  +'#orb.on{opacity:1;visibility:visible;transition:opacity .9s ease}'
-  +'#orb canvas{position:absolute;inset:0;display:block}'
-  +'.orb-t{position:absolute;left:32px;top:28px;pointer-events:none;color:#f5f0e8;font:italic 500 1.5rem "Playfair Display",serif}'
-  +'.orb-t small{display:block;margin-top:6px;font:400 .52rem Jost,sans-serif;letter-spacing:.34em;color:#77706a;text-transform:uppercase}'
-  +'.orb-b{background:none;border:0;padding:10px 4px;color:#77706a;font:400 .64rem Jost,sans-serif;letter-spacing:.32em;text-transform:uppercase;cursor:pointer;transition:color .3s}'
-  +'.orb-b:hover,.orb-b:focus-visible{color:#f5f0e8}'
-  +'.orb-x{position:absolute;right:30px;top:24px}'
-  +'.orb-t small{transition:opacity 2s}.orb-now{color:#e8d7b4;pointer-events:auto;cursor:pointer;font:italic 400 .9rem "Playfair Display",serif;letter-spacing:.12em;text-transform:none;padding:14px;margin:-14px}'
-  +'.orb-nav{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:38px}'
-  +'.orb-nav .orb-b{position:relative}.orb-nav .orb-b::after{content:"";position:absolute;left:50%;bottom:2px;width:0;height:1px;background:#c49a52;transition:width .5s,left .5s}'
-  +'.orb-nav .orb-b.on{color:#e8d7b4}.orb-nav .orb-b.on::after{width:100%;left:0}'
-  +'.orb-cap{position:absolute;left:16px;right:16px;bottom:44px;text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;color:#f5f0e8;font:italic 500 1.25rem "Playfair Display",serif;text-shadow:0 2px 18px #000,0 0 6px #000}'
-  +'.orb-cap.on{opacity:1;transform:none}.orb-cap small{display:block;margin-top:7px;font:400 .56rem Jost,sans-serif;letter-spacing:.3em;color:#c49a52;text-transform:uppercase}'
-  +'.orb-l{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:400 .56rem Jost,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#a8987a;text-shadow:0 0 8px #000;opacity:0;transition:opacity .6s}'
-  +'.orb-sat{color:#e8d7b4;pointer-events:auto;cursor:pointer;letter-spacing:.24em;padding:12px;margin:-12px}'
-  +'.orb-v{position:absolute;inset:0;display:none;background:rgba(4,4,5,0);transition:background .6s}'
-  +'.orb-v.on{background:rgba(4,4,5,.94)}'
-  +'.orb-stage{position:absolute;left:7vw;right:7vw;top:8vh;bottom:150px}'
-  +'.orb-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}'
-  +'.orb-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}'
-  +'.orb-au{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}.orb-au img{max-width:100%;max-height:70%;min-height:0}.orb-au audio{width:min(440px,100%)}'
-  +'.orb-info{position:absolute;left:20px;right:20px;bottom:30px;text-align:center;color:#f5f0e8;font:italic 500 1.3rem "Playfair Display",serif}'
-  +'.orb-info small{display:block;margin-top:8px;font:400 .56rem Jost,sans-serif;letter-spacing:.3em;color:#c49a52;text-transform:uppercase}'
-  +'.orb-info p{margin:10px auto 0;max-width:560px;font:300 .8rem/1.8 Jost,sans-serif;font-style:normal;color:#bdb8ae;max-height:4.6em;overflow:auto;touch-action:pan-y}'
-  +'.orb-info a{color:#e8d7b4;text-decoration:none;border-bottom:1px solid #8c6d38;margin-left:14px}'
-  +'.orb-ar{position:absolute;top:50%;margin-top:-30px;width:6vw;min-width:28px;height:60px;font-size:1.4rem;letter-spacing:0}'
-  +'@media(max-width:768px){.orb-t{left:18px;top:20px;font-size:1.2rem}.orb-x{right:16px;top:16px}.orb-stage{left:12px;right:12px;top:64px;bottom:190px}.orb-ar{top:auto;bottom:150px}}'
-  +'@media(pointer:fine){#orb,#orb .orb-b,#orb .orb-sat,#orb a{cursor:none}}';
-  document.head.appendChild(css);
-
-  var root, cv, renderer, scene, camera, world, items=[], sat, dust, capEl, viewer, stage, info, nav, raf=0;
-  var isOpen=false, closing=0, openedAt=0, lastT=0, hover=null, cur=-1, list=[];
-  var yaw=0, pitch=.12, vyaw=0, vpitch=0, zoom=1, zoomT=1, mx=-9, my=-9, W=1, H=1;
-  var tween=null, target=null, targetT=null, dist=30, focal=30, px=0, py=0, home, homeEl, lines, motes, glows=[], HOME=null, pointU;
-  var ptrs={}, moved=0, pinch=0, labels=[], mobile=false, returnFocus=null;
-  window.__orbitActive = false;
-
-  function el(tag, cls, parent, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; if(parent) parent.appendChild(e); return e; }
-  function ageOf(en){ var m=/Ages?\s*(\d+)/.exec(en||''); return m?+m[1]:18; }
-
-  /* ── 数据：直接读 SECTIONS，去重 ── */
-  function collect(){
-    var out=[], seen={};
-    (window.__SECTIONS||[]).forEach(function(s){
-      (s.images||[]).forEach(function(im,i){
-        if(seen[im.src]) return; seen[im.src]=1;
-        out.push({type:'image', sec:s, i:i, src:im.src, age:ageOf(im.en), group:s.id});
-      });
-      (s.audio||[]).forEach(function(a,i){ out.push({type:'audio', sec:s, i:i, src:a.cover, audio:a.src, age:18, group:'av'}); });
-      if(s.youtube) out.push({type:'video', sec:s, i:0, src:null, url:s.youtube, age:19, group:'av'});
-    });
-    return out;
-  }
-  function loc(s){ try{ return window.I18N ? window.I18N.localize(s) : s; }catch(e){ return s; } }
-  function meta(it){
-    var s=loc(it.sec), o;
-    if(it.type==='video') return {title:'Dreaming Inside an Elastic Space', sub:tr('video'), desc:''};
-    if(it.type==='audio'){ o=s.audio[it.i]; return {title:o.title, sub:tr('sound')+' · '+tr('age')+it.age, desc:o.desc||''}; }
-    o=s.images[it.i];
-    var zh=lang().indexOf('zh')===0;
-    return {title:String(o.cn||o.en||'').replace(/\s*·\s*Ages?\s*[\d–-]+\s*$/,''), sub:(zh? (s.cn||s.label) : s.label)+' · '+(zh? it.age+' '+tr('age') : tr('age')+it.age), desc:o.desc||''};
-  }
-
-  /* ── 卡片材质：按离焦距离做虚化，边缘一起化开 ── */
-  var VS='varying vec2 vUv;uniform float uBlur,uAsp;void main(){vec2 pad=vec2(1.+uBlur*2./uAsp,1.+uBlur*2.);vUv=(uv-.5)*pad+.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy*pad,0.,1.);}';
-  var FS='uniform sampler2D map;uniform vec4 uRect;uniform float uHot,uOp,uAsp,uBlur,uLum;varying vec2 vUv;'
-    +'vec3 S(vec2 o,float b){vec2 q=clamp(vUv+o,.004,.996);return texture2D(map,uRect.xy+q*uRect.zw,b).rgb;}'
-    +'void main(){float b=uBlur;vec2 r=vec2(b/uAsp,b);float bias=b*14.;vec3 c=S(vec2(0.),bias);'
-    +'for(int i=1;i<17;i++){float f=float(i);float a=f*2.39996;c+=S(vec2(cos(a),sin(a))*sqrt(f/16.)*r,bias);}c/=17.;'
-    +'vec2 d=min(vUv,1.-vUv)*vec2(uAsp,1.);float m=min(d.x,d.y);float al=smoothstep(-b-.004,b+.004,m);'
-    +'float e=(1.-smoothstep(.006,.018,m))*step(0.,m)*(1.-smoothstep(0.,.03,b));'
-    +'vec3 col=c*mix(uLum,1.12,uHot)+vec3(.77,.6,.32)*e*(.16+.84*uHot);'
-    +'gl_FragColor=vec4(col,al*uOp);}';
-
-  /* ── 星尘：离焦时变成大而淡的光斑 ── */
-  var PVS='attribute float size;attribute vec3 tint;uniform float uScale,uFocal,uDpr,uTime;varying vec3 vC;varying float vA,vSoft;'
-    +'void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float d=max(.3,-mv.z);'
-    +'float coc=clamp(abs(d-uFocal)/uFocal-.12,0.,1.6);float base=size*uScale/d;float s=base+coc*coc*9.*uDpr*min(1.,size*14.);'
-    +'gl_PointSize=clamp(s,1.,46.*uDpr);vSoft=clamp(coc*1.4,0.,1.);vC=tint;'
-    +'vA=clamp(pow(max(base,1.)/max(s,1.),1.25),.05,1.)*(.82+.18*sin(uTime*1.3+position.x*7.+position.z*5.));}';
-  var PFS='uniform float uOp;varying vec3 vC;varying float vA,vSoft;void main(){float d=length(gl_PointCoord-.5)*2.;'
-    +'float a=1.-smoothstep(mix(.25,.72,vSoft),1.,d);if(a<.01)discard;gl_FragColor=vec4(vC,a*vA*uOp);}';
-
-  function placeholder(label){
-    var c=document.createElement('canvas'); c.width=c.height=256; var g=c.getContext('2d');
-    var gr=g.createRadialGradient(128,128,10,128,128,180); gr.addColorStop(0,'#3a2d18'); gr.addColorStop(1,'#0e0d0c');
-    g.fillStyle=gr; g.fillRect(0,0,256,256);
-    if(label==='▶'){ g.fillStyle='#e8d7b4'; g.beginPath(); g.moveTo(104,88); g.lineTo(176,128); g.lineTo(104,168); g.fill(); }
-    var t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter; return t;
-  }
-
-  var atlasTex=null, blank=null;
-  function setTex(it, tex, rect, w, h){
-    var u=it.mesh.material.uniforms;
-    u.map.value=tex; u.uRect.value.set(rect[0],rect[1],rect[2],rect[3]);
-    var a=w/h, k=Math.sqrt(a);                       // 面积一致，保留原比例，不裁切作品
-    it.w=Math.min(1.45,Math.max(.7,k)); it.h=it.w/a;
-    it.mesh.scale.set(it.w,it.h,1); u.uAsp.value=a;
-  }
-  var queue=[], busy=0;
-  function pump(){
-    while(busy<3 && queue.length){
-      (function(it){
-        busy++;
-        var img=new Image();
-        img.onload=function(){
-          var s=Math.min(1,320/Math.max(img.width,img.height)), c=document.createElement('canvas');
-          c.width=Math.max(1,Math.round(img.width*s)); c.height=Math.max(1,Math.round(img.height*s));
-          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-          var t=new THREE.CanvasTexture(c); t.minFilter=THREE.LinearFilter; t.generateMipmaps=false;
-          setTex(it,t,[0,0,1,1],c.width,c.height); busy--; pump();
-        };
-        img.onerror=function(){ it.dead=true; it.mesh.visible=false; busy--; pump(); };
-        img.src=it.src;
-      })(queue.shift());
-    }
-  }
-  function loadTextures(){
-    function fallback(it){ if(it.type==='video') setTex(it,placeholder('▶'),[0,0,1,1],16,10); else queue.push(it); }
-    var img=new Image();
-    img.onload=function(){
-      atlasTex=new THREE.Texture(img); if(!renderer.capabilities.isWebGL2){ atlasTex.minFilter=THREE.LinearFilter; atlasTex.generateMipmaps=false; } atlasTex.needsUpdate=true;
-      items.forEach(function(it){
-        var r=it.src && ATLAS.map[it.src];
-        if(r) setTex(it,atlasTex,[r[0]/ATLAS.w, 1-(r[1]+r[3])/ATLAS.h, r[2]/ATLAS.w, r[3]/ATLAS.h],r[2],r[3]);
-        else fallback(it);
-      });
-      pump();
-    };
-    img.onerror=function(){ items.forEach(fallback); pump(); };
-    img.src=ATLAS.src;
-  }
-
-  /* ── 星系：固定随机种子，每次打开位置一致 ── */
-  var seed=7;
-  function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
-  function gauss(){ return (rnd()+rnd()+rnd()-1.5)/1.5; }
-  var RMIN=2.6, RMAX=15, TWIST=3.3;
-  function armPoint(u, arm, v){              // u: 0=核心 1=最外沿
-    var r=RMIN+(RMAX-RMIN)*u, a=arm*Math.PI+Math.log(r/RMIN)*TWIST;
-    return (v||new THREE.Vector3()).set(Math.cos(a)*r, 0, Math.sin(a)*r);
-  }
-  function scatter(){
-    seed=7;
-    var sorted=items.slice().sort(function(a,b){ return a.age-b.age; }), n=sorted.length;
-    sorted.forEach(function(it,k){
-      var u=Math.pow((k+.5)/n,.82)*.96, spread=.5+u*1.5;
-      armPoint(u,k%2,it.pos);
-      it.pos.x+=gauss()*spread*1.5; it.pos.z+=gauss()*spread*1.5; it.pos.y=gauss()*(2.9-u*1.4);
-      it.size=.62+Math.pow(rnd(),2.2)*.75; it.roll=gauss()*.16; it.turn=gauss()*.5; it.phase=rnd()*6.28;
-    });
-    HOME=armPoint(1.08,0); HOME.y=.5;          // 旋臂最前沿 = 此刻这个场景
-  }
-
-  function points(n, fill, scale){
-    var P=new Float32Array(n*3), C=new Float32Array(n*3), S=new Float32Array(n), v=new THREE.Vector3(), c=new THREE.Color();
-    for(var i=0;i<n;i++){ S[i]=fill(v,c,i); P[i*3]=v.x; P[i*3+1]=v.y; P[i*3+2]=v.z; C[i*3]=c.r; C[i*3+1]=c.g; C[i*3+2]=c.b; }
-    var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('tint',new THREE.BufferAttribute(C,3)); g.setAttribute('size',new THREE.BufferAttribute(S,1));
-    var m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,vertexShader:PVS,fragmentShader:PFS,
-      uniforms:{uScale:pointU.scale,uFocal:pointU.focal,uDpr:pointU.dpr,uTime:pointU.time,uOp:{value:scale}}});
-    var p=new THREE.Points(g,m); p.frustumCulled=false; p.renderOrder=-1; return p;
-  }
-  function glow(rgb, size, pos, op){
-    var c=document.createElement('canvas'); c.width=c.height=128; var g=c.getContext('2d'), gr=g.createRadialGradient(64,64,0,64,64,64);
-    gr.addColorStop(0,'rgba('+rgb+',1)'); gr.addColorStop(.28,'rgba('+rgb+',.34)'); gr.addColorStop(1,'rgba('+rgb+',0)');
-    g.fillStyle=gr; g.fillRect(0,0,128,128);
-    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:op,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending}));
-    sp.scale.set(size,size,1); sp.position.copy(pos); sp.renderOrder=-2; sp.userData.op=op; scene.add(sp); glows.push(sp); return sp;
-  }
-
-  /* ── 构建 ── */
-  function build(){
-    mobile = window.innerWidth<=768;
-    root=el('div','',document.body); root.id='orb'; root.setAttribute('role','dialog'); root.setAttribute('aria-modal','true'); root.setAttribute('aria-label','Orbit');
-    renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
-    var dpr=Math.min(window.devicePixelRatio||1, mobile?1.5:1.75); renderer.setPixelRatio(dpr);
-    cv=renderer.domElement; root.appendChild(cv);
-    scene=new THREE.Scene(); camera=new THREE.PerspectiveCamera(46,1,.05,400);
-    target=new THREE.Vector3(); targetT=new THREE.Vector3();
-    pointU={scale:{value:600},focal:{value:30},dpr:{value:dpr},time:{value:0}};
-
-    var geo=new THREE.PlaneGeometry(1,1);
-    blank=placeholder('');
-    items=collect();
-    items.forEach(function(it){
-      var m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:VS,fragmentShader:FS,
-        uniforms:{map:{value:blank},uRect:{value:new THREE.Vector4(0,0,1,1)},uHot:{value:0},uOp:{value:0},uAsp:{value:1},uBlur:{value:0},uLum:{value:1}}});
-      it.mesh=new THREE.Mesh(geo,m); it.mesh.userData.it=it; scene.add(it.mesh);
-      it.w=it.h=1; it.hot=0; it.pos=new THREE.Vector3();
-    });
-    scatter();
-
-    seed=99;
-    // 旋臂星尘
-    scene.add(points(mobile?7000:20000,function(v,c){
-      var u=Math.pow(rnd(),.9)*1.12, arm=rnd()<.5?0:1, sp=.35+u*1.5;
-      armPoint(u,arm,v); v.x+=gauss()*sp*1.7; v.z+=gauss()*sp*1.7; v.y=gauss()*(1.3-u*.8);
-      var t=Math.min(1,u); c.setRGB(1,.82,.55).lerp(new THREE.Color(.46,.55,.78),Math.pow(t,1.5)*(.4+rnd()*.6)).multiplyScalar(.35+rnd()*.55);
-      return rnd()<.012 ? .11+rnd()*.12 : .022+rnd()*.04;
-    },.85));
-    // 核心
-    scene.add(points(mobile?1400:4200,function(v,c){
-      var r=Math.pow(rnd(),1.8)*4.2, a=rnd()*6.283; v.set(Math.cos(a)*r, gauss()*(1.1-r*.18), Math.sin(a)*r);
-      c.setRGB(1,.83,.56).multiplyScalar(.45+rnd()*.5); return .024+rnd()*.045;
-    },.72));
-    // 深空背景
-    scene.add(points(mobile?900:2200,function(v,c){
-      var a=rnd()*6.283, y=rnd()*2-1, q=Math.sqrt(1-y*y); v.set(Math.cos(a)*q,y,Math.sin(a)*q).multiplyScalar(60+rnd()*60);
-      c.setRGB(.7,.72,.8).multiplyScalar(.25+rnd()*.6); return .13+rnd()*.2;
-    },.7));
-    // 贴着镜头飘过的微尘（前景虚光）
-    motes=points(mobile?50:120,function(v,c){
-      v.set(gauss()*26, gauss()*9, gauss()*26); c.setRGB(.95,.78,.48).multiplyScalar(.5+rnd()*.5); return .07+rnd()*.08;
-    },.6); scene.add(motes);
-
-    glow('255,206,132',11,new THREE.Vector3(),.42);
-    glow('255,226,178',3.6,new THREE.Vector3(),.55);
-    var v=new THREE.Vector3();
-    for(var i=0;i<14;i++){ var u=.2+rnd()*.85; armPoint(u,i%2,v); glow(i%3?'150,112,66':'70,86,140', 7+rnd()*7, v, .085+rnd()*.05); }
-
-    // 此刻：首页的石头缩成旋臂前沿的一小簇
-    home=new THREE.Group(); home.position.copy(HOME);
-    var oct=new THREE.OctahedronGeometry(1,0).toNonIndexed(), shade=[];
-    [.95,.4,.16,.6,.3,.11,.5,.22].forEach(function(k){ for(var j=0;j<3;j++){ var t=j===0?1.35:.7; shade.push(Math.min(1,.86*k*t),Math.min(1,.62*k*t),Math.min(1,.28*k*t)); } });
-    oct.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
-    [[0,0,0,.13],[-.42,.2,.1,.07],[.36,.28,-.18,.06],[.3,-.24,.22,.08],[-.24,-.3,-.2,.055],[.02,.44,.14,.045],[-.5,-.06,-.28,.04],[.56,.02,.12,.045],[.08,-.46,-.04,.035]].forEach(function(d){
-      var g=new THREE.Group();
-      g.add(new THREE.Mesh(oct,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.92,side:THREE.DoubleSide})));
-      g.add(new THREE.LineSegments(new THREE.EdgesGeometry(oct),new THREE.LineBasicMaterial({color:0xffe6b4,transparent:true,opacity:.45})));
-      g.position.set(d[0],d[1],d[2]); g.scale.set(d[3],d[3]*1.35,d[3]); g.rotation.set(rnd()*3,rnd()*3,rnd()*3); home.add(g);
-    });
-    var ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0,0,1,1,0,Math.PI*2).getPoints(80)),
-      new THREE.LineBasicMaterial({color:0xe8d7b4,transparent:true,opacity:.3,depthTest:false}));
-    home.ring=ring; scene.add(ring); scene.add(home);
-    glow('255,214,140',2.6,HOME,.5);
-
-    // Atelier Mise：脱离盘面的一颗亮星
-    sat=new THREE.Group();
-    var o2=new THREE.OctahedronGeometry(.3,0);
-    sat.add(new THREE.LineSegments(new THREE.EdgesGeometry(o2),new THREE.LineBasicMaterial({color:0xf0d9a8,transparent:true})));
-    sat.position.set(mobile?-2:-7, mobile?9:6.2, mobile?-3:4); scene.add(sat);
-    var ay=homeYaw()+(mobile?-.35:.7), sx=mobile?2.5:9, sy=mobile?9.5:6.5;
-    sat.position.set(HOME.x*.25+Math.cos(ay)*sx, sy, HOME.z*.25-Math.sin(ay)*sx);
-    glow('180,200,255',2.8,sat.position,.4);
-
-    // 悬停时浮现的星座连线
-    var lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(7*2*3),3));
-    lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xe8c98a,transparent:true,opacity:0,depthTest:false,blending:THREE.AdditiveBlending}));
-    lines.frustumCulled=false; lines.near=[]; scene.add(lines);
-
-    var title=el('div','orb-t',root,'Orbit'); title.tag=el('small','',title,'');
-    root.titleEl=title;
-    var x=el('button','orb-b orb-x',root,''); x.type='button'; x.onclick=close; root.xEl=x;
-    capEl=el('div','orb-cap',root);
-    viewer=el('div','orb-v',root);
-    stage=el('div','orb-stage',viewer);
-    info=el('div','orb-info',viewer);
-    [['‹',-1,'left'],['›',1,'right']].forEach(function(a){ var b=el('button','orb-b orb-ar',viewer,a[0]); b.type='button'; b.style[a[2]]='0'; b.setAttribute('aria-label',a[1]<0?'Previous':'Next'); b.onclick=function(e){ e.stopPropagation(); step(a[1]); }; });
-    viewer.onclick=function(e){ if(e.target===viewer||e.target===stage) closeViewer(); };
-
-    var satLabel=el('div','orb-l orb-sat',root,SATELLITE.title); root.insertBefore(satLabel,viewer); satLabel.onclick=openSat; root.satEl=satLabel;
-    homeEl=el('div','orb-l orb-now',root,''); root.insertBefore(homeEl,viewer); homeEl.onclick=close;
-
-    bind();
-    loadTextures();
-  }
-  function texts(){
-    root.titleEl.tag.textContent=tr('line');
-    root.xEl.textContent=tr('close');
-    homeEl.textContent=tr('now');
-  }
-
-  /* ── 交互 ── */
-  var ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-  function pick(x,y){
-    ndc.set(x/W*2-1, -(y/H)*2+1); ray.setFromCamera(ndc,camera);
-    var h=ray.intersectObjects(items.filter(function(i){return !i.dead && i.mesh.material.uniforms.uOp.value>.3;}).map(function(i){return i.mesh;}));
-    return h.length ? h[0].object.userData.it : null;
-  }
-  function bind(){
-    // 星核打开时，手势与滚轮不传给背后的场景
-    ['mousedown','mouseup','click','dblclick','wheel','touchstart','touchmove','touchend','pointerdown','contextmenu'].forEach(function(n){
-      root.addEventListener(n,function(e){ e.stopPropagation(); if(n==='contextmenu') e.preventDefault(); if(n==='wheel' && !info.contains(e.target)){ e.preventDefault(); zoomT=Math.min(1.45,Math.max(.3,zoomT*Math.exp(e.deltaY*.001))); } },{passive:false});
-    });
-    cv.addEventListener('pointerdown',function(e){ cv.setPointerCapture(e.pointerId); ptrs[e.pointerId]={x:e.clientX,y:e.clientY}; if(Object.keys(ptrs).length===1) moved=0; pinch=0; vyaw=vpitch=0; });
-    cv.addEventListener('pointermove',function(e){
-      var p=ptrs[e.pointerId]; if(e.pointerType==='mouse'){ mx=e.clientX; my=e.clientY; }
-      if(!p) return;
-      if(tween && !closing) return;
-      var dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
-      var k=Object.keys(ptrs);
-      if(k.length>1){ var a=ptrs[k[0]], b=ptrs[k[1]], d=Math.hypot(a.x-b.x,a.y-b.y); if(pinch) zoomT=Math.min(1.45,Math.max(.3,zoomT*pinch/d)); pinch=d; moved=99; return; }
-      vyaw=dx*.0052; vpitch=dy*.0035; yaw+=vyaw; pitch=Math.min(1.25,Math.max(-.15,pitch+vpitch));
-    });
-    function up(e){
-      if(!ptrs[e.pointerId]) return; delete ptrs[e.pointerId]; pinch=0;
-      if(e.type==='pointerup' && moved<8 && !tween){ var it=pick(e.clientX,e.clientY); if(it) flyTo(it); }
-    }
-    cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
-    cv.addEventListener('pointerleave',function(){ mx=my=-9; });
-    window.addEventListener('keydown',function(e){
-      if(!isOpen) return;
-      if(e.key==='Tab') return;
-      e.stopImmediatePropagation();
-      if(e.key==='Escape'){ if(cur>=0||viewer.style.display==='block') closeViewer(); else close(); }
-      else if(e.key==='ArrowRight'){ if(cur>=0) step(1); else vyaw=.06; }
-      else if(e.key==='ArrowLeft'){ if(cur>=0) step(-1); else vyaw=-.06; }
-    },true);
-    window.addEventListener('resize',resize);
-    window.addEventListener('i18n:change',function(){ if(isOpen){ texts(); closeViewer(); } });
-  }
-  function resize(){
-    if(!root) return; W=window.innerWidth; H=window.innerHeight; mobile=W<=768;
-    renderer.setSize(W,H); camera.aspect=W/H; camera.updateProjectionMatrix(); if(HOME) restT();
-  }
-
-  /* ── 大图 ── */
-  function showViewer(){
-    viewer.style.display='block'; void viewer.offsetWidth; viewer.classList.add('on'); capEl.classList.remove('on');
-  }
-  var flying=null, flyTimer=0;
-  function flyTo(it){
-    if(flying) return; flying=it; hover=it; capEl.classList.remove('on');
-    flyTimer=setTimeout(function(){ view(it); }, reduce?0:820);
-  }
-  function view(it){
-    list=items.filter(function(i){return !i.dead;}).sort(function(a,b){ return items.indexOf(a)-items.indexOf(b); });
-    cur=list.indexOf(it); showViewer(); render1(it, rectOf(it));
-  }
-  function rectOf(it){
-    var v=new THREE.Vector3(), pts=[[-.5,.5],[.5,.5],[-.5,-.5],[.5,-.5]].map(function(c){ v.set(c[0],c[1],0); it.mesh.localToWorld(v); v.project(camera); return [(v.x+1)*W/2,(1-v.y)*H/2]; });
-    var xs=pts.map(function(p){return p[0];}), ys=pts.map(function(p){return p[1];});
-    var x=Math.min.apply(0,xs), y=Math.min.apply(0,ys);
-    return {x:x,y:y,w:Math.max.apply(0,xs)-x,h:Math.max.apply(0,ys)-y};
-  }
-  function render1(it, from){
-    var m=meta(it);
-    stage.textContent=''; info.textContent=''; info.appendChild(document.createTextNode(m.title));
-    el('small','',info,m.sub); if(m.desc) el('p','',info,m.desc);
-    var node;
-    if(it.type==='video'){
-      node=el('iframe','',stage); node.src=it.url+'?autoplay=1'; node.allow='autoplay;fullscreen;encrypted-media'; node.title=m.title;
-    } else if(it.type==='audio'){
-      node=el('div','orb-au',stage); var c=el('img','',node); c.src=it.src; c.alt=m.title;
-      var au=el('audio','',node); au.controls=true; au.preload='metadata'; au.src=it.audio;
-    } else {
-      node=el('img','',stage); node.alt=m.title; node.src=it.src;
-    }
-    if(!reduce && node.animate){
-      if(from){
-        var s=stage.getBoundingClientRect(), k=Math.max(.04, Math.min(from.w/s.width, from.h/s.height)*1.4);
-        node.animate([{transform:'translate('+(from.x+from.w/2-s.left-s.width/2)+'px,'+(from.y+from.h/2-s.top-s.height/2)+'px) scale('+k+')',opacity:.3},{transform:'none',opacity:1}],{duration:750,easing:'cubic-bezier(.16,.8,.2,1)'});
-      } else node.animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease'});
-    }
-  }
-  function step(d){ if(cur<0||!list.length) return; cur=(cur+d+list.length)%list.length; render1(list[cur]); }
-  function openSat(){
-    var k=0; cur=-1; showViewer();
-    function show(){
-      stage.textContent=''; info.textContent='';
-      var img=el('img','',stage); img.src=SATELLITE.images[k]; img.alt=SATELLITE.title;
-      img.onclick=function(e){ e.stopPropagation(); k=(k+1)%SATELLITE.images.length; show(); };
-      if(img.animate && !reduce) img.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:600,easing:'ease-out'});
-      info.appendChild(document.createTextNode(SATELLITE.title));
-      el('small','',info,tr('tool'));
-      var p=el('p','',info, (k+1)+' / '+SATELLITE.images.length); var a=el('a','',p,tr('open')+' →'); a.href=SATELLITE.href; a.target='_blank'; a.rel='noopener';
-    }
-    show();
-    step = function(d){ if(cur>=0){ cur=(cur+d+list.length)%list.length; render1(list[cur]); } else { k=(k+d+SATELLITE.images.length)%SATELLITE.images.length; show(); } };
-  }
-  function closeViewer(){
-    clearTimeout(flyTimer); flying=null; viewer.classList.remove('on'); viewer.style.display='none'; stage.textContent=''; cur=-1;   // 清空即停止音频/视频
-  }
-
-  /* ── 帧循环 ── */
-  var _v=new THREE.Vector3(), _c=new THREE.Vector3(), _d=new THREE.Vector3(), _q=new THREE.Quaternion(), _e=new THREE.Euler();
-  function clamp(x,a,b){ return Math.min(b,Math.max(a,x)); }
-  function smooth(x){ x=clamp(x,0,1); return x*x*x*(x*(x*6-15)+10); }
-  function baseDist(){ return mobile ? 23/Math.pow(Math.min(1,camera.aspect),.68) : 23; }
-  var rest;
-  function restT(){ rest=(rest||new THREE.Vector3()).copy(HOME).multiplyScalar(camera.aspect<1?.3:.25); rest.y=0; }
-  function homeYaw(){ return Math.atan2(HOME.x,HOME.z)+.35; }
-  function setCam(tg, d, ya, pi){
-    camera.position.set(tg.x+Math.sin(ya)*Math.cos(pi)*d, tg.y+Math.sin(pi)*d, tg.z+Math.cos(ya)*Math.cos(pi)*d);
-    camera.lookAt(tg); camera.updateMatrixWorld();
-  }
-  function frame(now){
-    if(!isOpen) return;
-    raf=requestAnimationFrame(frame);
-    var dt=Math.min(.05,(now-lastT)/1000)||.016; lastT=now;
-    var age=(now-openedAt)/1000, ease=1-Math.pow(.02,dt), viewing=viewer.style.display==='block';
-    if(viewing) return;
-    var down=Object.keys(ptrs).length;
-    if(!down && !tween){ yaw+=vyaw; pitch=clamp(pitch+vpitch*.4,-.15,1.25); vyaw*=.94; vpitch*=.9; if(!hover&&!reduce) yaw+=dt*.022; }
-    zoom+=(zoomT-zoom)*(1-Math.pow(.01,dt));
-    px+=(((mx<0||down)?0:mx/W-.5)-px)*ease*.6; py+=(((my<0||down)?0:my/H-.5)-py)*ease*.6;
-
-    var wantD=baseDist()*zoom, tg=_d;
-    if(tween){
-      // 开场：从「此刻」里面拉远；返回：原路飞回去
-      var k=clamp((now-tween.t0)/tween.dur,0,1), e=smooth(k), f=tween.back?1-e:e;
-      tg.copy(HOME).lerp(target,smooth((f-.16)/.84));
-      dist=Math.exp(Math.log(1.7)*(1-f)+Math.log(wantD)*f);
-      var ya=homeYaw()*(1-f)+yaw*f+(1-f)*.0, pi=.04*(1-f)+pitch*f;
-      setCam(tg, dist, ya, pi);
-      if(k>=1 && !tween.back){ tween=null; }
-    } else {
-      // 点中作品时，镜头朝它推进
-      if(flying){ targetT.copy(flying.pos); wantD=4.2; } else targetT.copy(rest);
-      target.lerp(targetT, 1-Math.pow(flying?.03:.08,dt));
-      dist+=(wantD-dist)*(1-Math.pow(flying?.04:.02,dt));
-      tg.copy(target);
-      setCam(tg, dist, yaw+px*.14, clamp(pitch+py*.1,-.2,1.3));
-    }
-    var portrait=camera.aspect<1;
-
-    // 对焦：平时停在星系前半段，悬停或点击时「拉焦」到那件作品
-    var wantF=(hover||flying) ? camera.position.distanceTo((flying||hover).pos) : camera.position.distanceTo(tg)*.9;
-    focal+=(wantF-focal)*(1-Math.pow(.015,dt));
-    pointU.focal.value=focal; pointU.time.value=now*.001;
-
-    var h=(!down && !tween && !flying && mx>=0) ? pick(mx,my) : (flying||null);
-    if(h!==hover){
-      hover=h; document.body.classList.toggle('hovering',!!h);
-      if(h && !flying){
-        var m=meta(h); capEl.textContent=m.title; el('small','',capEl,m.sub); capEl.classList.add('on');
-        lines.near=items.filter(function(i){ return i!==h && !i.dead && i.group===h.group; }).sort(function(a,b){ return a.pos.distanceToSquared(h.pos)-b.pos.distanceToSquared(h.pos); }).slice(0,6);
-        lines.from=h;
-      } else capEl.classList.remove('on');
-    }
-    var lp=lines.geometry.attributes.position.array;
-    lp.fill(0);
-    if(lines.from){
-      var chain=[lines.from].concat(lines.near);
-      for(var j=0;j<chain.length-1;j++){ var A=chain[j].mesh.position, B=chain[j+1].mesh.position; lp.set([A.x,A.y,A.z,B.x,B.y,B.z],j*6); }
-      lines.geometry.attributes.position.needsUpdate=true;
-    }
-    lines.material.opacity+=(((hover&&!flying)?.34:0)-lines.material.opacity)*ease;
-
-    var open_=tween?(tween.back?1-smooth((now-tween.t0)/tween.dur):smooth((now-tween.t0)/tween.dur)):1;
-    camera.getWorldDirection(_c);
-    items.forEach(function(it){
-      if(it.dead) return;
-      var u=it.mesh.material.uniforms;
-      it.hot+=((it===hover?1:0)-it.hot)*(1-Math.pow(.001,dt));
-      it.mesh.position.copy(it.pos);
-      if(!reduce) it.mesh.position.y+=Math.sin(now*.00045+it.phase)*.12;
-      _e.set(0,it.turn*(1-it.hot),it.roll*(1-it.hot)); it.mesh.quaternion.copy(camera.quaternion).multiply(_q.setFromEuler(_e));
-      var sc=it.size*(1+it.hot*.3); it.mesh.scale.set(it.w*sc,it.h*sc,1);
-      var z=_v.copy(it.mesh.position).sub(camera.position).dot(_c);
-      var coc=clamp(Math.abs(z-focal)/focal-.13,0,1)*(1-it.hot);
-      u.uBlur.value=Math.min(.2,coc*.34);
-      u.uLum.value=clamp(.95-(z-focal)/focal*.9,.3,.94);
-      u.uHot.value=it.hot;
-      var near=clamp((z-1.2)/(focal*.34),0,1);                    // 贴脸掠过的作品淡出
-      u.uOp.value=near*(1-coc*.42)*clamp((age-.5-it.pos.length()*.09)/1.4,0,1)*(flying&&it!==flying?.45:1);
-      it.mesh.renderOrder=Math.round(1000-z*10);
-    });
-
-    motes.rotation.y+=dt*.012;
-    sat.rotation.x+=dt*.3; sat.rotation.y+=dt*.55;
-    home.rotation.y+=dt*.25; home.children.forEach(function(g,i){ g.rotation.x+=dt*(.2+i*.04); g.rotation.z+=dt*.13; });
-    var pulse=(now*.00033)%1;                                     // 一圈很轻的涟漪
-    home.ring.position.copy(HOME); home.ring.quaternion.copy(camera.quaternion); home.ring.scale.setScalar(.55+pulse*1.1);
-    home.ring.material.opacity=(1-pulse)*.34*clamp(age-3,0,1);
-    var gf=clamp(age/1.6,0,1);
-    glows.forEach(function(g){ g.material.opacity=g.userData.op*gf*clamp(camera.position.distanceTo(g.position)/(g.scale.x*.9),0,1); });
-
-    pointU.scale.value=H*pointU.dpr.value*.9;
-    renderer.render(scene,camera);
-
-    var ui=clamp((age-3.6)/1.2,0,1)*(tween&&tween.back?0:1)*(flying?0:1);
-    root.titleEl.tag.style.opacity=age<11?ui:.35;
-    tag(root.satEl, sat.position, 36, ui*.8);
-    tag(homeEl, HOME, 50, ui*.85);
-  }
-  function tag(e,p,dy,o){
-    _v.copy(p).project(camera); var x=(_v.x+1)*W/2, y=(1-_v.y)*H/2+dy, off=_v.z>1;
-    place(e, clamp(x,56,W-56), clamp(y,86,H-90), off?0:o); e.style.pointerEvents=(off||o<.3)?'none':'auto';
-  }
-  function place(e,x,y,o){ e.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)'; e.style.opacity=o; }
-
-  /* ── 开 / 合 ── */
-  var endTimer=0, fadeTimer=0;
-  function open(){
-    if(isOpen && !closing) return;
-    if(closing){ clearTimeout(endTimer); clearTimeout(fadeTimer); cancelAnimationFrame(raf); isOpen=false; }
-    if(!root) build();
-    isOpen=true; closing=0; window.__orbitActive=true; returnFocus=document.activeElement;
-    resize();
-    yaw=homeYaw()+(mobile?-.35:.7); pitch=mobile?.82:.5; vyaw=vpitch=0; zoom=zoomT=1; mx=my=-9; px=py=0; ptrs={}; hover=null; lines.from=null; lines.material.opacity=0;
-    restT(); target.copy(rest); focal=2;
-    texts(); closeViewer();
-    items.forEach(function(it){ it.hot=0; it.mesh.material.uniforms.uOp.value=0; });
-    openedAt=lastT=performance.now();
-    tween = reduce ? null : {t0:openedAt+250, dur:4600, back:false};
-    dist=reduce?baseDist():1.7;
-    root.classList.add('on');
-    raf=requestAnimationFrame(frame);
-    root.tabIndex=-1; root.style.outline='none'; root.focus({preventScroll:true});
-  }
-  function finish(){
-    clearTimeout(endTimer); clearTimeout(fadeTimer);
-    window.__orbitActive=false; root.classList.remove('on');
-    if(window.__orbitClosed) window.__orbitClosed();
-    endTimer=setTimeout(function(){ isOpen=false; closing=0; tween=null; cancelAnimationFrame(raf); }, 900);   // 淡出时画面继续走
-    if(returnFocus && returnFocus.focus) returnFocus.focus({preventScroll:true});
-  }
-  function close(){
-    if(!isOpen || closing) return;
-    closing=1; closeViewer(); document.body.classList.remove('hovering'); capEl.classList.remove('on'); hover=null;
-    if(reduce){ finish(); return; }
-    tween={t0:performance.now(), dur:1900, back:true};
-    fadeTimer=setTimeout(finish, 1550);
-  }
-  window.__orbit={open:open, close:close};
 })();
 </script>
 </body>
