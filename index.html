@@ -5165,7 +5165,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       el.removeAttribute('data-cl');
       el.style.scale = ''; el.style.transformOrigin = ''; el.style.opacity = '1'; el.style.borderRadius = '10px';
     });
-    _bInner.querySelectorAll('.wk-cat,.panel-body>p,.panel-hero,.panel-head .panel-close').forEach(function(n){ n.style.opacity = ''; n.style.scale = ''; n.style.transformOrigin = ''; });
+    _bInner.querySelectorAll('.wk-cat,.panel-body>p,.panel-hero,.panel-head .panel-close').forEach(function(n){ n.style.opacity = ''; n.style.scale = ''; n.style.translate = ''; n.style.transition = ''; });
     var _h = _bInner.querySelector('.panel-head'), _b = _bInner.querySelector('.panel-body');
     [_h,_b].forEach(function(n){ if(n){ n.style.translate = ''; n.style.opacity = ''; if(n === _b && n.querySelector('.wk')) n.style.transform = ''; } });
   }
@@ -5180,7 +5180,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     if(toF === 0 && _bInner.querySelector('.wk')){
       _bInner.querySelectorAll('.panel-hero,.panel-head .panel-close,.wk-cat,.panel-body>p').forEach(function(el){
         var r = el.getBoundingClientRect();
-        _texts.push({ el:el, x:r.left, y:r.top });
+        _texts.push({ el:el, x:r.left + r.width/2, y:r.top + r.height/2 });   // 记元素中心
       });
     }
     if(toF === 0){
@@ -5215,7 +5215,9 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           if(!_from) _from = { x:c.x, y:c.y };
           var _tx0 = _from.x + (c.x - _from.x)*k, _ty0 = _from.y + (c.y - _from.y)*k;
           _texts.forEach(function(t){
-            t.el.style.transformOrigin = (_tx0 - t.x).toFixed(1) + 'px ' + (_ty0 - t.y).toFixed(1) + 'px';
+            // 不改 transform-origin：按钮按下时的 scale(.9) 配上远处的缩放基点会让它猛地偏一下
+            t.el.style.transition = 'none';
+            t.el.style.translate = ((_tx0 - t.x)*k*k*k).toFixed(1) + 'px ' + ((_ty0 - t.y)*k*k*k).toFixed(1) + 'px';
             t.el.style.scale = (1 - k*k*k).toFixed(4);
           });
         }
