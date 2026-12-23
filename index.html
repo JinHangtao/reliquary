@@ -3132,11 +3132,6 @@ window._sceneState = {
       sub:'Jin Hangtao · 金航滔 · 2025–2026',
       bodyTrusted: true,
   body:
-  '个人原创开发设计创作及排版工具 — Online：<a href="https://atelier-mise.vercel.app/en" target="_blank" style="color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-d);">Atelier Mise 米斯 — 过程兼结果创作排版工作台</a>\n\n' +
-  '博客：<a href="https://jinhangtao.github.io/blog" target="_blank" style="color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-d);">Blog</a>' +
-  '<span style="opacity:0.3;margin:0 10px;">，</span>' +
-  '冥想视听空间：<a href="https://jinhangtao.github.io/Breathwheel/" target="_blank" style="color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-d);">Breathwheel</a>' +
-  '<span style="opacity:0.3;margin:0 10px;">，</span> \n\n' +
   '地球由宇宙中的物质不断积聚而形成。这个作品以漂浮晶体隐喻这一过程，也许在宇宙中也有类似与该作品的景象 - 漫无目的但因为偶然最终汇聚成一个行星，鼠标的吸引象征引力 - 你的到来，让这一切都开始发生和运作 。\n\n' +
   '此作品集使用 VS Code 开发 + GitHub 托管 + 後端即服務平台处理评论，' +
   '于19岁开发（2025–2026），為記錄 blog 日常以及保存分享自己在18岁前的創作和回憶，' +
@@ -3161,13 +3156,6 @@ window._sceneState = {
           cite:'— Jin Hangtao · 金航滔 · Aged 13–18',
         },
         pills:['Graphite','Charcoal','Oil on Canvas','3D Modeling','Photography','ComfyUI','Stable Diffusion'],
-        links:[
-          {label:'▶️ YouTube 影片頻道', href:'https://www.youtube.com/@MatteoJing'},
-          {label:'📱 Android App',      href:'https://github.com/JinHangtao/blog/releases/download/v1.0/app-debug.apk'},
-          {label:'📱 Flutter App',      href:'https://github.com/JinHangtao/blog/releases/download/v1.0/app-release.apk'},
-          {label:'🖥️ Windows App',     href:'https://github.com/JinHangtao/blog/releases/download/v1.0/Atelier.JH.Setup.1.0.0.exe'},
-          {label:'🖥️ Tauri App',       href:'https://github.com/JinHangtao/blog/releases/download/v1.0/Atelier.JH_0.1.0_x64-setup.exe'},
-        ],
       },
     },
    { id:'works', label:'Outer Chapters', cn:'外篇', num:'Works', sub:'创作，换了一种存在方式', body:'',
@@ -5564,7 +5552,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
                 : k === 'apps' ? '<span class="wk-dev"></span><span class="wk-dev"></span>' : '';
         if(window._wkShots && window._wkShots[k]) art = '<img src="'+window._wkShots[k]+'" alt="" decoding="async">';
         var cover = '<span class="wk-cover wk-'+k+'" aria-hidden="true">'+art+'</span>';
-        var text = '<span class="wk-text"><h3>'+esc(w.n[_wi])+'</h3><p>'+esc(w.d[_wi])+'</p>'+(one ? '<small>'+esc(w.l[0][0])+'</small><i>↗</i>' : '')+'</span>';
+        var text = '<span class="wk-text"><h3>'+esc(w.n[_wi])+'</h3><p>'+esc(w.d[_wi])+'</p>'+(one ? '<small>'+esc(w.l[0][0])+'</small>' : '')+'</span>';
         html += '<article class="blog-art'+(k === 'blog' ? ' wk-main' : '')+'">' + (one
           ? A(w.l[0], 'wk-row', cover+text)
           : '<div class="wk-row">'+cover+text+'<nav>'+w.l.map(function(x){ return A(x, 'wk-pill', esc(x[0])); }).join('')+'</nav></div>') + '</article>';
@@ -12493,8 +12481,6 @@ document.addEventListener('keydown', e => {
   var A = function(u,t){ return '<a href="'+u+'" target="_blank" style="color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-d);">'+t+'</a>'; };
   var SEP = '<span style="opacity:0.3;margin:0 10px;">,</span>';
   var ABOUT_EN = [
-    'Original tools for development, design and layout — Online: ' + A('https://atelier-mise.vercel.app/en','Atelier Mise — a workbench where process and result live together'),
-    'Blog: ' + A('https://jinhangtao.github.io/blog','Blog') + SEP + 'Meditative audio-visual space: ' + A('https://jinhangtao.github.io/Breathwheel/','Breathwheel') + SEP,
     'The Earth formed from matter in the universe slowly gathering together. This piece uses drifting crystals as a metaphor for that process — perhaps somewhere in the cosmos there is a scene like it: aimless, yet by chance eventually coalescing into a planet. The mouse\u2019s pull stands for gravity — your arrival is what sets everything in motion.',
     'This portfolio was built with VS Code, hosted on GitHub, with a backend-as-a-service handling comments. I developed it at 19 (2025–2026) to keep a record of my daily blog and to preserve and share the work and memories from before I turned 18. Today, we are still young.',
     'The works in the Blog and Works sections were made between ages 13 and 18 — in the studio of the Affiliated High School of Lu Xun Academy of Fine Arts, then expanding into 3D modelling while preparing my portfolio. At 18 I entered the Accademia di Belle Arti di Roma, where I met sound design, photography and AI image generation. I am still exploring.',
@@ -12503,8 +12489,6 @@ document.addEventListener('keydown', e => {
   ].join('\n\n');
 
   var ABOUT_IT = [
-    'Strumenti originali per sviluppo, design e impaginazione — Online: ' + A('https://atelier-mise.vercel.app/en','Atelier Mise — un banco di lavoro dove processo e risultato convivono'),
-    'Blog: ' + A('https://jinhangtao.github.io/blog','Blog') + SEP + 'Spazio audiovisivo meditativo: ' + A('https://jinhangtao.github.io/Breathwheel/','Breathwheel') + SEP,
     'La Terra è nata dalla lenta aggregazione della materia dell’universo. Quest’opera usa cristalli alla deriva come metafora di quel processo: forse da qualche parte nel cosmo esiste una scena simile, senza meta, ma che per caso finisce per unirsi in un pianeta. L’attrazione del mouse rappresenta la gravità: è il tuo arrivo a mettere tutto in movimento.',
     'Questo portfolio è stato realizzato con VS Code, ospitato su GitHub, con un servizio backend-as-a-service per i commenti. L’ho sviluppato a 19 anni (2025–2026) per tenere traccia del mio blog quotidiano e per conservare e condividere i lavori e i ricordi di prima dei 18 anni. Oggi siamo ancora giovani.',
     'Le opere nelle sezioni Blog e Lavori sono state create tra i 13 e i 18 anni — nello studio del liceo annesso all’Accademia di Belle Arti Lu Xun, poi ampliandosi alla modellazione 3D mentre preparavo il portfolio. A 18 anni sono entrato all’Accademia di Belle Arti di Roma, dove ho incontrato sound design, fotografia e generazione di immagini con l’IA. Sto ancora esplorando.',
@@ -13984,7 +13968,14 @@ window._wkShots={"mise": "data:image/webp;base64,UklGRuBKAABXRUJQVlA4INRKAADwvQG
 .wk .wk-apps .wk-dev:first-child{left:16%;top:17%;width:52%;height:52%;border-radius:8px 8px 2px 2px}
 .wk .wk-apps .wk-dev:first-child::after{content:'';position:absolute;left:-12%;right:-12%;top:calc(100% + 4px);height:6px;border-radius:0 0 8px 8px;background:#6a6a6a}
 .wk .wk-apps .wk-dev+.wk-dev{left:66%;top:29%;width:21%;height:45%;border-radius:9px}
+/* 外篇页面：去掉细白线 */
+.wk-cat::after{display:none}
+.wk>.blog-art,.wk>.blog-art:hover,.wk>.blog-art:focus-within{border:0!important}
+.wk .blog-art i{border:0}
+.wk .wk-apps .wk-dev{box-shadow:0 16px 30px rgba(0,0,0,.55)}
+#panel .panel-body:has(.wk)::before{display:none}
 </style>
+
 <script>
 /* 项目卡片：点击或回车打开链接 */
 (function(){
