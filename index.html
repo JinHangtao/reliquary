@@ -5557,7 +5557,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       sec.works.forEach(function(w){
         if(w.c !== cat){ cat = w.c; html += '<h4 class="wk-cat">'+esc(CATS[cat][_wi])+'</h4>'; }
         var one = w.l.length === 1;
-        var A = function(x, cls, inner, extra){ return '<a class="'+cls+'" href="'+x[1]+'" target="_blank" rel="noopener"'+(extra||'')+'>'+inner+'</a>'; };
+        var A = function(x, cls, inner, extra){ return '<a class="'+cls+'" data-href="'+x[1]+'" role="link" tabindex="0"'+(extra||'')+'>'+inner+'</a>'; };
         var k = /^Atelier/.test(w.t) ? 'mise' : w.t.toLowerCase();
         var art = k === 'mise' ? '<span class="wk-sheet"><b>Mise</b><u></u><u></u><u></u><s></s></span>'
                 : k === 'youtube' ? '<span class="wk-play"></span>'
@@ -13934,7 +13934,6 @@ window._wkShots={"mise": "data:image/webp;base64,UklGRuBKAABXRUJQVlA4INRKAADwvQG
 /* 桌面：封面和链接上不再露出系统鼠标 */
 @media (pointer:fine) and (min-width:769px){
   .wk a,.wk a *{cursor:none!important;-webkit-user-drag:none}
-  body.wk-hot #cur-r{border-color:rgba(196,154,82,.75)}
 }
 /* 手机 / 触屏：取消一切悬停状态，点完不会“粘住” */
 @media (max-width:768px),(hover:none){
@@ -13970,7 +13969,6 @@ window._wkShots={"mise": "data:image/webp;base64,UklGRuBKAABXRUJQVlA4INRKAADwvQG
   .wk .blog-art:hover .wk-cover img{transform:scale(1.045)}
   .wk i{border-color:rgba(255,255,255,.18);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
   .wk a.wk-row:hover i{background:transparent;color:#f5f0e8;transform:translate(3px,-3px)}
-  body.wk-hot #cur-r{opacity:0}
 }
 /* 分类标题 */
 .wk-cat{grid-column:1/-1;margin:14px 0 -4px;display:flex;align-items:center;gap:12px;font:500 .78rem/1.6 Jost,'Noto Serif SC',sans-serif;letter-spacing:.18em;color:#b9b3a9}
@@ -13987,6 +13985,19 @@ window._wkShots={"mise": "data:image/webp;base64,UklGRuBKAABXRUJQVlA4INRKAADwvQG
 .wk .wk-apps .wk-dev:first-child::after{content:'';position:absolute;left:-12%;right:-12%;top:calc(100% + 4px);height:6px;border-radius:0 0 8px 8px;background:#6a6a6a}
 .wk .wk-apps .wk-dev+.wk-dev{left:66%;top:29%;width:21%;height:45%;border-radius:9px}
 </style>
+<script>
+/* 项目卡片：点击或回车打开链接 */
+(function(){
+  function go(e){
+    var a=e.target.closest&&e.target.closest('.wk a[data-href]'); if(!a) return;
+    if(e.type==='keydown' && e.key!=='Enter') return;
+    e.preventDefault();
+    window.open(a.getAttribute('data-href'),'_blank','noopener');
+  }
+  document.addEventListener('click',go);
+  document.addEventListener('keydown',go);
+})();
+</script>
 <script id="wk-float-js">
 /* Projects 卡片：桌面缓慢 3D 漂浮，悬停时只停稳、提亮；手机端与 Gallery 一致（只随滚动变明暗） */
 (function(){
