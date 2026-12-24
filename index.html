@@ -1531,6 +1531,26 @@ window._lbEnYear = function(im){
   return base ? (base + ' · ' + y) : y;
 };
 
+/* 面板文字里的年龄后面补公元年份（出生年 2006）。只在渲染时处理，原始数据和翻译键不变。
+   已经带年份的地方（如“19岁开发（2025–2026）”）会跳过。 */
+window._addYears = (function(){
+  var N = '(1[3-9]|20)(?!\\d)';
+  var SKIP = '(?!\\s*[（(·]\\s*20\\d\\d)(?!\\s*(?:[–-]|and )\\s*\\d)(?!包括|开发|開發)';
+  var RE = new RegExp(
+    '(?:\\b[Aa]ge[sd]?\\s+' + N + '(?:(?:\\s*[–-]\\s*| and )' + N + ')?' + SKIP + ')' +
+    '|(?:' + N + '(?:\\s*[–\\-至到]\\s*' + N + ')?\\s*[岁歲嵗]' + SKIP + ')' +
+    '|(?:' + N + '(?:(?:\\s*[–-]\\s*| e i )' + N + ')? anni\\b' + SKIP + ')' +
+    '|(?:\\b(?:[Aa]t|turned) ' + N + SKIP + ')', 'g');
+  return function(s){
+    if(!s) return s;
+    return String(s).replace(RE, function(m){
+      var g = [].slice.call(arguments, 1, -2).filter(Boolean);
+      var y = g.map(function(a){ return 2006 + Number(a); }).join('–');
+      return /[岁歲嵗]$/.test(m) ? m + '（' + y + '年）' : m + ' (' + y + ')';
+    });
+  };
+})();
+
 /**
  * esc(str) — HTML-escape a plain-text value before splicing into innerHTML strings.
  * Converts the five characters that can break out of an HTML context:
@@ -3139,21 +3159,21 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
 
   var SECTIONS = [
     { id:'about', label:'About', cn:'关于', num:'00',
-      sub:'Jin Hangtao · 金航滔 · 2025–2026',
+      sub:'Built by Jin Hangtao · 金航滔 · 2025–2026',
       bodyTrusted: true,
   body:
   '地球由宇宙中的物质不断积聚而形成。这个作品以漂浮晶体隐喻这一过程，也许在宇宙中也有类似与该作品的景象 - 漫无目的但因为偶然最终汇聚成一个行星，鼠标的吸引象征引力 - 你的到来，让这一切都开始发生和运作 。\n\n' +
   '此作品集使用 VS Code 开发 + GitHub 托管 + 後端即服務平台处理评论，' +
-  '于19岁开发（2025–2026），為記錄 blog 日常以及保存分享自己在18岁前的創作和回憶，' +
+  '于19岁开发（2025–2026），為記錄日常以及保存分享自己在18岁前的創作和回憶，' +
   '今天，我們還年輕。\n\n' +
-  '博客作品页独立栏目里的内容，创作于13至18岁之间——' +
+  '作品页独立栏目里的内容，创作于13至18岁之间——' +
   '在鲁迅美术学院附属中学的画室里，' +
   '隨后在製作作品集時拓展至三维建模。' +
   '後來18岁考入罗马国立美术学院，接觸到聲音設計，摄影与 AI 生图等媒介，還在探索。\n\n' +
   '如果绘画是被動的和服從的，我能夠明顯感覺到是一條我会后悔和難過的路，' +
   '所以在美院報考時选择了其他的專業，比如藝術新技術。\n\n' +
   '這裏面的作品都是18嵗包括18嵗以内創作的，' +
-  '繼續探索一些更有意思的東西和工具留在 blog 這裏或者單獨創建平臺，' +
+  '繼續探索一些更有意思的東西和工具留在這裏或者單獨創建平臺，' +
   '謝謝屏幕前的各位嘻😄',
       aboutExtra:{
         stats:[
@@ -3178,7 +3198,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
    ]},
    { id:'painting', label:'Fine Art', cn:'绘画', num:'01',
       sub:'Graphite · Charcoal · Oil · Ages 13–16',
-      body:'博客的作品页里的内容，创作于13至18岁之间——在鲁迅美术学院附属中学的画室里，使用铅笔、炭笔、油画，色粉等工具。\n\nWorks created between ages 13–18 at the studio of the Affiliated High School of Lu Xun Academy of Fine Arts. Graphite, charcoal, oil on canvas.',
+      body:'作品页里的内容，创作于13至18岁之间——在鲁迅美术学院附属中学的画室里，使用铅笔、炭笔、油画，色粉等工具。\n\nWorks created between ages 13–18 at the studio of the Affiliated High School of Lu Xun Academy of Fine Arts. Graphite, charcoal, oil on canvas.',
     images:[
   {src:'images/david.jpg',        cn:'大卫像',        en:'David Bust · Graphite · Age 16',              desc:'全开写生，素描，进行一个月，16岁作，那时候画得认真，这画有个秘密，你觉得大卫是和你对视还是眺望你的背后。'},
   {src:'images/父母.jpg',          cn:'父母',          en:'Parents · Oil · Age 16',                       desc:'全开写生，为父母画的油画肖像，16岁作，背景在我的老家乡舟山。'},
@@ -5287,6 +5307,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     _curSec = sec;                                           // 记住「原始」数据，不是 localize 后的副本
     if(window.I18N){ try{ sec = window.I18N.localize(sec); }catch(_e){} }
     // (window._openPanel removed — stat cards now use _bindStatCards closure)
+    var _o = {}, _k; for(_k in sec) _o[_k] = sec[_k];        // 复制一份再改，不动原始数据
+    _o.sub = window._addYears(_o.sub); _o.body = window._addYears(_o.body); sec = _o;
     // Reset hover state immediately — cursor was enlarged on the crystal that was clicked,
     // panel covers the canvas so mousemove stops firing, state would stay stuck otherwise
     hoveredIdx = -1;
@@ -5445,7 +5467,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       html += '<div class="gx-grid">';
       sec.images.forEach(function(img, imgIdx){
         var lbIdx = sec.id + '_' + imgIdx;
-        _lbMeta[lbIdx] = { title: img.cn, en: window._lbEnYear(img), desc: img.desc || '' };
+        _lbMeta[lbIdx] = { title: img.cn, en: window._lbEnYear(img), desc: window._addYears(img.desc || '') };
         var ratio = isTwoCol ? '3/4' : '16/9';
         html += '<div class="gx-card" data-lbidx="'+esc(lbIdx)+'" data-lbsrc="'+esc(img.src)+'" data-tilt data-cap onclick="openLb(\''+esc(lbIdx)+'\')" '
           + 'style="--span:'+_gxPlan[imgIdx][0]+';--s2:'+_gxPlan[imgIdx][1]+';--off:'+_gxPlan[imgIdx][2]+'px;--start:'+_gxPlan[imgIdx][3]+';position:relative;overflow:hidden;border-radius:11px;aspect-ratio:'+ratio+';background:#0e0d0c;border:1px solid #1e1c1a;cursor:none;">'
@@ -5453,8 +5475,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           // shine overlay — follows mouse as a radial gradient hotspot
           + '<div class="gi-shine" style="position:absolute;inset:0;pointer-events:none;border-radius:11px;opacity:0;transition:opacity .35s ease;background:radial-gradient(circle at 50% 50%, rgba(255,240,190,.13) 0%, transparent 65%);"></div>'
           + '<div class="gi-cap" style="position:absolute;bottom:0;left:0;right:0;padding:'+(isTwoCol?'16px 14px 13px':'20px 22px 18px')+';background:linear-gradient(transparent,rgba(6,5,4,.9));opacity:0;transform:translateY(5px);transition:opacity .3s ease,transform .3s ease;pointer-events:none">'
-          + '<span style="font-family:\'ZCOOL QingKe HuangYou\',serif;font-size:'+(isTwoCol?'.9rem':'1.05rem')+';color:#f2ede5;display:block;letter-spacing:.06em">'+esc(img.cn)+'</span>'
-          + '<span style="font-family:Jost,sans-serif;font-weight:300;font-size:.48rem;letter-spacing:.24em;text-transform:uppercase;color:#c49a52;margin-top:3px;display:block">'+esc(img.en)+'</span>'
+          + '<span style="font-family:\'ZCOOL QingKe HuangYou\',serif;font-size:'+(isTwoCol?'.9rem':'1.05rem')+';color:#f2ede5;display:block;letter-spacing:.06em">'+esc(window._addYears(img.cn))+'</span>'
+          + '<span style="font-family:Jost,sans-serif;font-weight:300;font-size:.48rem;letter-spacing:.24em;text-transform:uppercase;color:#c49a52;margin-top:3px;display:block">'+esc(window._addYears(img.en))+'</span>'
           + '</div></div>';
       });
       html += '</div>';
@@ -5542,7 +5564,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           var target = statTargets[si] || '';
           html += '<div class="stat-box" data-stat-target="'+esc(target)+'"'
             +'><div style="font-family:\'Playfair Display\',serif;font-style:italic;font-size:.95rem;color:#d4a85a;margin-bottom:6px">'+esc(s.title)+'</div>'
-            +'<div style="font-family:Jost,sans-serif;font-weight:300;font-size:.7rem;color:#a09893;line-height:1.75">'+esc(s.sub).replace(/\n/g,'<br>')+'</div>'
+            +'<div style="font-family:Jost,sans-serif;font-weight:300;font-size:.7rem;color:#a09893;line-height:1.75">'+esc(window._addYears(s.sub)).replace(/\n/g,'<br>')+'</div>'
             +'</div>';
         });
         html += '</div>';
@@ -5551,7 +5573,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       if(ax.quote){
         html += '<div style="background:rgba(26,28,31,.78);border:1px solid #302d29;border-left:2px solid #8c6d38;border-radius:10px;padding:20px 22px;margin-bottom:20px">'
           +'<p style="font-family:\'Playfair Display\',serif;font-style:italic;font-size:.98rem;color:#f0ece2;line-height:1.8;margin-bottom:8px">'+esc(ax.quote.text)+'</p>'
-          +'<span style="font-family:Jost,sans-serif;font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:#4a4642">'+esc(ax.quote.cite)+'</span>'
+          +'<span style="font-family:Jost,sans-serif;font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:#4a4642">'+esc(window._addYears(ax.quote.cite))+'</span>'
           +'</div>';
       }
       // pills
@@ -10482,7 +10504,7 @@ window._lbRefreshText = function(sec){
     var loc = (window.I18N && sec) ? window.I18N.localize(sec) : null;
     if(loc && loc.images) loc.images.forEach(function(im, i){
       var k = sec.id + '_' + i;
-      if(_lbMeta[k]) _lbMeta[k] = { title: im.cn, en: window._lbEnYear(im), desc: im.desc || '' };
+      if(_lbMeta[k]) _lbMeta[k] = { title: im.cn, en: window._lbEnYear(im), desc: window._addYears(im.desc || '') };
     });
     var d = _lbMeta[curLbIdx]; if(!d) return;
     document.getElementById('lbTitle').textContent = d.title;
@@ -12531,18 +12553,18 @@ document.addEventListener('keydown', e => {
   var SEP = '<span style="opacity:0.3;margin:0 10px;">,</span>';
   var ABOUT_EN = [
     'The Earth formed from matter in the universe slowly gathering together. This piece uses drifting crystals as a metaphor for that process — perhaps somewhere in the cosmos there is a scene like it: aimless, yet by chance eventually coalescing into a planet. The mouse\u2019s pull stands for gravity — your arrival is what sets everything in motion.',
-    'This portfolio was built with VS Code, hosted on GitHub, with a backend-as-a-service handling comments. I developed it at 19 (2025–2026) to keep a record of my daily blog and to preserve and share the work and memories from before I turned 18. Today, we are still young.',
-    'The works in the Blog and Works sections were made between ages 13 and 18 — in the studio of the Affiliated High School of Lu Xun Academy of Fine Arts, then expanding into 3D modelling while preparing my portfolio. At 18 I entered the Accademia di Belle Arti di Roma, where I met sound design, photography and AI image generation. I am still exploring.',
+    'This portfolio was built with VS Code, hosted on GitHub, with a backend-as-a-service handling comments. I developed it at 19 (2025–2026) to keep a record of my daily life and to preserve and share the work and memories from before I turned 18. Today, we are still young.',
+    'The works in the gallery sections were made between ages 13 and 18 — in the studio of the Affiliated High School of Lu Xun Academy of Fine Arts, then expanding into 3D modelling while preparing my portfolio. At 18 I entered the Accademia di Belle Arti di Roma, where I met sound design, photography and AI image generation. I am still exploring.',
     'If painting is passive and obedient, I can clearly feel it would be a path I would regret and grieve over — so for the academy application I chose other fields, such as New Art Technologies.',
-    'Everything here was made at 18 or younger. I will keep exploring more interesting things and tools, leaving them on the blog or building a separate platform. Thank you to everyone on the other side of the screen \uD83D\uDE04'
+    'Everything here was made at 18 or younger. I will keep exploring more interesting things and tools, leaving them here or building a separate platform. Thank you to everyone on the other side of the screen \uD83D\uDE04'
   ].join('\n\n');
 
   var ABOUT_IT = [
     'La Terra è nata dalla lenta aggregazione della materia dell’universo. Quest’opera usa cristalli alla deriva come metafora di quel processo: forse da qualche parte nel cosmo esiste una scena simile, senza meta, ma che per caso finisce per unirsi in un pianeta. L’attrazione del mouse rappresenta la gravità: è il tuo arrivo a mettere tutto in movimento.',
-    'Questo portfolio è stato realizzato con VS Code, ospitato su GitHub, con un servizio backend-as-a-service per i commenti. L’ho sviluppato a 19 anni (2025–2026) per tenere traccia del mio blog quotidiano e per conservare e condividere i lavori e i ricordi di prima dei 18 anni. Oggi siamo ancora giovani.',
-    'Le opere nelle sezioni Blog e Lavori sono state create tra i 13 e i 18 anni — nello studio del liceo annesso all’Accademia di Belle Arti Lu Xun, poi ampliandosi alla modellazione 3D mentre preparavo il portfolio. A 18 anni sono entrato all’Accademia di Belle Arti di Roma, dove ho incontrato sound design, fotografia e generazione di immagini con l’IA. Sto ancora esplorando.',
+    'Questo portfolio è stato realizzato con VS Code, ospitato su GitHub, con un servizio backend-as-a-service per i commenti. L’ho sviluppato a 19 anni (2025–2026) per tenere traccia della mia quotidianità e per conservare e condividere i lavori e i ricordi di prima dei 18 anni. Oggi siamo ancora giovani.',
+    'Le opere nelle sezioni della galleria sono state create tra i 13 e i 18 anni — nello studio del liceo annesso all’Accademia di Belle Arti Lu Xun, poi ampliandosi alla modellazione 3D mentre preparavo il portfolio. A 18 anni sono entrato all’Accademia di Belle Arti di Roma, dove ho incontrato sound design, fotografia e generazione di immagini con l’IA. Sto ancora esplorando.',
     'Se la pittura è passiva e obbediente, sento chiaramente che sarebbe una strada di cui mi pentirei e che mi renderebbe triste — per questo, per l’ammissione all’accademia, ho scelto altri campi, come le Nuove Tecnologie per l’Arte.',
-    'Tutto qui è stato fatto a 18 anni o prima. Continuerò a esplorare cose e strumenti più interessanti, lasciandoli sul blog o costruendo una piattaforma a parte. Grazie a tutti quelli dall’altra parte dello schermo \uD83D\uDE04'
+    'Tutto qui è stato fatto a 18 anni o prima. Continuerò a esplorare cose e strumenti più interessanti, lasciandoli qui o costruendo una piattaforma a parte. Grazie a tutti quelli dall’altra parte dello schermo \uD83D\uDE04'
   ].join('\n\n');
 
   var IT_CAP = {
@@ -12582,7 +12604,7 @@ document.addEventListener('keydown', e => {
   };
 
   var SEC = {
-    about:   {cn:{'zh-TW':'關於',en:'Introduction',it:'Introduzione'}, sub:{en:'Jin Hangtao · 2025–2026',it:'Jin Hangtao · 2025–2026'}, body:{en:ABOUT_EN,it:ABOUT_IT}},
+    about:   {cn:{'zh-TW':'關於',en:'Introduction',it:'Introduzione'}, sub:{en:'Built by Jin Hangtao · 2025–2026',it:'Built by Jin Hangtao · 2025–2026'}, body:{en:ABOUT_EN,it:ABOUT_IT}},
     works:   {cn:{'zh-TW':'外篇',en:'Outer Chapters',it:'Capitoli esterni'}, sub:{'zh-TW':'創作，換了一種存在方式',en:'The work, in another form',it:'L’opera, in un’altra forma'}},
     painting:{cn:{'zh-TW':'繪畫',en:'Drawing',it:'Disegno'}},
     '3d':    {cn:{'zh-TW':'三維',en:'3D',it:'3D'}},
