@@ -2159,8 +2159,19 @@ window._sceneState = {
       _dLon = Math.atan2(Math.sin(_dLon), Math.cos(_dLon));   // 归到 (-π, π]
       var _dLat = Math.atan2(_plp.dy, Math.hypot(_plp.dx, _plp.dz)) - Math.atan2(_ry0, Math.hypot(_rx0, 1));
       var _k = _SKY_GAIN * _bgv.f0;
-      _plp.x = _bgCx + _bgZoom * ((_plDefX - _bgCx) + _k*_dLon);
-      _plp.y = _bgCy + _bgZoom * ((_plDefY - _bgCy) - _k*_dLat);
+      // 星球/天环与星空共用同一份逐帧转动量（在 _bgView 里累加到 po），正面背面速率完全一致
+var _ax = (_plDefX - _bgCx) + _k*_dLon, _ay = (_plDefY - _bgCy) - _k*_dLat;
+_bgv.gain = _SKY_GAIN;
+if(!_bgv.po || _bgv.po.k !== W+'x'+H || !(_plp.s > 0.002)){
+  _bgv.po = {x:_ax, y:_ay, k:W+'x'+H};          // 首帧，或星球在身后不可见时：对齐真实方位，避免累计漂移
+} else {
+  var _fix = Math.min(1, (_bgv.moved || 0) * 0.15);   // 只在镜头转动时极轻微回正
+  _bgv.po.x += (_ax - _bgv.po.x) * _fix;
+  _bgv.po.y += (_ay - _bgv.po.y) * _fix;
+}
+_bgv.moved = 0;
+_plp.x = _bgCx + _bgZoom * _bgv.po.x;
+_plp.y = _bgCy + _bgZoom * _bgv.po.y;
     }
     var _plS = _plp ? Math.max(0.0001, _plp.s) : 1;
     // 星球相对镜头的方位：_lcos = 视线与星球方向夹角的余弦（1=正对，0=侧面，-1=背对）；
@@ -8203,7 +8214,8 @@ resetIdleTimer();
     var sp = camera.position.clone(), sq = camera.quaternion.clone();
     var sCA = cu.uCAVel.value, sZ = cu.uZoom.value;
     var bg = window._bgView;
-    var sb = bg ? { x:bg.st.x, y:bg.st.y, r:bg.st.roll, nx:bg.nb.x, ny:bg.nb.y, nf:bg.nb.fade, roll:bg.roll, f:bg.f } : null;
+    var sbPo = bg && bg.po ? { x:bg.po.x, y:bg.po.y, k:bg.po.k } : null;
+var sb = bg ? { x:bg.st.x, y:bg.st.y, r:bg.st.roll, nx:bg.nb.x, ny:bg.nb.y, nf:bg.nb.fade, roll:bg.roll, f:bg.f } : null;
     var flipped = [], hidden = [];
     try{
       // 转到一个大角度（含滚转）：几乎所有石头都会进出视锥
@@ -8229,7 +8241,7 @@ resetIdleTimer();
       camera.updateMatrixWorld(true);
       cu.uCAVel.value = sCA; cu.uZoom.value = sZ;
       if(sb){
-        bg.st.x = sb.x; bg.st.y = sb.y; bg.st.roll = sb.r;
+        bg.po = sbPo; bg.st.x = sb.x; bg.st.y = sb.y; bg.st.roll = sb.r;
         bg.nb.x = sb.nx; bg.nb.y = sb.ny; bg.nb.fade = sb.nf; bg.roll = sb.roll; bg.f = sb.f;
       }
       renderer.setRenderTarget(null);
@@ -9110,7 +9122,13 @@ if(idleDriftSpeed > 0.000005){
       var kk = sn < 1e-6 ? 2 : 2*Math.atan2(sn, dq.w)/sn;
       var rvx = dq.x*kk, rvy = dq.y*kk, rvz = dq.z*kk;
       var dsx = f0*rvy, dsy = f0*rvx;                                 // 屏幕上的滑动量
-      var c0 = Math.cos(bg.st.roll), s0 = Math.sin(bg.st.roll);
+      if(bg.po){   // 星球跟星空走：同样的滚转 + 同样的平移
+  var _pc = Math.cos(rvz), _ps = Math.sin(rvz), _px = bg.po.x, _py = bg.po.y, _g = bg.gain || 1;
+  bg.po.x = _px*_pc - _py*_ps + dsx*_g;
+  bg.po.y = _px*_ps + _py*_pc + dsy*_g;
+  bg.moved = (bg.moved || 0) + Math.sqrt(rvx*rvx + rvy*rvy + rvz*rvz);
+}
+var c0 = Math.cos(bg.st.roll), s0 = Math.sin(bg.st.roll);
       bg.st.x +=  dsx*c0 + dsy*s0;                                    // 换算到星空自身坐标系 R(-roll)·Δ
       bg.st.y += -dsx*s0 + dsy*c0;
       bg.st.roll += rvz;
