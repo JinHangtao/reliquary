@@ -2149,19 +2149,18 @@ window._sceneState = {
     var _plDefX = isMob ? (W + (pl.r*.65)*.08) : (pl.x*W);
     var _plDefY = isMob ? (H*.25) : (pl.y*H);
     var _plp = (_bgOn && window._bgProject) ? window._bgProject(_plDefX, _plDefY, 1400) : null;
-    // 速率对齐（左右 = 上下，全角度、无状态）：星球位置 = 默认位置 + 增益×焦距×（相机坐标系下的“水平角/俯仰角”变化量）。
-    // 水平角 lon = atan2(x, -z)：相机左右转 δ，lon 恰好变 δ（与方位无关）；
-    // 俯仰角 pa  = atan2(y, -z)：相机上下转 δ，pa  恰好变 δ。
-    // 星空是 水平滑动 = f0·左右转角、垂直滑动 = f0·俯仰转角，两个方向同一个系数 → 星球与星空在 X、Y 两个方向都是同一个速率。
-    // （上一版的“等距投影”左右准、上下却会偏快 α/sinα 倍，所以按 Y 轴移动时才觉得和 X 轴不一样。）
-    // 只取决于相机当前朝向：没有累积状态 → 不漂移；真实投影（_plp）仍负责：是否在相机前方（背对时不绘制）、光照方向；
-    // 星球在相机侧后方时位置依然连续算出，光晕不会突然消失。
+    // 星球屏幕位置只由“相机当前朝向下星球的方向”(_plp.dx/dy/dz)决定，不用任何累计量。
+    // 旧写法用的是 _stX/_stY（每帧转动量的积分）：转一圈后不会归零，星球被永久推出画面。
+    // 星空每帧按屏幕取模平铺所以看不出来，单个星球不能这么用。
+    // 水平角/俯仰角相对默认值的差 × 焦距 × 增益 → 小角度下与星空同速，转回原朝向必然回到原位。
     if(_plp && _bgv.f0){
-      // 星球与星空共用同一套“天球平移”：同一份位移、同一个滚转、同一个缩放（只看到星环边缘时也与星空严格同速）
-      var _ux = (_plDefX - _bgCx) + _stX, _uy = (_plDefY - _bgCy) + _stY;   // 未取模的 _stX/_stY
-      var _rc = Math.cos(_stRoll), _rs = Math.sin(_stRoll);
-      _plp.x = _bgCx + _bgZoom * (_rc*_ux - _rs*_uy);
-      _plp.y = _bgCy + _bgZoom * (_rs*_ux + _rc*_uy);
+      var _rx0 = (_plDefX - _bgCx)/_bgv.f0, _ry0 = -(_plDefY - _bgCy)/_bgv.f0;
+      var _dLon = Math.atan2(_plp.dx, -_plp.dz) - Math.atan2(_rx0, 1);
+      _dLon = Math.atan2(Math.sin(_dLon), Math.cos(_dLon));   // 归到 (-π, π]
+      var _dLat = Math.atan2(_plp.dy, Math.hypot(_plp.dx, _plp.dz)) - Math.atan2(_ry0, Math.hypot(_rx0, 1));
+      var _k = _SKY_GAIN * _bgv.f0;
+      _plp.x = _bgCx + _bgZoom * ((_plDefX - _bgCx) + _k*_dLon);
+      _plp.y = _bgCy + _bgZoom * ((_plDefY - _bgCy) - _k*_dLat);
     }
     var _plS = _plp ? Math.max(0.0001, _plp.s) : 1;
     // 星球相对镜头的方位：_lcos = 视线与星球方向夹角的余弦（1=正对，0=侧面，-1=背对）；
