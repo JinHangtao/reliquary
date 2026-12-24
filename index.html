@@ -5925,6 +5925,21 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     _fade.id = 'panelScrollFade';
     _fade.className = 'panel-scroll-fade';
     document.getElementById('panelInner').appendChild(_fade);
+    // 内容不足一屏时不会触发 scroll，所以打开时和尺寸变化时也要判断一次
+    (function(pi, fade){
+      function sync(){
+        fade.classList.toggle('hidden', pi.scrollHeight - pi.scrollTop - pi.clientHeight < 40);
+      }
+      if(pi._fadeRO) pi._fadeRO.disconnect();
+      sync();
+      if(window.ResizeObserver){
+        pi._fadeRO = new ResizeObserver(sync);
+        pi._fadeRO.observe(pi);
+        Array.prototype.forEach.call(pi.children, function(c){ if(c !== fade) pi._fadeRO.observe(c); });
+      } else {
+        setTimeout(sync, 600);
+      }
+    })(document.getElementById('panelInner'), _fade);
     // Note: fade show/hide is handled inside the unified onscroll handler above.
   }
 
