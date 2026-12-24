@@ -3198,7 +3198,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
    ]},
    { id:'painting', label:'Fine Art', cn:'绘画', num:'01',
       sub:'Graphite · Charcoal · Oil · Ages 13–16',
-      body:'作品页里的内容，创作于13至18岁之间——在鲁迅美术学院附属中学的画室里，使用铅笔、炭笔、油画，色粉等工具。\n\nWorks created between ages 13–18 at the studio of the Affiliated High School of Lu Xun Academy of Fine Arts. Graphite, charcoal, oil on canvas.',
+      body:'作品页里的内容，创作于13至18岁之间——在鲁迅美术学院附属中学的画室里，使用铅笔、炭笔、油画，色粉等工具。\n\nWorks created between ages 13–18 at the studio of the Affiliated High School of Lu Xun Academy of Fine Arts, using pencil, charcoal, oil paint, pastel and other tools.',
     images:[
   {src:'images/david.jpg',        cn:'大卫像',        en:'David Bust · Graphite · Age 16',              desc:'全开写生，素描，进行一个月，16岁作，那时候画得认真，这画有个秘密，你觉得大卫是和你对视还是眺望你的背后。'},
   {src:'images/父母.jpg',          cn:'父母',          en:'Parents · Oil · Age 16',                       desc:'全开写生，为父母画的油画肖像，16岁作，背景在我的老家乡舟山。'},
@@ -3231,7 +3231,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
     },
     { id:'3d', label:'3D Modeling', cn:'三维', num:'02',
       sub:'Blender · Unreal Engine 5 · Ages 17–18',
-      body:'使用 Blender 与 Unreal Engine 5 进行三维建模与渲染，包括角色、场景与程序化生成。随后在制作作品集时拓展至三维建模。\n\nBlender & Unreal Engine 5. Character modeling, environment design, and procedural generation workflows.',
+      body:'使用 Blender 与 Unreal Engine 5 进行三维建模与渲染，包括角色、场景与程序化生成。随后在制作作品集时拓展至三维建模。\n\n3D modeling and rendering in Blender and Unreal Engine 5, including characters, scenes and procedural generation. I expanded into 3D modeling later, while preparing my portfolio.',
       images:[
         {src:'images/FANTASY REAL.png', cn:'古希臘',  en:'3D Modeling · Age 18',desc:'古希腊神庙场景建模，自身不錯。'},
         {src:'images/cyber.png',        cn:'賽博城市',en:'3D Modeling · Age 18',desc:'赛博朋克风格城市场景，速度快3天内做完。'},
@@ -3256,7 +3256,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
     },
     { id:'photo', label:'Photography', cn:'摄影', num:'03',
       sub:'Digital · Age 18 · 9 photographs',
-      body:'以胶片美学为参照的数码摄影，关注光线、颗粒感与瞬间的重量。18岁后接触，还在探索。\n\nDigital photography referencing analogue film aesthetics. Focus on grain, light, and the weight of a moment.',
+      body:'以胶片美学为参照的数码摄影，关注光线、颗粒感与瞬间的重量。18岁后接触，还在探索。\n\nDigital photography referencing analogue film aesthetics. Focus on light, grain, and the weight of a moment. I took it up after I turned 18 and am still exploring.',
       images:[
         {src:'images/女孩.png',    cn:'女孩',   en:'Photography · Age 18',desc:'NIKON D90 + 18-105 VR拍摄，罗马街头，女孩坐在公交車上。'},
         {src:'images/買花.png',    cn:'卖花车', en:'Photography · Age 18',desc:'NIKON D90 + 18-105 VR拍摄，街边卖花的车。'},
@@ -12606,13 +12606,13 @@ document.addEventListener('keydown', e => {
   var SEC = {
     about:   {cn:{'zh-TW':'關於',en:'Introduction',it:'Introduzione'}, sub:{en:'Built by Jin Hangtao · 2025–2026',it:'Built by Jin Hangtao · 2025–2026'}, body:{en:ABOUT_EN,it:ABOUT_IT}},
     works:   {cn:{'zh-TW':'外篇',en:'Outer Chapters',it:'Capitoli esterni'}, sub:{'zh-TW':'創作，換了一種存在方式',en:'The work, in another form',it:'L’opera, in un’altra forma'}},
-    painting:{cn:{'zh-TW':'繪畫',en:'Drawing',it:'Disegno'}},
-    '3d':    {cn:{'zh-TW':'三維',en:'3D',it:'3D'}},
-    photo:   {cn:{'zh-TW':'攝影',en:'Photo',it:'Fotografia'}},
-    ai:      {cn:{'zh-TW':'AI生成',en:'Generative',it:'Generativa'}},
-    sound:   {cn:{'zh-TW':'聲音',en:'Sound',it:'Suono'}},
-    video:   {cn:{'zh-TW':'影像',en:'Moving image',it:'Immagine in movimento'}},
-    stmt:    {cn:{'zh-TW':'平面設計',en:'Design',it:'Grafica'}}
+    painting:{cn:{'zh-TW':'繪畫',en:'Drawing',it:'Disegno'}, body:{'zh-TW':'作品頁裡的內容，創作於13至18歲之間——在魯迅美術學院附屬中學的畫室裡，使用鉛筆、炭筆、油畫、色粉等工具。\n\nWorks created between ages 13–18 at the studio of the Affiliated High School of Lu Xun Academy of Fine Arts, using pencil, charcoal, oil paint, pastel and other tools.',it:'Opere realizzate tra i 13 e i 18 anni nello studio del liceo annesso all’Accademia di Belle Arti Lu Xun, con matita, carboncino, olio, pastello e altri strumenti.'}},
+    '3d':    {cn:{'zh-TW':'三維',en:'3D',it:'3D'}, body:{'zh-TW':'使用 Blender 與 Unreal Engine 5 進行三維建模與渲染，包括角色、場景與程序化生成。隨後在製作作品集時拓展至三維建模。\n\n3D modeling and rendering in Blender and Unreal Engine 5, including characters, scenes and procedural generation. I expanded into 3D modeling later, while preparing my portfolio.',it:'Modellazione e rendering 3D con Blender e Unreal Engine 5, tra personaggi, scene e generazione procedurale. Mi sono avvicinato alla modellazione 3D in seguito, mentre preparavo il portfolio.'}},
+    photo:   {cn:{'zh-TW':'攝影',en:'Photo',it:'Fotografia'}, body:{'zh-TW':'以膠片美學為參照的數碼攝影，關注光線、顆粒感與瞬間的重量。18歲後接觸，還在探索。\n\nDigital photography referencing analogue film aesthetics. Focus on light, grain, and the weight of a moment. I took it up after I turned 18 and am still exploring.',it:'Fotografia digitale ispirata all’estetica della pellicola, con attenzione alla luce, alla grana e al peso di un istante. L’ho scoperta dopo i 18 anni e la sto ancora esplorando.'}},
+    ai:      {cn:{'zh-TW':'AI生成',en:'Generative',it:'Generativa'}, body:{'zh-TW':'基於 ComfyUI / Stable Diffusion 的圖像生成與工作流研究，將 AI 視為創作的協作工具而非替代。\n\nComfyUI & Stable Diffusion workflows. AI as a collaborator in the creative process, not a replacement.',it:'Ricerca sulla generazione di immagini e sui flussi di lavoro con ComfyUI e Stable Diffusion, dove l’IA collabora alla creazione senza sostituirla.'}},
+    sound:   {cn:{'zh-TW':'聲音',en:'Sound',it:'Suono'}, body:{'zh-TW':'使用 REAPER 進行聲音設計與音效製作，探索音景構建與動態混音。\n\nSound design in REAPER. Soundscape construction, foley, and dynamic mixing for interactive and cinematic contexts.',it:'Sound design ed effetti sonori con REAPER, esplorando la costruzione di paesaggi sonori e il mixaggio dinamico.'}},
+    video:   {cn:{'zh-TW':'影像',en:'Moving image',it:'Immagine in movimento'}, body:{it:'«Dreaming Inside an Elastic Space» è un video interattivo che, attraverso l’idea di «spazio elastico», esplora la depressione e l’ideazione suicidaria: come gli stati interiori di una persona cambiano concretamente il mondo intorno a lei.\n\nL’opera non ricorre a spettacolo o esagerazioni, ma fa entrare chi guarda in questi stati emotivi. Ogni scelta influisce sullo spazio: gli oggetti diventano più pesanti o più leggeri, le stanze si restringono, si espandono, si deformano, e il suono confonde il confine tra pensiero e ambiente.\n\nOgni decisione ridefinisce il rapporto elastico tra mente e spazio, e il punto in cui arrivi riflette le tue scelte e il tuo percorso in questo mondo mutevole.\n\nCreato da Jin Hangtao · Video digitale · Accademia di Belle Arti di Roma.'}},
+    stmt:    {cn:{'zh-TW':'平面設計',en:'Design',it:'Grafica'}, body:{'zh-TW':'使用 Photoshop 以及 Processing 來製作海報設計以及封面設計，並且學習通過 AI 素材來達成最終效果。\n\nUsing Photoshop and Processing for poster and book cover design, exploring AI-generated assets to achieve the final visual outcome.',it:'Poster e copertine di libri realizzati con Photoshop e Processing, imparando a usare materiali generati dall’IA per arrivare al risultato finale.'}}
   };
 
   var CJK = /[\u3400-\u9fff]/;
