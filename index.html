@@ -5579,7 +5579,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
                 : k === 'apps' ? '<span class="wk-dev"></span><span class="wk-dev"></span>' : '';
         if(window._wkShots && window._wkShots[k]) art = '<img src="'+window._wkShots[k]+'" alt="" decoding="async">';
         var cover = '<span class="wk-cover wk-'+k+'" aria-hidden="true">'+art+'</span>';
-        var text = '<span class="wk-text"><h3>'+esc(w.n[_wi])+'</h3><p>'+esc(w.d[_wi])+'</p>'+(one ? '<small>'+esc(w.l[0][0])+'</small>' : '')+'</span>';
+        var text = '<span class="wk-text"><h3>'+esc(w.n[_wi])+'</h3><p>'+esc(w.d[_wi])+'</p>'+(one && k !== 'blog' ? '<small>'+esc(w.l[0][0])+'</small>' : '')+'</span>';
         html += '<article class="blog-art'+(k === 'blog' ? ' wk-main' : '')+'">' + (one
           ? A(w.l[0], 'wk-row', cover+text)
           : '<div class="wk-row">'+cover+text+'<nav>'+w.l.map(function(x){ return A(x, 'wk-pill', esc(x[0])); }).join('')+'</nav></div>') + '</article>';
