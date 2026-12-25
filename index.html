@@ -681,6 +681,20 @@ body::after {
   transition:opacity .38s cubic-bezier(.4,0,.2,1);
 }
 .clp-wrap.expanded::after { opacity:0; }
+/* 横屏 / PC 的 Video 简介：不盖渐变，收起时停在第一段末尾（高度由 _fitLead 量出） */
+@media (orientation:landscape){ .clp-wrap.clp-lead::after { display:none; } }
+/* 滑到 READ MORE 时，前面的小横线向左弹一下 */
+.clp-dash { display:inline-block; }
+@media (orientation:landscape) and (prefers-reduced-motion:no-preference){
+  .clp-nudge .clp-dash { animation:clpNudge 1s .25s cubic-bezier(.3,0,.2,1); }
+}
+@keyframes clpNudge {
+  0%,100% { transform:translateX(0); }
+  30% { transform:translateX(-12px); }
+  52% { transform:translateX(2px); }
+  72% { transform:translateX(-5px); }
+  88% { transform:translateX(0); }
+}
 
 /* 折叠状态下，正文里被裁掉的图片/加载骨架整体隐藏，避免在渐变下面露出白条。
    展开：立刻显示；折叠：等 max-height 动画(.52s)结束后再隐藏。 */
@@ -5006,6 +5020,45 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     sc._clpRaf = requestAnimationFrame(step);
   }
 
+  // 横屏：收起高度 = 第一段正文的底边；窗口缩放、字体加载后自动重量。竖屏沿用原高度。
+  function _fitLead(btn){
+    var el = document.getElementById(btn.getAttribute('data-clp-body'));
+    var wrap = el && el.parentNode;
+    if(!wrap || !wrap.classList.contains('clp-lead')) return;
+    var ps = el.querySelectorAll('p');
+    var p = ps[+wrap.getAttribute('data-lead')];
+    if(!p) return;
+    var orig = btn.getAttribute('data-clp-h');
+    var land = window.matchMedia('(orientation:landscape)');
+    el.style.position = 'relative';
+    function fit(){
+      if(!el.isConnected || !p.offsetHeight) return;
+      var h = land.matches ? (p.offsetTop + p.offsetHeight) + 'px' : orig;
+      btn.setAttribute('data-clp-h', h);
+      // 只有一段时没有可展开的内容，隐藏按钮
+      btn.style.display = (land.matches && p === ps[ps.length-1]) ? 'none' : 'block';
+      if(el.getAttribute('data-exp') !== '1') el.style.maxHeight = h;
+    }
+    fit();
+    if(window.ResizeObserver) new ResizeObserver(fit).observe(p);
+  }
+
+  // Video 简介的按钮：每次滑进视野弹一次（仅收起状态）。
+  function _armNudge(btn){
+    var el = document.getElementById(btn.getAttribute('data-clp-body'));
+    if(!el || !el.parentNode.classList.contains('clp-lead') || !window.IntersectionObserver) return;
+    new IntersectionObserver(function(list){
+      var e = list[list.length-1];
+      if(e.intersectionRatio >= .99 && el.getAttribute('data-exp') !== '1'){
+        var t = btn.textContent;
+        if(!btn.querySelector('.clp-dash')) btn.innerHTML = '<span class="clp-dash">\u2014</span>' + t.slice(1);
+        btn.classList.add('clp-nudge');
+      } else if(!e.isIntersecting){
+        btn.classList.remove('clp-nudge');
+      }
+    }, { root:document.getElementById('panelInner'), threshold:[0,.99] }).observe(btn);
+  }
+
   function _bindCollapseButtons(root){
     var btns = root.querySelectorAll('[data-clp-body]');
     btns.forEach(function(btn){
@@ -5013,7 +5066,10 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       var btnId   = btn.getAttribute('data-clp-btn');
       var wrapId  = btn.getAttribute('data-clp-wrap');
       var colH    = btn.getAttribute('data-clp-h');
+      _fitLead(btn);
+      _armNudge(btn);
       btn.addEventListener('click', function(){
+        colH = btn.getAttribute('data-clp-h');   // 横屏下可能已按第一段重新量过
         var el   = document.getElementById(bodyId);
         var self = document.getElementById(btnId);
         var wrap = wrapId ? document.getElementById(wrapId) : null;
@@ -5050,6 +5106,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           el.style.maxHeight = el.scrollHeight + 'px';
           el.setAttribute('data-exp', '1');
           self.textContent = '\u2014 COLLAPSE';
+          self.classList.remove('clp-nudge');
           if(wrap) wrap.classList.add('expanded');
         }
         self.style.transform = 'scale(0.93)';
@@ -5351,7 +5408,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         var _vbBtn='vbb-'+Math.random().toString(36).slice(2,6);
         var _vbWrap='vbw-'+Math.random().toString(36).slice(2,6);
         var _vColH='calc(1.85em * 4)';
-        html += '<div id="'+_vbWrap+'" class="clp-wrap">'
+        html += '<div id="'+_vbWrap+'" class="clp-wrap clp-lead" data-lead="'+(sec.sub?1:0)+'">'
           +'<div id="'+_vbId+'" style="overflow:hidden;max-height:'+_vColH+';transition:max-height .52s cubic-bezier(.4,0,.2,1)">'+_bodyHtml+'</div>'
           +'</div>'
           +'<button id="'+_vbBtn+'"'
