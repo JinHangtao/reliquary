@@ -12832,6 +12832,19 @@ document.addEventListener('keydown', e => {
   function descOf(d){ var m = DESC_L[cur]; return (m && m[d]) || d; }
 
 
+  // ── 关于页卡片 / 音频 / 海报名：简体用原数据，其余语言在这里 ──
+  var STAT_L = {
+    'zh-TW':[['Fine Art','繪畫 · Ages 13–16\nGraphite · Charcoal · Oil'],['3D Modeling','三維建模 · Ages 17–18\n3D · Film · Digital'],['AI · ComfyUI','人工智慧生圖 · Age 18\nStable Diffusion · ComfyUI']],
+    en:[['Fine Art','Drawing & painting · Ages 13–16\nGraphite · Charcoal · Oil'],['3D Modeling','3D work · Ages 17–18\n3D · Film · Digital'],['AI · ComfyUI','AI image generation · Age 18\nStable Diffusion · ComfyUI']],
+    it:[['Belle arti','Disegno e pittura · Ages 13–16\nGrafite · Carboncino · Olio'],['Modellazione 3D','Lavori 3D · Ages 17–18\n3D · Film · Digitale'],['AI · ComfyUI','Immagini con l’IA · Age 18\nStable Diffusion · ComfyUI']]
+  };
+  var AUDIO_L = {
+    'zh-TW':[{title:'40多億年的故事',desc:'這個音頻作品用3分10秒壓縮了40多億年的地球初期歷史，用聲音講述地球從一開始到多細胞生命出現的故事。前面是地球剛形成時的混亂和噴發的岩漿，用尖銳的聲音表現；然後慢慢聽到水流聲和氣泡聲，像單細胞生命慢慢冒出來；最後多細胞生命登場。'}],
+    en:[{title:'A story of 4+ billion years',desc:'This audio piece compresses more than 4 billion years of Earth’s early history into 3 minutes 10 seconds, telling in sound the story from the very beginning to the appearance of multicellular life. It opens with the chaos and erupting magma of the newly formed planet, expressed through sharp sounds; then flowing water and bubbles gradually emerge, like single-celled life slowly surfacing; finally, multicellular life arrives.'}],
+    it:[{title:'Una storia di oltre 4 miliardi di anni',desc:'Questo brano comprime in 3 minuti e 10 secondi oltre 4 miliardi di anni della storia primordiale della Terra, raccontando con il suono il percorso dalle origini alla comparsa della vita pluricellulare. Si apre con il caos e il magma in eruzione del pianeta appena formato, resi con suoni acuti; poi emergono lentamente l’acqua che scorre e le bolle, come la vita unicellulare che affiora; infine entra in scena la vita pluricellulare.'}]
+  };
+  var TW_CAP = {'建筑海报':'建築海報','建筑海报 01':'建築海報 01','音乐海报 01':'音樂海報 01','音乐海报 02':'音樂海報 02','音乐海报 03':'音樂海報 03','音乐海报 04':'音樂海報 04','音乐海报 05':'音樂海報 05'};
+
   function localize(sec){
     var o = SEC[sec.id] || {}, c = {}, k, v;
     for(k in sec) if(Object.prototype.hasOwnProperty.call(sec,k)) c[k] = sec[k];
@@ -12844,7 +12857,25 @@ document.addEventListener('keydown', e => {
         var n = {}, q; for(q in im) n[q] = im[q];
         n._en0 = im.en;   // 备份原始英文行，供灯箱算年份
         if((cur === 'en' || cur === 'it') && im.en){ n.cn = (cur === 'it' && IT_CAP[im.en]) || im.en; n.en = ''; }
+        if(cur === 'zh-TW' && TW_CAP[im.cn]) n.cn = TW_CAP[im.cn];
         if(im.desc) n.desc = descOf(im.desc);
+        return n;
+      });
+    }
+    // 只改副本，原始数据保持不变，切回简体时仍是原文
+    if(STAT_L[cur] && sec.aboutExtra && sec.aboutExtra.stats){
+      var ax = {}; for(k in sec.aboutExtra) ax[k] = sec.aboutExtra[k];
+      ax.stats = ax.stats.map(function(st, i){
+        var m = STAT_L[cur][i];
+        return m ? {title:m[0], sub:m[1]} : st;
+      });
+      c.aboutExtra = ax;
+    }
+    if(AUDIO_L[cur] && sec.audio){
+      c.audio = sec.audio.map(function(a, i){
+        var n = {}, q; for(q in a) n[q] = a[q];
+        var m = AUDIO_L[cur][i];
+        if(m){ n.title = m.title; n.desc = m.desc; }
         return n;
       });
     }
