@@ -1315,6 +1315,21 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
   /* ── 玻璃边缘：隐藏式，无高光；只留一圈很淡、向内晕开的边 ── */
   .aud-card{border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.045),inset 0 0 26px rgba(255,255,255,.028);}
   .aud-cover{border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
+  /* ── 整体缩小一档（玻璃质感不变）+ 封面图铺满方框 ── */
+  .aud-card{max-width:88%;padding:26px;gap:24px;}
+  .aud-cover{width:144px;height:144px;}
+  .aud-cover .pi-wrap{width:100%!important;height:100%!important;aspect-ratio:auto!important;}
+  .aud-cover img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;}
+  .aud-title{font-size:1.6rem;margin-bottom:9px;}
+  .aud-desc{font-size:.96rem;line-height:1.85;margin-bottom:18px;}
+  .aud-time{font-size:.86rem;width:38px;}
+  .aud-card .aud-row{gap:14px;}
+  .aud-card .aud-play{width:48px;height:48px;}
+  .aud-card .aud-play svg{width:18px;height:18px;}
+  .aud-card .aud-rate i{width:44px;height:29px;transform:translateX(44px);}
+  .aud-card .aud-rate button{width:44px;height:29px;font-size:.85rem;}
+  @media (max-width:900px){.aud-card{max-width:none;padding:20px;gap:18px;}.aud-cover{width:112px;height:112px;}}
+  @media (max-width:600px){.aud-card{padding:16px;}.aud-title{font-size:1.3rem;}.aud-desc{font-size:.86rem;}.aud-card .aud-row{gap:12px;}.aud-card .aud-play{width:44px;height:44px;}}
 </style>
 
 <style id="gx-css">
@@ -11569,7 +11584,7 @@ var bgmLP        = null;
 window._bgmOff   = false;
 /* 倍速胶囊：点按或长按拖动，高亮块是一个带弹簧的"水滴" */
 (function(){
-  var W = 48, drag = null;
+  var W = 44, drag = null;
   var still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   function state(el){ return el._s || (el._s = {x:1, v:0, p:1, pv:0, to:1, sel:1, down:false, raf:0, t:0}); }
   function paint(el){
