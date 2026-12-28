@@ -1264,18 +1264,23 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
    · 手机竖屏：整条黑幕删除（抽屉本身是整宽实底，关闭键自带玻璃质感，不需要再压一条暗带）。
    想恢复原样：删掉下面这一段即可。 */
 #panel .panel-topblur{ display:none !important; }   /* 电脑 / 横屏 / 手机：顶部黑幕与磨砂一律不显示 */
-  .aud-play{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:#c49a52;color:#161513;transition:background .2s,transform .15s;}
-  .aud-play:hover{background:#d9b06a;}
-  .aud-play:active{transform:scale(.93);}
-  .aud-play svg{width:18px;height:18px;fill:currentColor;}
+  .aud-row{display:flex;align-items:center;gap:12px;}
+  .aud-play{width:42px;height:42px;flex-shrink:0;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;background:rgba(242,237,229,.09);border:1px solid rgba(242,237,229,.34);color:#f2ede5;transition:background .2s,border-color .2s,transform .15s;}
+  .aud-play:hover{background:rgba(242,237,229,.18);border-color:rgba(242,237,229,.6);}
+  .aud-play:active{transform:scale(.94);}
+  .aud-play svg{width:16px;height:16px;fill:currentColor;}
   .aud-play .i-pause,.aud-play.on .i-play{display:none;}
   .aud-play.on .i-pause{display:inline;}
-  .bgm-switch{display:flex;align-items:center;gap:12px;margin:22px 0 0 auto;padding:8px 10px 8px 18px;background:#161513;border:1px solid #302d29;border-radius:999px;color:#ece8e0;font:300 .72rem Jost,sans-serif;letter-spacing:.06em;cursor:pointer;}
-  .bgm-switch i{position:relative;width:36px;height:20px;border-radius:999px;background:#3a3631;transition:background .2s;}
-  .bgm-switch i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#f2ede5;transition:transform .2s;}
-  .bgm-switch[aria-checked="true"] i{background:#c49a52;}
-  .bgm-switch[aria-checked="true"] i::after{transform:translateX(16px);}
-  .aud-play:focus-visible,.bgm-switch:focus-visible{outline:2px solid #d9b06a;outline-offset:3px;}
+  .aud-rate{position:relative;display:flex;flex-shrink:0;padding:3px;border-radius:999px;background:rgba(242,237,229,.06);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  .aud-rate i{position:absolute;top:3px;left:3px;width:40px;height:26px;border-radius:999px;transform:translateX(40px);will-change:transform;pointer-events:none;background:rgba(242,237,229,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+  .aud-rate button{position:relative;width:40px;height:26px;padding:0;border:0;background:none;border-radius:999px;color:#a09893;font:400 .7rem Jost,sans-serif;transition:color .2s;}
+  .aud-rate button.lit{color:#f0cc88;}
+  .aud-play:focus-visible,.aud-rate button:focus-visible{outline:2px solid #d9b06a;outline-offset:2px;}
+  /* 鼠标设备上沿用站内自定义光标，不露出系统指针 */
+  @media (pointer:fine){.aud-row,.aud-row *{cursor:none!important;}}
+    /* 手机上进度条保留 12px 触摸区，但只画 3px 细线 */
+  @media (max-width:600px){.aud-row .audio-bar{background:linear-gradient(rgba(242,237,229,.16),rgba(242,237,229,.16)) center/100% 3px no-repeat!important;}.aud-row .audio-bar>div{top:4.5px!important;height:3px!important;}}
+  @media (max-width:600px){.aud-row{flex-wrap:wrap;row-gap:10px;}.aud-row .audio-bar{order:-1;flex:1 0 100% !important;}.aud-rate{margin-left:auto;}}
 </style>
 
 <style id="gx-css">
@@ -5376,7 +5381,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
 
   function openPanel(sec){
     _curSec = sec;                                           // 记住「原始」数据，不是 localize 后的副本
-    if(sec.id !== 'sound' && window._bgmOff) window._setBgm(true);
+    window._setBgm(sec.id !== 'sound');   // 只有 Sound 里背景声压闷
     if(window.I18N){ try{ sec = window.I18N.localize(sec); }catch(_e){} }
     // (window._openPanel removed — stat cards now use _bindStatCards closure)
     var _o = {}, _k; for(_k in sec) _o[_k] = sec[_k];        // 复制一份再改，不动原始数据
@@ -5556,9 +5561,6 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
 
     // ── audio player ──
     if(sec.audio && sec.audio.length){
-      var _bl = {'zh-CN':'背景声音','zh-TW':'背景聲音','en':'Ambient sound','it':'Suono ambientale'}[(window.I18N && window.I18N.lang) || 'zh-CN'] || '背景声音';
-      html += '<button type="button" id="bgmSwitch" class="bgm-switch" role="switch" aria-checked="'+(window._bgmOff?'false':'true')+'" '
-        + 'onclick="window._setBgm(window._bgmOff)"><span>'+_bl+'</span><i></i></button>';
       sec.audio.forEach(function(a, ai){
         var pid = 'pnl-audio-'+ai;
         var bid = 'pnl-btn-'+ai;
@@ -5573,31 +5575,18 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         html += '<div style="flex:1;min-width:0">'
           + '<div style="font-family:\'Playfair Display\',serif;font-size:1rem;color:#f2ede5;margin-bottom:6px">'+esc(a.title)+'</div>'
           + '<p style="font-size:.7rem;line-height:1.85;color:#a09893;margin-bottom:14px">'+esc(a.desc)+'</p>'
-          + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
-          + '<span id="'+pti+'" style="font-size:.52rem;color:#4a4642;font-family:Jost,sans-serif;width:28px">0:00</span>'
-          + '<div id="'+brid+'" class="audio-bar" style="flex:1;height:3px;background:#262320;border-radius:2px;cursor:pointer;position:relative" '
-          + 'onclick="(function(e,el){var r=el.getBoundingClientRect();var au=document.getElementById(\''+pid+'\');window._pnlAudLoad&&window._pnlAudLoad(au);if(!au.duration)return;au.currentTime=(e.clientX-r.left)/r.width*au.duration;})(event,this)" '
-          + 'ontouchstart="(function(e,el){e.preventDefault();var r=el.getBoundingClientRect();var au=document.getElementById(\''+pid+'\');window._pnlAudLoad&&window._pnlAudLoad(au);if(!au.duration)return;au.currentTime=(e.touches[0].clientX-r.left)/r.width*au.duration;})(event,this)">'
-          + '<div id="'+pri+'" style="height:100%;width:0%;background:#c49a52;border-radius:2px;transition:width .1s linear;position:absolute;top:0;left:0"></div></div>'
-          + '<span id="'+pdi+'" style="font-size:.52rem;color:#4a4642;font-family:Jost,sans-serif;width:28px">'+(a.dur||'0:00')+'</span>'
-          + '</div>'
+          + '<div class="aud-row">'
           + '<button id="'+bid+'" onpointerenter="window._pnlAudLoad&&window._pnlAudLoad(document.getElementById(\''+pid+'\'))" onclick="(function(btn,pid){var au=document.getElementById(pid);window._pnlAudLoad&&window._pnlAudLoad(au);if(au.paused){au.play();}else{au.pause();}})(this,\''+pid+'\')" '
           + 'class="aud-play" type="button" aria-label="Play / Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/></svg></button>'
-          + '<div style="display:flex;gap:5px;margin-left:10px;align-items:center">'
-          + '<span style="font-family:Jost,sans-serif;font-size:.46rem;letter-spacing:.18em;text-transform:uppercase;color:#4a4642">Speed</span>'
-          + ['0.75','1','1.5','2'].map(function(sp){
-              var iid = 'spd-'+pid+'-'+sp.replace('.','');
-              return '<button id="'+iid+'" onclick="(function(pid,sp,bid){'
-                +'var au=document.getElementById(pid);au.playbackRate=parseFloat(sp);'
-                +'[\'0.75\',\'1\',\'1.5\',\'2\'].forEach(function(s){'
-                +'var b=document.getElementById(\'spd-\'+pid+\'-\'+s.replace(\'.\',\'\'));'
-                +'if(b)b.style.borderColor=\'#262320\';b&&(b.style.color=\'#4a4642\');});'
-                +'var me=document.getElementById(bid);if(me){me.style.borderColor=\'#8c6d38\';me.style.color=\'#c49a52\';}'
-                +'})(\''+pid+'\',\''+sp+'\',\''+iid+'\')" '
-                +'style="background:none;border:1px solid '+(sp==='1'?'#8c6d38':'#262320')+';'
-                +'color:'+(sp==='1'?'#c49a52':'#4a4642')+';font-family:Jost,sans-serif;font-size:.5rem;'
-                +'padding:4px 10px;border-radius:999px;cursor:pointer;letter-spacing:.08em">'+sp+'×</button>';
-            }).join('')
+          + '<span id="'+pti+'" style="font-size:.62rem;color:#b9b2a8;font-family:Jost,sans-serif;width:28px">0:00</span>'
+          + '<div id="'+brid+'" class="audio-bar" style="flex:1;height:3px;background:rgba(242,237,229,.16);border-radius:2px;cursor:pointer;position:relative" '
+          + 'onclick="(function(e,el){var r=el.getBoundingClientRect();var au=document.getElementById(\''+pid+'\');window._pnlAudLoad&&window._pnlAudLoad(au);if(!au.duration)return;au.currentTime=(e.clientX-r.left)/r.width*au.duration;})(event,this)" '
+          + 'ontouchstart="(function(e,el){e.preventDefault();var r=el.getBoundingClientRect();var au=document.getElementById(\''+pid+'\');window._pnlAudLoad&&window._pnlAudLoad(au);if(!au.duration)return;au.currentTime=(e.touches[0].clientX-r.left)/r.width*au.duration;})(event,this)">'
+          + '<div id="'+pri+'" style="height:100%;width:0%;background:#e8dfd0;border-radius:2px;transition:width .1s linear;position:absolute;top:0;left:0"></div></div>'
+          + '<span id="'+pdi+'" style="font-size:.62rem;color:#b9b2a8;font-family:Jost,sans-serif;width:28px">'+(a.dur||'0:00')+'</span>'
+          + '<div class="aud-rate" role="group" aria-label="Playback speed" data-pid="'+pid+'"><i aria-hidden="true"></i>'
+          + [0.75,1,1.5,2].map(function(v){ return '<button type="button" data-v="'+v+'" aria-pressed="'+(v===1)+'"'+(v===1?' class="lit"':'')+'>'+v+'×</button>'; }).join('')
+          + '</div>'
           + '</div>'
           + '</div></div>';
         html += '<audio id="'+pid+'" loop preload="none" data-src="'+esc(a.src)+'" '
@@ -6244,7 +6233,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     var _bdY = 0, _bdX = 0, _bdArmed = false, _bdOn = false;
     function _bdSkip(t){
       if(!t || !t.closest) return false;
-      if(t.closest('.panel-close,.audio-bar,input,textarea,select,iframe,video')) return true;
+      if(t.closest('.panel-close,.audio-bar,.aud-rate,input,textarea,select,iframe,video')) return true;
       for(var n = t; n && n !== _pi; n = n.parentElement){      // 内部另有可滚动区域且不在顶部：让它自己滚
         if(n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0){
           var oy = getComputedStyle(n).overflowY;
@@ -11542,16 +11531,88 @@ var reverbSend   = null;
 var ambStarted   = false;
 var audioReady   = false;
 var bgmGate      = null;
+var bgmLP        = null;
 window._bgmOff   = false;
+/* 倍速胶囊：点按或长按拖动，高亮块是一个带弹簧的"水滴" */
+(function(){
+  var W = 40, drag = null;
+  var still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function state(el){ return el._s || (el._s = {x:1, v:0, p:1, pv:0, to:1, sel:1, down:false, raf:0, t:0}); }
+  function paint(el){
+    var st = el._s, drop = el.firstElementChild;
+    var k = Math.min(Math.abs(st.v) * 0.018, 0.14);              // 只轻微拉长
+    var half = W / 2 * st.p * (1 + k), mid = 3 + W / 2 + st.x * W;
+    mid = Math.max(half - 2, Math.min(4 * W + 8 - half, mid));   // 最多探出外框 2px
+    drop.style.transform = 'translateX(' + (mid - 3 - W / 2) + 'px) scale(' + (st.p * (1 + k)) + ',' + (st.p * (1 - k * 0.45)) + ')';
+    var near = Math.max(0, Math.min(3, Math.round(st.x)));
+    el.querySelectorAll('button').forEach(function(b, n){ b.classList.toggle('lit', n === near); });
+  }
+  function tick(now){
+    var el = this, st = el._s;
+    var dt = Math.min((now - st.t) / 1000, 0.032); st.t = now;
+    var k = st.down ? 520 : 300, c = st.down ? 42 : 29, pTo = st.down ? 1.05 : 1;
+    for(var i = 0; i < 4; i++){                                   // 分小步积分，低帧率也稳
+      var h = dt / 4;
+      st.v  += (k * (st.to - st.x) - c * st.v) * h;   st.x += st.v * h;
+      st.pv += (420 * (pTo - st.p) - 34 * st.pv) * h; st.p += st.pv * h;
+    }
+    var rest = !st.down && Math.abs(st.to - st.x) < .002 && Math.abs(st.v) < .02 && Math.abs(st.p - 1) < .002 && Math.abs(st.pv) < .02;
+    if(rest){ st.x = st.to; st.v = 0; st.p = 1; st.pv = 0; st.raf = 0; paint(el); return; }
+    paint(el); st.raf = requestAnimationFrame(tick.bind(el));
+  }
+  function run(el){
+    var st = el._s;
+    if(still){ st.x = st.to; st.v = 0; st.p = 1; paint(el); return; }
+    if(!st.raf){ st.t = performance.now(); st.raf = requestAnimationFrame(tick.bind(el)); }
+  }
+  function choose(el, n){
+    var st = state(el), list = el.querySelectorAll('button');
+    var v = parseFloat(list[n].getAttribute('data-v'));
+    var au = document.getElementById(el.getAttribute('data-pid'));
+    if(au){ au.defaultPlaybackRate = v; au.playbackRate = v; }
+    st.sel = n; st.to = n;
+    list.forEach(function(b, i){ b.setAttribute('aria-pressed', i === n); });
+    run(el);
+  }
+  function posAt(el, x){
+    var pos = (x - el.getBoundingClientRect().left - 3) / W - 0.5;
+    if(pos < 0) pos *= 0.08; else if(pos > 3) pos = 3 + (pos - 3) * 0.08;   // 两端轻微阻尼
+    return pos;
+  }
+  document.addEventListener('pointerdown', function(e){
+    var el = e.target.closest && e.target.closest('.aud-rate');
+    if(!el || e.button > 0) return;
+    drag = {el:el, id:e.pointerId};
+    try{ el.setPointerCapture(e.pointerId); }catch(_e){}
+    var st = state(el); st.down = true; st.to = posAt(el, e.clientX); run(el);
+  }, true);
+  document.addEventListener('pointermove', function(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    drag.el._s.to = posAt(drag.el, e.clientX); run(drag.el);
+  }, true);
+  function end(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    var el = drag.el, st = el._s; drag = null; st.down = false;
+    choose(el, e.type === 'pointercancel' ? st.sel : Math.max(0, Math.min(3, Math.round(st.to))));
+  }
+  document.addEventListener('pointerup', end, true);
+  document.addEventListener('pointercancel', end, true);
+  document.addEventListener('click', function(e){                  // 键盘操作
+    var b = e.detail === 0 && e.target.closest && e.target.closest('.aud-rate button');
+    if(b) choose(b.parentNode, Array.prototype.indexOf.call(b.parentNode.querySelectorAll('button'), b));
+  });
+})();
 window._setBgm = function(on){
   window._bgmOff = !on;
   if(AC && bgmGate){
     var t = AC.currentTime;
     bgmGate.gain.cancelScheduledValues(t);
-    bgmGate.gain.setTargetAtTime(on ? 1 : 0, t, 0.12);
+    bgmGate.gain.setValueAtTime(bgmGate.gain.value, t);
+    bgmGate.gain.setTargetAtTime(on ? 1 : 0.6, t, 0.8);
+    bgmLP.frequency.cancelScheduledValues(t);
+    bgmLP.frequency.setValueAtTime(bgmLP.frequency.value, t);
+    bgmLP.frequency.setTargetAtTime(on ? 20000 : 320, t, 0.7);   // 约 3 秒压闷 / 打开
   }
-  var sw = document.getElementById('bgmSwitch');
-  if(sw) sw.setAttribute('aria-checked', on ? 'true' : 'false');
 };
 
 /* ─── Helpers ───────────────────────────────────────────── */
@@ -11722,10 +11783,13 @@ function buildAmbient(prep){
   masterFilter.Q.value         = 0.5;
   masterGain.gain.value = 0;
   masterFilter.connect(masterGain);
-  bgmGate = AC.createGain();                       // 手动静音开关（Sound 面板）
-  bgmGate.gain.value = window._bgmOff ? 0 : 1;
+  bgmGate = AC.createGain();                       // Sound 面板自动压闷/恢复
+  bgmGate.gain.value = window._bgmOff ? 0.6 : 1;
   masterGain.connect(bgmGate);
-  bgmGate.connect(AC.destination);
+  bgmLP = AC.createBiquadFilter();                 // Sound 里压闷用的低通
+  bgmLP.type = 'lowpass'; bgmLP.Q.value = 0.4;
+  bgmLP.frequency.value = window._bgmOff ? 320 : 20000;
+  bgmGate.connect(bgmLP); bgmLP.connect(AC.destination);
 
   // Reverb — cosmic void, 16s — no early reflections, frequency-dependent decay
   // IR generated in next macrotask: avoids main-thread spike on AudioContext init (mobile)
