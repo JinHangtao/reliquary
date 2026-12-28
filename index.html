@@ -1281,6 +1281,40 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
     /* 手机上进度条保留 12px 触摸区，但只画 3px 细线 */
   @media (max-width:600px){.aud-row .audio-bar{background:linear-gradient(rgba(242,237,229,.16),rgba(242,237,229,.16)) center/100% 3px no-repeat!important;}.aud-row .audio-bar>div{top:4.5px!important;height:3px!important;}}
   @media (max-width:600px){.aud-row{flex-wrap:wrap;row-gap:10px;}.aud-row .audio-bar{order:-1;flex:1 0 100% !important;}.aud-rate{margin-left:auto;}}
+  /* ── 声音卡片：放大 + 半透明玻璃 ── */
+  .aud-card{display:flex;gap:30px;align-items:flex-start;margin-top:28px;padding:32px;border-radius:20px;
+    background:linear-gradient(150deg,rgba(255,255,255,.085),rgba(255,255,255,.025) 55%,rgba(255,255,255,.045));
+    border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+    -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);}
+  .aud-cover{width:168px;height:168px;flex-shrink:0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);}
+  .aud-main{flex:1;min-width:0;}
+  .aud-title{font-family:'Playfair Display',serif;font-size:1.55rem;line-height:1.35;color:#f6f2ea;margin-bottom:12px;}
+  .aud-desc{font-size:.95rem;line-height:1.95;color:#d0cac1;margin-bottom:22px;}
+  .aud-time{font-family:Jost,sans-serif;font-size:.85rem;color:#d0cac1;width:38px;flex-shrink:0;}
+  .aud-card .aud-row{gap:16px;}
+  .aud-card .aud-play{width:54px;height:54px;}
+  .aud-card .aud-play svg{width:21px;height:21px;}
+  .aud-card .aud-rate i{width:48px;height:32px;transform:translateX(48px);}
+  .aud-card .aud-rate button{width:48px;height:32px;font-size:.85rem;}
+  @media (max-width:900px){.aud-card{flex-direction:column;gap:20px;padding:22px;}.aud-main{width:100%;}.aud-cover{width:132px;height:132px;}}
+  @media (max-width:600px){.aud-card{padding:18px;border-radius:16px;}.aud-title{font-size:1.3rem;}.aud-desc{font-size:.88rem;}
+    .aud-card .aud-row{gap:12px;}.aud-card .aud-play{width:48px;height:48px;}}
+  /* ── 声音卡片：字号加大一档；纯透明玻璃，不染色、不蒙白 ── */
+  .aud-card{background:transparent;border-color:rgba(255,255,255,.16);box-shadow:none;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
+  .aud-cover{background:transparent;}
+  .aud-title{font-size:1.85rem;}
+  .aud-desc{font-size:1.08rem;}
+  .aud-time{font-size:.96rem;width:42px;}
+  .aud-card .aud-play{background:transparent;}
+  .aud-card .aud-play:hover{background:rgba(255,255,255,.1);}
+  .aud-card .aud-rate{background:transparent;}
+  .aud-card .aud-rate button{font-size:.95rem;}
+  .aud-card .aud-rate button.lit{color:#fff;}
+  @media (max-width:600px){.aud-title{font-size:1.5rem;}.aud-desc{font-size:.98rem;}}
+  /* ── 玻璃边缘：隐藏式，无高光；只留一圈很淡、向内晕开的边 ── */
+  .aud-card{border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.045),inset 0 0 26px rgba(255,255,255,.028);}
+  .aud-cover{border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);}
 </style>
 
 <style id="gx-css">
@@ -5568,22 +5602,22 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         var pri = 'pnl-prog-'+ai;
         var pti = 'pnl-time-'+ai;
         var pdi = 'pnl-dur-'+ai;
-        html += '<div style="display:flex;gap:18px;align-items:flex-start;margin-top:24px;background:#161513;border:1px solid #262320;border-radius:10px;padding:20px">';
-        html += '<div style="width:72px;height:72px;border-radius:9px;overflow:hidden;flex-shrink:0;background:#1c1a18;border:1px solid #302d29">'
+        html += '<div class="aud-card">';
+        html += '<div class="aud-cover">'
           + '<img src="'+esc(a.cover)+'" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'">'
           + '</div>';
-        html += '<div style="flex:1;min-width:0">'
-          + '<div style="font-family:\'Playfair Display\',serif;font-size:1rem;color:#f2ede5;margin-bottom:6px">'+esc(a.title)+'</div>'
-          + '<p style="font-size:.7rem;line-height:1.85;color:#a09893;margin-bottom:14px">'+esc(a.desc)+'</p>'
+        html += '<div class="aud-main">'
+          + '<div class="aud-title">'+esc(a.title)+'</div>'
+          + '<p class="aud-desc">'+esc(a.desc)+'</p>'
           + '<div class="aud-row">'
           + '<button id="'+bid+'" onpointerenter="window._pnlAudLoad&&window._pnlAudLoad(document.getElementById(\''+pid+'\'))" onclick="(function(btn,pid){var au=document.getElementById(pid);window._pnlAudLoad&&window._pnlAudLoad(au);if(au.paused){au.play();}else{au.pause();}})(this,\''+pid+'\')" '
           + 'class="aud-play" type="button" aria-label="Play / Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5.5h3.5v13H7zM13.5 5.5H17v13h-3.5z"/></svg></button>'
-          + '<span id="'+pti+'" style="font-size:.62rem;color:#b9b2a8;font-family:Jost,sans-serif;width:28px">0:00</span>'
+          + '<span id="'+pti+'" class="aud-time">0:00</span>'
           + '<div id="'+brid+'" class="audio-bar" style="flex:1;height:3px;background:rgba(242,237,229,.16);border-radius:2px;cursor:pointer;position:relative" '
           + 'onclick="(function(e,el){var r=el.getBoundingClientRect();var au=document.getElementById(\''+pid+'\');window._pnlAudLoad&&window._pnlAudLoad(au);if(!au.duration)return;au.currentTime=(e.clientX-r.left)/r.width*au.duration;})(event,this)" '
           + 'ontouchstart="(function(e,el){e.preventDefault();var r=el.getBoundingClientRect();var au=document.getElementById(\''+pid+'\');window._pnlAudLoad&&window._pnlAudLoad(au);if(!au.duration)return;au.currentTime=(e.touches[0].clientX-r.left)/r.width*au.duration;})(event,this)">'
           + '<div id="'+pri+'" style="height:100%;width:0%;background:#e8dfd0;border-radius:2px;transition:width .1s linear;position:absolute;top:0;left:0"></div></div>'
-          + '<span id="'+pdi+'" style="font-size:.62rem;color:#b9b2a8;font-family:Jost,sans-serif;width:28px">'+(a.dur||'0:00')+'</span>'
+          + '<span id="'+pdi+'" class="aud-time">'+(a.dur||'0:00')+'</span>'
           + '<div class="aud-rate" role="group" aria-label="Playback speed" data-pid="'+pid+'"><i aria-hidden="true"></i>'
           + [0.75,1,1.5,2].map(function(v){ return '<button type="button" data-v="'+v+'" aria-pressed="'+(v===1)+'"'+(v===1?' class="lit"':'')+'>'+v+'×</button>'; }).join('')
           + '</div>'
@@ -11535,7 +11569,7 @@ var bgmLP        = null;
 window._bgmOff   = false;
 /* 倍速胶囊：点按或长按拖动，高亮块是一个带弹簧的"水滴" */
 (function(){
-  var W = 40, drag = null;
+  var W = 48, drag = null;
   var still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   function state(el){ return el._s || (el._s = {x:1, v:0, p:1, pv:0, to:1, sel:1, down:false, raf:0, t:0}); }
   function paint(el){
