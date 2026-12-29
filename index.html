@@ -5318,11 +5318,11 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     // 收回时被逐张缩小的帖子卡片：复位
     _bInner.querySelectorAll('.blog-art[data-cl]').forEach(function(el){
       el.removeAttribute('data-cl');
-      el.style.scale = ''; el.style.transformOrigin = ''; el.style.opacity = '1'; el.style.borderRadius = '10px';
+      el.style.scale = ''; el.style.translate = ''; el.style.transformOrigin = ''; el.style.opacity = '1'; el.style.borderRadius = '10px';
     });
     _bInner.querySelectorAll('.aud-card[data-cl],.gx-card[data-cl]').forEach(function(el){
       el.removeAttribute('data-cl');
-      el.style.scale = el.style.transformOrigin = el.style.transition = '';
+      el.style.scale = el.style.translate = el.style.transformOrigin = el.style.transition = '';
     });
     _bInner.querySelectorAll('[data-fly]').forEach(function(n){ n.removeAttribute('data-fly'); n.style.scale = n.style.translate = n.style.transition = ''; });
     var _h = _bInner.querySelector('.panel-head'), _b = _bInner.querySelector('.panel-body');
@@ -5348,7 +5348,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       _cards = [];
       _bInner.querySelectorAll('.blog-art,.aud-card,.gx-card').forEach(function(el){
         var r = el.getBoundingClientRect();
-        _cards.push({ el:el, x:r.left, y:r.top, cx:r.left + r.width/2, cy:r.top + r.height/2, h:Math.sqrt(r.width*r.width + r.height*r.height)/2 });
+        _cards.push({ el:el, t0:(el.style.translate || '0px 0px').split(' ').map(parseFloat), s0:parseFloat(el.style.scale) || 1, x:r.left, y:r.top, cx:r.left + r.width/2, cy:r.top + r.height/2, h:Math.sqrt(r.width*r.width + r.height*r.height)/2 });
       });
     }
     _bInner.style.clipPath = 'none';                 // CSS starts hidden via clip-path; from here the soft mask does the revealing
@@ -5393,12 +5393,16 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
             _el.setAttribute('data-cl', '1');
             if(_wkOnly){
               _el.style.setProperty('transition', 'none', 'important');   // 逐帧驱动，避免被 CSS 过渡拖慢
-              _el.style.translate = ''; _el.style.rotate = '';          // 清掉浮动效果，否则绕远处的石头旋转会甩偏
             }
             if(_wkOnly){ if(!_cd.s) _cd.s = {x:c.x, y:c.y}; var _pull = k*k*k; }
             var _tx = _wkOnly ? _cd.s.x + (c.x - _cd.s.x)*k : c.x, _ty = _wkOnly ? _cd.s.y + (c.y - _cd.s.y)*k : c.y;
-            _el.style.transformOrigin = (_tx - _cd.x).toFixed(1) + 'px ' + (_ty - _cd.y).toFixed(1) + 'px';
-            _el.style.scale = _wkOnly ? (1 - _pull).toFixed(4) : (0.5 + 0.5*_q).toFixed(4);
+            if(_wkOnly){
+              _el.style.translate = (_cd.t0[0] + (_tx - _cd.cx)*_pull).toFixed(1) + 'px ' + ((_cd.t0[1] || 0) + (_ty - _cd.cy)*_pull).toFixed(1) + 'px';
+              _el.style.scale = (_cd.s0*(1 - _pull)).toFixed(4);
+            } else {
+              _el.style.transformOrigin = (_tx - _cd.x).toFixed(1) + 'px ' + (_ty - _cd.y).toFixed(1) + 'px';
+              _el.style.scale = (0.5 + 0.5*_q).toFixed(4);
+            }
             if(!_wkOnly) _el.style.opacity = _q.toFixed(3);
             if(!_wkOnly) _el.style.borderRadius = (10 + 24*(1 - _q)).toFixed(1) + 'px';
           }
@@ -5942,6 +5946,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         function lerp(a, b, t){ return a + (b - a) * t; }
 
         function tick(){
+          if(!document.getElementById('panel').classList.contains('on')){ raf = null; return; }   // 关闭时定格当前倾斜
           cur.rx = lerp(cur.rx, tgt.rx, 0.10);
           cur.ry = lerp(cur.ry, tgt.ry, 0.10);
           cur.sk = lerp(cur.sk, tgt.sk, 0.10);
@@ -14192,6 +14197,7 @@ function tick(now){
   if(!grid||!grid.isConnected){ last=0; document.body.classList.remove('wk-hot'); return; }
   var dt=last?Math.min(.05,(now-last)/1000):.016; last=now;
   var closing=!panel.classList.contains('on'), moving=false, M=innerWidth<=768||touch.matches, vh=innerHeight, g=grid.getBoundingClientRect(), t=now/1000, hot=false;
+    if(closing && !M && !calm){ last=0; return; }   // 关闭瞬间定格歪斜姿态，带着它飞回石头
   cards.forEach(function(c){
     var el=c.el;
     /* 关闭时：漂浮在收回的同时平滑归零，不定格、不另起一段 */
