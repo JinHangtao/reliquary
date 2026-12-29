@@ -5485,7 +5485,10 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           var ss = window._sceneState;
           if(ss && ss.shockWaves){
             var big = Math.max(window.innerWidth, window.innerHeight);
-            ss.shockWaves.push({ x:p.x, y:p.y, radius:0, maxRadius:big*0.5, strength:0.4, speed:6.5, ca:0 });
+            setTimeout(function(){
+              var q = _cr0 ? _stoneXY(_cr0) : p;
+              ss.shockWaves.push({ x:q.x, y:q.y, radius:0, maxRadius:big*0.58, strength:0.47, speed:6.5, ca:0 });
+            }, 150);
           }
         }
         return p;
