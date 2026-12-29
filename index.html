@@ -490,8 +490,8 @@ body.panel-open #three { transform:translateX(-3.5vw); }
     /* 颜色与 #panelShade 同为 10,9,8；左侧用 smoothstep 采样缓入，不再是一条线性硬边。
        右侧 .72 叠在抽屉底色(约 .79)上 ≈ .94：标题够稳，但不是一块黑条 */
     background:linear-gradient(to right,
-      rgba(9,10,12,0) 0, rgba(9,10,12,.012) 28px, rgba(9,10,12,.065) 56px, rgba(9,10,12,.19) 84px,
-      rgba(9,10,12,.38) 112px, rgba(9,10,12,.56) 140px, rgba(9,10,12,.67) 168px, rgba(9,10,12,.72) 200px);
+      rgba(9,10,12,0.0000) 0, rgba(9,10,12,0.0102) 28px, rgba(9,10,12,0.0553) 56px, rgba(9,10,12,0.1615) 84px,
+      rgba(9,10,12,0.3230) 112px, rgba(9,10,12,0.4760) 140px, rgba(9,10,12,0.5695) 168px, rgba(9,10,12,0.6120) 200px);
     opacity:0; transition:opacity .4s cubic-bezier(.4,0,.2,1); }
   .panel-head.scrolled::before{ opacity:1; }
 }
@@ -1472,7 +1472,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 @media (min-width:769px){
   #panelShade{
     width:calc(var(--panel-w) + 320px);
-    background:linear-gradient(to right, rgba(9,10,12,0.0000) 0px, rgba(9,10,12,0.0001) 12px, rgba(9,10,12,0.0003) 24px, rgba(9,10,12,0.0011) 36px, rgba(9,10,12,0.0026) 48px, rgba(9,10,12,0.0050) 60px, rgba(9,10,12,0.0082) 72px, rgba(9,10,12,0.0126) 84px, rgba(9,10,12,0.0183) 96px, rgba(9,10,12,0.0252) 108px, rgba(9,10,12,0.0334) 120px, rgba(9,10,12,0.0429) 132px, rgba(9,10,12,0.0537) 144px, rgba(9,10,12,0.0658) 156px, rgba(9,10,12,0.0793) 168px, rgba(9,10,12,0.0939) 180px, rgba(9,10,12,0.1098) 192px, rgba(9,10,12,0.1266) 204px, rgba(9,10,12,0.1445) 216px, rgba(9,10,12,0.1633) 228px, rgba(9,10,12,0.1829) 240px, rgba(9,10,12,0.2030) 252px, rgba(9,10,12,0.2238) 264px, rgba(9,10,12,0.2450) 276px, rgba(9,10,12,0.2664) 288px, rgba(9,10,12,0.2880) 300px, rgba(9,10,12,0.3096) 312px, rgba(9,10,12,0.3310) 324px, rgba(9,10,12,0.3522) 336px, rgba(9,10,12,0.3730) 348px, rgba(9,10,12,0.3931) 360px, rgba(9,10,12,0.4127) 372px, rgba(9,10,12,0.4315) 384px, rgba(9,10,12,0.4494) 396px, rgba(9,10,12,0.4662) 408px, rgba(9,10,12,0.4821) 420px, rgba(9,10,12,0.4967) 432px, rgba(9,10,12,0.5102) 444px, rgba(9,10,12,0.5223) 456px, rgba(9,10,12,0.5331) 468px, rgba(9,10,12,0.5426) 480px, rgba(9,10,12,0.5508) 492px, rgba(9,10,12,0.5577) 504px, rgba(9,10,12,0.5634) 516px, rgba(9,10,12,0.5678) 528px, rgba(9,10,12,0.5710) 540px, rgba(9,10,12,0.5734) 552px, rgba(9,10,12,0.5749) 564px, rgba(9,10,12,0.5757) 576px, rgba(9,10,12,0.5759) 588px, rgba(9,10,12,0.5760) 600px, rgba(9,10,12,0.5760) 600px, rgba(9,10,12,0.5760) 4000px);
+    background:linear-gradient(to right, rgba(9,10,12,0.0000) 0px, rgba(9,10,12,0.0001) 12px, rgba(9,10,12,0.0003) 24px, rgba(9,10,12,0.0009) 36px, rgba(9,10,12,0.0022) 48px, rgba(9,10,12,0.0043) 60px, rgba(9,10,12,0.0070) 72px, rgba(9,10,12,0.0107) 84px, rgba(9,10,12,0.0156) 96px, rgba(9,10,12,0.0214) 108px, rgba(9,10,12,0.0284) 120px, rgba(9,10,12,0.0365) 132px, rgba(9,10,12,0.0456) 144px, rgba(9,10,12,0.0559) 156px, rgba(9,10,12,0.0674) 168px, rgba(9,10,12,0.0798) 180px, rgba(9,10,12,0.0933) 192px, rgba(9,10,12,0.1076) 204px, rgba(9,10,12,0.1228) 216px, rgba(9,10,12,0.1388) 228px, rgba(9,10,12,0.1555) 240px, rgba(9,10,12,0.1726) 252px, rgba(9,10,12,0.1902) 264px, rgba(9,10,12,0.2082) 276px, rgba(9,10,12,0.2264) 288px, rgba(9,10,12,0.2448) 300px, rgba(9,10,12,0.2632) 312px, rgba(9,10,12,0.2813) 324px, rgba(9,10,12,0.2994) 336px, rgba(9,10,12,0.3170) 348px, rgba(9,10,12,0.3341) 360px, rgba(9,10,12,0.3508) 372px, rgba(9,10,12,0.3668) 384px, rgba(9,10,12,0.3820) 396px, rgba(9,10,12,0.3963) 408px, rgba(9,10,12,0.4098) 420px, rgba(9,10,12,0.4222) 432px, rgba(9,10,12,0.4337) 444px, rgba(9,10,12,0.4440) 456px, rgba(9,10,12,0.4531) 468px, rgba(9,10,12,0.4612) 480px, rgba(9,10,12,0.4682) 492px, rgba(9,10,12,0.4740) 504px, rgba(9,10,12,0.4789) 516px, rgba(9,10,12,0.4826) 528px, rgba(9,10,12,0.4853) 540px, rgba(9,10,12,0.4874) 552px, rgba(9,10,12,0.4887) 564px, rgba(9,10,12,0.4893) 576px, rgba(9,10,12,0.4895) 588px, rgba(9,10,12,0.4896) 600px, rgba(9,10,12,0.4896) 600px, rgba(9,10,12,0.4896) 4000px);
   }
 }
 </style>
@@ -5726,16 +5726,16 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       }
       // quote
       if(ax.quote){
-        html += '<div style="background:rgba(26,28,31,.78);border:1px solid #302d29;border-left:2px solid #8c6d38;border-radius:10px;padding:20px 22px;margin-bottom:20px">'
+        html += '<div class="about-glass about-quote" style="padding:20px 22px;margin-bottom:20px">'
           +'<p style="font-family:\'Playfair Display\',serif;font-style:italic;font-size:.98rem;color:#f0ece2;line-height:1.8;margin-bottom:8px">'+esc(ax.quote.text)+'</p>'
           +'<span style="font-family:Jost,sans-serif;font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:#4a4642">'+esc(window._addYears(ax.quote.cite))+'</span>'
           +'</div>';
       }
       // pills
       if(ax.pills){
-        html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">';
+        html += '<div class="about-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">';
         ax.pills.forEach(function(p){
-          html += '<span style="background:rgba(26,28,31,.78);border:1px solid #302d29;border-radius:7px;padding:5px 14px;font-family:Jost,sans-serif;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:#a09893">'+esc(p)+'</span>';
+          html += '<span class="about-glass about-pill" style="padding:5px 14px;font-family:Jost,sans-serif;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:#a09893">'+esc(p)+'</span>';
         });
         html += '</div>';
       }
@@ -14362,6 +14362,28 @@ collect();
 @keyframes glassSettle{
   0%,30%{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
   100%{ -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+}
+</style>
+<style id="about-glass">
+/* About：三张卡片、引言框、标签统一为透明磨砂玻璃（无彩色） */
+#panelBody :is(.stat-box,.about-glass){
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018) 45%,rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+#panelBody .about-pill{ border-radius:999px; }
+#panelBody .stat-box::after{ border-radius:inherit; background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.09),transparent 60%); }
+#panelBody .stat-box:is(:hover,:active){ border-color:rgba(255,255,255,.24); }
+#panelBody .stat-ripple{ background:rgba(255,255,255,.14); }
+/* 所有设备：隐藏 About 底部小标签 */
+#panelBody .about-pills{ display:none !important; }
+</style>
+<style id="pc-drawer-light">
+/* 电脑 / 横屏：抽屉背后的压暗层。数值越小越亮、越透（原值 .52 / .37 / .26） */
+@media (min-width:769px){
+  .panel-bg{ background:linear-gradient(to left,rgba(3,4,5,.42) 0%,rgba(3,4,5,.29) 55%,rgba(3,4,5,.20) 100%); }
 }
 </style>
 </body>
