@@ -5257,6 +5257,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     }
     setTimeout(function(){
       try{ openPanel(sec); }finally{ _swBusy = false; }
+      // 金线原有的动画只在抽屉打开时播一次；这里摘掉再挂回，让它重播
+      panelBody.classList.add('rule-reset'); void panelBody.offsetWidth; panelBody.classList.remove('rule-reset');
       outs.forEach(function(a){ try{ a.cancel(); }catch(e){} });
       if(D_IN && els[0] && els[0].animate){
         // 仅 About 三个按钮的入口（手机 + 电脑）：小标 → 大标题 → 正文，依次由虚到实
@@ -5348,6 +5350,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   function _sm01(x){ x = Math.max(0, Math.min(1, x)); return x*x*(3-2*x); }
   function _burstResetContent(){
     _bInner.style.opacity = '';
+    var _rl = _bInner.querySelector('.panel-body');
+    if(_rl){ _rl.classList.remove('rule-fly'); ['--rule-x','--rule-y','--rule-s'].forEach(function(v){ _rl.style.removeProperty(v); }); }
     // 收回时被逐张缩小的帖子卡片：复位
     _bInner.querySelectorAll('.blog-art[data-cl]').forEach(function(el){
       el.removeAttribute('data-cl');
@@ -5369,6 +5373,16 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     // 收回：先记下每张帖子卡片的位置，之后按圆形遮罩的真实半径逐张处理
     var _cards = null;
     var _texts = [], _from = null;                   // 外篇：标题、小字也要跟卡片一起飞回石头
+    var _rule = null;                                // 标题下的金线（伪元素，只能记中心点、用 CSS 变量驱动）
+    if(toF === 0 && !(_curSec && _curSec.id === 'about')){
+      var _rb = _bInner.querySelector('.panel-body');
+      if(_rb && getComputedStyle(_rb, '::before').display !== 'none'){
+        var _rr = _rb.getBoundingClientRect(), _rs = getComputedStyle(_rb);
+        var _pl = parseFloat(_rs.paddingLeft) || 0, _pr = parseFloat(_rs.paddingRight) || 0;
+        _rule = { el:_rb, x:_rr.left + _pl + (_rr.width - _pl - _pr)/2, y:_rr.top + (parseFloat(_rs.paddingTop) || 0) };
+        _rb.classList.add('rule-fly');
+      }
+    }
     if(toF === 0 && !(_curSec && _curSec.id === 'about')){   // About 保持原来的收回动画
       // 标题、×、分类小字，以及正文里除卡片和卡片容器以外的所有内容
       _bInner.querySelectorAll('.panel-hero,.panel-head .panel-close,.wk-cat,.panel-body>:not(.wk):not(.gx-grid):not(.blog-art):not(.aud-card):not(audio):not(style):not(script)').forEach(function(el){
@@ -5414,6 +5428,11 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
             t.el.style.translate = ((_tx0 - t.x)*k*k*k).toFixed(1) + 'px ' + ((_ty0 - t.y)*k*k*k).toFixed(1) + 'px';
             t.el.style.scale = (1 - k*k*k).toFixed(4);
           });
+          if(_rule){                                 // 与标题同一条曲线、同一个落点
+            _rule.el.style.setProperty('--rule-x', ((_tx0 - _rule.x)*k*k*k).toFixed(1) + 'px');
+            _rule.el.style.setProperty('--rule-y', ((_ty0 - _rule.y)*k*k*k).toFixed(1) + 'px');
+            _rule.el.style.setProperty('--rule-s', (1 - k*k*k).toFixed(4));
+          }
         }
         // ── 帖子卡片：圆形遮罩的前沿扫过哪张，哪张就朝石头的方向缩小、变圆、淡出 ──
         if(_cards){
@@ -14373,6 +14392,13 @@ collect();
 @keyframes glassSettle{
   0%,30%{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
   100%{ -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+}
+</style>
+<style id="rule-sync">
+#panel.on .panel-body.rule-reset::before{ animation:none; }
+#panel .panel-body.rule-fly::before{
+  animation:none; transform:none; transform-origin:center;
+  translate:var(--rule-x,0px) var(--rule-y,0px); scale:var(--rule-s,1);
 }
 </style>
 <style id="about-glass">
