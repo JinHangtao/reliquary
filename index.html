@@ -6161,7 +6161,6 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     function _swApply(d){
       var hh = _swHc || (_swHc = _swH());
       _pi.style.transform = 'translate3d(0,' + d + 'px,0)';
-      if(d > 0.5) _pi.classList.add('sw-moving');   // 抽屉真的在动：暂停实时模糊
       _pbg.style.opacity  = String(Math.max(0, 1 - d / hh));
       window._swPull = Math.min(1, d / (hh * 0.4));   // 镜头聚焦随下拉距离逐步回位
       if(_three) _three.style.transform = 'translateY(calc(-5vh + ' + _swCamOff(d) + 'px))';
@@ -6215,7 +6214,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       _swFastTmr = setTimeout(function(){ window._swFast = false; }, ms);
     }
     function _swReset(){
-      _pi.classList.remove('sw-grab', 'sw-moving');
+      _pi.classList.remove('sw-grab');
       _swHc = 0; _pi.style.willChange = '';
       _pi.style.transition = ''; _pi.style.transform = '';
       _pbg.style.transition = ''; _pbg.style.opacity = '';
@@ -6256,7 +6255,6 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         requestAnimationFrame(function(){ requestAnimationFrame(function(){
           _pi.style.transition = ''; _pi.style.transform = '';
           _pbg.style.transition = ''; _pbg.style.opacity = '';
-          _pi.classList.remove('sw-moving');
           _swClosing = false; _swCur = 0; _swDy = 0; _swV = 0; _swSettling = false; window._swPull = 0;
         }); });
       }, dur + 20);
@@ -14375,14 +14373,6 @@ collect();
 @keyframes glassSettle{
   0%,30%{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
   100%{ -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
-}
-</style>
-<style id="drag-smooth">
-/* 手机端：抽屉跟手 / 回弹期间暂停实时背景模糊（逐帧重算最耗性能），用半透明深色顶替，停稳后恢复 */
-@media (max-width:768px){
-  #panel .panel-inner.sw-moving,
-  #panel .panel-inner.sw-moving #panelBody *{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
-  #panel .panel-inner.sw-moving{ background:rgba(9,10,12,.8) !important; }
 }
 </style>
 <style id="about-glass">
