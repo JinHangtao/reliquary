@@ -14258,5 +14258,12 @@ new MutationObserver(function(){ cancelAnimationFrame(raf); raf=0; if(grid) kick
 collect();
 })();
 </script>
+<style id="lb-hole-fix">
+/* 手机端：图片飞出去后，原位置整张卡片透明（不留黑色占位）；落地后自动恢复 */
+@media (max-width:768px){
+  #panelBody .gx-card:has(> img[style*="visibility: hidden"]){ background:transparent !important; border-color:transparent !important; box-shadow:none !important; transition:none !important; }
+  #panelBody .gx-card:has(> img[style*="visibility: hidden"]) > :is(.gx-veil,.gi-shine,.gi-cap){ opacity:0 !important; transition:none !important; }
+}
+</style>
 </body>
 </html>
