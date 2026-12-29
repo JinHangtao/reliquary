@@ -14342,5 +14342,9 @@ collect();
   if(window.visualViewport) window.visualViewport.addEventListener('resize', later, {passive:true});
 })();
 </script>
+<style id="card-noborder">
+/* 手机端：去掉作品卡片外圈的深色细边（原为内联 border:1px solid #1e1c1a） */
+@media (max-width:768px){ #panelBody .gx-card{ border:0 !important; } }
+</style>
 </body>
 </html>
