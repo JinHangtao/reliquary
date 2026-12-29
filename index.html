@@ -1016,8 +1016,8 @@ body::after {
     -webkit-backdrop-filter:blur(12px) saturate(.8);
     border:0;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
-    border-radius:32px;
-    padding:18px 24px 17px;
+    border-radius:10px;
+    padding:16px 20px 15px;
     transition:opacity .3s cubic-bezier(.4,0,.2,1);
   }
   /* 文字卡片里那条短分隔线也一并调暗，不再比卡片外框更显眼 */
@@ -14280,7 +14280,7 @@ collect();
   #lb.lb-fitted .lb-wrap{gap:8px}
   #lb.lb-fitted .lb-col{display:flex;flex-direction:column;align-items:center;min-width:180px}
   #lb.lb-fitted .lb-btns{align-self:stretch;padding:8px 0 0}
-  #lb.lb-fitted #lbSide{padding:16px 24px;border-radius:32px;box-sizing:border-box}
+  #lb.lb-fitted #lbSide{width:var(--lb-sidew,100%) !important;padding:10px 14px;border-radius:10px;box-sizing:border-box;overflow-wrap:anywhere}
   #lb.lb-fitted #lbTitle{font-size:1.15rem;margin-bottom:2px}
   #lb.lb-fitted #lbEn{margin-bottom:4px}
   #lb.lb-fitted #lbRule{margin-bottom:6px}
@@ -14307,7 +14307,11 @@ collect();
     lb.style.setProperty('--lb-pb', Math.max(0, full - vh) + 'px');
     lb.classList.add('lb-fitted');
     var avail = vh - (vh < 700 ? 24 : 48);           // 上下留白
-    /* 2) 图片以外的部分占多高 */
+    /* 2) 图片原本允许的最大尺寸 */
+    lb.classList.remove('lb-fitted');
+    var cs0 = getComputedStyle(img), maxH = parseFloat(cs0.maxHeight) || avail, maxW = parseFloat(cs0.maxWidth) || window.innerWidth * .92;
+    lb.classList.add('lb-fitted');
+    /* 图片以外的部分占多高 */
     function others(){
       if(phone) _lbReserve();
       var h = btns.offsetHeight, cs = getComputedStyle(side);
@@ -14315,27 +14319,30 @@ collect();
         + (parseFloat(getComputedStyle(wrap).rowGap) || 0);
       return h;
     }
-    var rest = others();
-    /* 3) 空间紧：先把文字框收紧；还不够才限制行数（仅极矮的屏幕） */
-    if(phone && avail - rest < avail * .36){ lb.classList.add('lb-tight'); rest = others(); }
-    if(phone && avail - rest < avail * .24){
-      lb.classList.add('lb-clamp');
-      for(var n = 8; n >= 2; n--){
-        lb.style.setProperty('--lb-lines', n); rest = others();
-        if(avail - rest >= avail * .24) break;
+    function setImg(h){ lb.style.setProperty('--lb-imgh', Math.floor(h) + 'px'); }
+    var ratio = img.naturalWidth / img.naturalHeight;
+    if(!phone || !ratio){ setImg(Math.max(80, Math.min(maxH, avail - others()))); return; }
+    /* 3) 手机：文字框宽度 = 图片宽度。宽度会影响文字高度，所以从大到小试图片尺寸，取第一个放得下的 */
+    var top = Math.min(maxH, maxW / ratio), low = Math.min(top, avail * .3);
+    function tryFit(){
+      for(var h = top; ; h -= 4){
+        h = Math.max(h, low);
+        setImg(h);
+        lb.style.setProperty('--lb-sidew', img.offsetWidth + 'px');
+        if(img.offsetHeight + others() <= avail) return true;
+        if(h <= low) return false;
       }
     }
-    /* 4) 剩下的高度全部给图片（不超过原本的上限） */
-    var cap = avail - rest;
-    lb.classList.remove('lb-fitted');                       // 暂时摘掉，读原本的图片高度上限
-    var css = parseFloat(getComputedStyle(img).maxHeight);
-    lb.classList.add('lb-fitted');
-    if(css) cap = Math.min(cap, css);
-    lb.style.setProperty('--lb-imgh', Math.max(80, Math.floor(cap)) + 'px');
+    if(tryFit()) return;
+    lb.classList.add('lb-tight');
+    if(tryFit()) return;
+    lb.classList.add('lb-clamp');                           // 极矮的屏幕才限制行数
+    for(var n = 8; n >= 1; n--){ lb.style.setProperty('--lb-lines', n); if(tryFit()) return; }
   }
   var side0 = window._lbFitSide, fly0 = window._lbFlyIn;
   window._lbFitSide = function(){ side0(); autoFit(); };
   window._lbFlyIn = function(idx, tok){ autoFit(); return fly0(idx, tok); };   // 飞入前先定好尺寸，落点才准
+  $('lbImg').addEventListener('load', function(){ if(lb.classList.contains('on') && !window._lbFlying) window._lbFitSide(); });
   var t = 0;
   function later(){ clearTimeout(t); t = setTimeout(function(){ if(lb.classList.contains('on')) window._lbFitSide(); }, 120); }
   window.addEventListener('resize', later, {passive:true});
