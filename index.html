@@ -5037,7 +5037,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         });
       }, 2500);
     }
-    start();
+    if(window._swEnter && !isMobile) setTimeout(start, 450); else start();
   }
 
   // ── Grid thumbnail self-heal (mobile) ──
@@ -5228,7 +5228,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       _statWarm.push(im); im.src = u;
       if(im.decode) im.decode().then(done, done); else im.onload = im.onerror = done;
     }
-    setTimeout(next, 900);   // 等 About 自己的入场动画先走完
+    setTimeout(next, 250);   // 等 About 自己的入场动画先走完
   }
   function _bindStatCards(root){
     if(root.querySelector('[data-stat-target]')) _warmStatImages(['painting','3d','ai']);
@@ -5276,7 +5276,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       });
     }
     setTimeout(function(){
-      try{ openPanel(sec); }finally{ _swBusy = false; }
+      try{ window._swEnter = true; openPanel(sec); }finally{ window._swEnter = false; _swBusy = false; }
         // [perf] 电脑端：换页（重排 + 建图片网格）做完、画面稳住两帧后，镜头才起步
         if(!isMobile) requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(panelOpen) setCamFocus(cr); }); });
       // 金线原有的动画只在抽屉打开时播一次；这里摘掉再挂回，让它重播
@@ -5292,7 +5292,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           var plan=list.map(function(el){            // 先一次性量完，避免边量边改
             var r=el.getBoundingClientRect();
             return { el:el, seen:r.top<vh,
-              soft:r.height<=140 && !el.querySelector('img,video,iframe,canvas') };
+              soft:el.id==='panelEye' || el.id==='panelTitle' };
           });
           plan.forEach(function(p,i){
             if(!p.seen) return;                      // 屏幕外的内容不做动画
@@ -6112,6 +6112,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     // IIFE wrapper used on every setTimeout to capture delay value at call time,
     // avoiding the classic JS closure-over-mutable-variable bug.
     function _staggerIn(elem, delay){
+      if(window._swEnter) return;   // 切页入场由 _switchPanelTo 独家负责，避免两套动画叠加
       elem.style.opacity   = '0';
       elem.style.transform = 'translateY(11px)';
       elem.style.transition = 'opacity .50s cubic-bezier(.22,1,.36,1), transform .50s cubic-bezier(.22,1,.36,1)';
@@ -6477,9 +6478,10 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
 
   function _plxStart(){
     if(isMobile) return;
+    if(!_plx.active){ _plx.cx = 0; _plx.cy = 0; _plx.tx = 0; _plx.ty = 0; }   // 面板内切页：沿用当前鼠标偏移
     _plx.active = true;
-    _plx.cx = 0; _plx.cy = 0; _plx.tx = 0; _plx.ty = 0;
-    _plx._lx = 0; _plx._ly = 0;
+    _plx.titleScale = 1;
+    _plx._lx = NaN; _plx._ly = NaN;   // 下一帧强制写一次，新内容直接落在正确位置
     document.addEventListener('mousemove', _plxMouseMove, {passive:true});
   }
 
