@@ -1448,7 +1448,13 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
     -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
     border-top-color:rgba(255,255,255,.16);
     /* 顶沿折边：一道细亮线 + 向下几像素的柔和过渡，表达玻璃厚度 */
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 10px 12px -10px rgba(255,255,255,.14), 0 -8px 24px rgba(0,0,0,.22);
+    box-shadow:0 -8px 24px rgba(0,0,0,.22);
+  }
+  /* 第二道亮线单独成层，吸附在抽屉顶部、盖在卡片之上，滚动时不会被挡住 */
+  #panel .panel-inner::before{
+    content:''; display:block; position:sticky; top:0; z-index:30; flex:none;
+    height:18px; margin-bottom:-18px; border-radius:17px 17px 0 0; pointer-events:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 10px 12px -10px rgba(255,255,255,.14);
   }
   #panel .panel-scroll-fade{ display:none; }   /* 原底部近黑渐变会把玻璃盖成一条黑带 */
 }
@@ -9725,7 +9731,7 @@ function _lbCalcWindow(){
   // 落地交给缩略图的瞬间这条线又消失 → 抽屉最上沿「突然冒出一道金线」。
   var _pi = document.getElementById('panelInner');
   var _bt = (_pi && _pi.clientTop) || 0;                       // 抽屉上边框厚度（桌面端为 0，不受影响）
-  var top = Math.max(m.top + _bt, tb.bottom, 0);
+  var top = Math.max(m.top + _bt + (window.innerWidth <= 768 ? 1 : 0), tb.bottom, 0);   // 手机多让 1px：飞行图不盖住第二道亮线
   var bottom = Math.min(m.bottom, window.innerHeight);
   var fd = document.getElementById('panelScrollFade');
   if(fd){
