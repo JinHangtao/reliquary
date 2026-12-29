@@ -5325,8 +5325,9 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
               return;
             }
             opt.duration=800;
-            p.el.animate([{opacity:0, translate:'0 10px'},{opacity:1, translate:'0 0'}], opt);
-            if(p.soft) _cheapBlur(p.el, opt);
+            var from_={opacity:0, translate:'0 10px'}, to_={opacity:1, translate:'0 0'};
+            if(p.soft){ from_.filter='blur(6px)'; to_.filter='blur(0px)'; }   // 直接虚化原文字，不换 DOM
+            p.el.animate([from_, to_], opt);
           });
       }
     }, D_SWAP);
@@ -14609,5 +14610,9 @@ collect();
   scan();
 })();
 </script>
+<style id="hero-steady">
+/* 电脑端：标题区和正文在过场前、中、后保持同一种渲染状态，结束时不再跳一下 */
+@media (min-width:769px){ #panel .panel-hero, #panel .panel-body{ will-change:transform, translate; } }
+</style>
 </body>
 </html>
