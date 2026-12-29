@@ -5258,7 +5258,14 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     setTimeout(function(){
       try{ openPanel(sec); }finally{ _swBusy = false; }
       outs.forEach(function(a){ try{ a.cancel(); }catch(e){} });
-      if(D_IN && els[0] && els[0].animate){
+      if(D_IN && isMobile && els[0] && els[0].animate){
+        // 手机端：从 About 三个按钮进入时，内容先虚着，再从上到下慢慢清晰
+        var WAIT=180, DUR=1100, STEP=110;   // 起步停顿 / 每块时长 / 前后间隔（毫秒）
+        [els[0]].concat([].slice.call(panelBody.children)).forEach(function(el, i){
+          el.animate([{opacity:0, filter:'blur(12px)'},{opacity:.55, filter:'blur(7px)', offset:.35},{opacity:1, filter:'blur(0px)'}],
+                     {duration:DUR, delay:WAIT + Math.min(i,6)*STEP, easing:'cubic-bezier(.33,0,.25,1)', fill:'backwards'});
+        });
+      } else if(D_IN && els[0] && els[0].animate){
         els.forEach(function(el, i){
           el.animate((isMobile ? [{opacity:0},{opacity:1}] : [{opacity:0, translate:'0 12px'},{opacity:1, translate:'0 0'}]),
                      {duration:D_IN, delay:i*70, easing:'cubic-bezier(.2,.7,.2,1)', fill:'backwards'});
