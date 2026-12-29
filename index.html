@@ -5320,9 +5320,13 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       el.removeAttribute('data-cl');
       el.style.scale = ''; el.style.transformOrigin = ''; el.style.opacity = '1'; el.style.borderRadius = '10px';
     });
-    _bInner.querySelectorAll('.wk-cat,.panel-body>p,.panel-hero,.panel-head .panel-close').forEach(function(n){ n.style.opacity = ''; n.style.scale = ''; n.style.translate = ''; n.style.transition = ''; });
+    _bInner.querySelectorAll('.aud-card[data-cl],.gx-card[data-cl]').forEach(function(el){
+      el.removeAttribute('data-cl');
+      el.style.scale = el.style.transformOrigin = el.style.transition = '';
+    });
+    _bInner.querySelectorAll('[data-fly]').forEach(function(n){ n.removeAttribute('data-fly'); n.style.scale = n.style.translate = n.style.transition = ''; });
     var _h = _bInner.querySelector('.panel-head'), _b = _bInner.querySelector('.panel-body');
-    [_h,_b].forEach(function(n){ if(n){ n.style.translate = ''; n.style.opacity = ''; if(n === _b && n.querySelector('.wk')) n.style.transform = ''; } });
+    [_h,_b].forEach(function(n){ if(n){ n.style.translate = ''; n.style.opacity = ''; if(n === _b) n.style.transform = ''; } });
   }
   function _burstRun(toF, ms, ease, getXY, ringK, done, delay){
     cancelAnimationFrame(_bRAF);
@@ -5332,15 +5336,17 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     // 收回：先记下每张帖子卡片的位置，之后按圆形遮罩的真实半径逐张处理
     var _cards = null;
     var _texts = [], _from = null;                   // 外篇：标题、小字也要跟卡片一起飞回石头
-    if(toF === 0 && _bInner.querySelector('.wk')){
-      _bInner.querySelectorAll('.panel-hero,.panel-head .panel-close,.wk-cat,.panel-body>p').forEach(function(el){
+    if(toF === 0 && !(_curSec && _curSec.id === 'about')){   // About 保持原来的收回动画
+      // 标题、×、分类小字，以及正文里除卡片和卡片容器以外的所有内容
+      _bInner.querySelectorAll('.panel-hero,.panel-head .panel-close,.wk-cat,.panel-body>:not(.wk):not(.gx-grid):not(.blog-art):not(.aud-card):not(audio):not(style):not(script)').forEach(function(el){
         var r = el.getBoundingClientRect();
+        el.setAttribute('data-fly', '1');
         _texts.push({ el:el, x:r.left + r.width/2, y:r.top + r.height/2 });   // 记元素中心
       });
     }
     if(toF === 0){
       _cards = [];
-      _bInner.querySelectorAll('.blog-art').forEach(function(el){
+      _bInner.querySelectorAll('.blog-art,.aud-card,.gx-card').forEach(function(el){
         var r = el.getBoundingClientRect();
         _cards.push({ el:el, x:r.left, y:r.top, cx:r.left + r.width/2, cy:r.top + r.height/2, h:Math.sqrt(r.width*r.width + r.height*r.height)/2 });
       });
@@ -5350,7 +5356,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       var k = Math.max(0, Math.min(1, (now - t0) / ms));
       _bF = f0 + (toF - f0) * ease(k);
       var c = getXY(), R = (_burstMax(c.x, c.y) + _B_FEATHER) * _bF;
-      var _wkOnly = toF === 0 && !!_bInner.querySelector('.wk');
+      var _wkOnly = toF === 0 && !(_curSec && _curSec.id === 'about');
       var F = _wkOnly ? (_burstClear(), Math.min(_B_FEATHER, R * 0.6)) : _burstMask(c.x - _bRect.left, c.y - _bRect.top, R);
       var _e = Math.max(0, Math.min(1, (_bF - 0.05) / 0.7)); if(_bShade) _bShade.style.opacity = (_e*_e*(3-2*_e)).toFixed(3);   // 左侧暗部只做淡入淡出（合成层，不重绘）
       // 关闭时：作品内容的透明度和暗部底色(_bShade)用同一条曲线一起消退，
@@ -5385,6 +5391,10 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
             var _q = _sm01((R - _a) / Math.max(1, _b - _a));
             var _el = _cd.el;
             _el.setAttribute('data-cl', '1');
+            if(_wkOnly){
+              _el.style.setProperty('transition', 'none', 'important');   // 逐帧驱动，避免被 CSS 过渡拖慢
+              _el.style.translate = ''; _el.style.rotate = '';          // 清掉浮动效果，否则绕远处的石头旋转会甩偏
+            }
             if(_wkOnly){ if(!_cd.s) _cd.s = {x:c.x, y:c.y}; var _pull = k*k*k; }
             var _tx = _wkOnly ? _cd.s.x + (c.x - _cd.s.x)*k : c.x, _ty = _wkOnly ? _cd.s.y + (c.y - _cd.s.y)*k : c.y;
             _el.style.transformOrigin = (_tx - _cd.x).toFixed(1) + 'px ' + (_ty - _cd.y).toFixed(1) + 'px';
@@ -6382,7 +6392,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     _plxEye.style.transform    = _reset;
     // Preserve the current scroll-scale when resetting parallax offset to 0
     _plxTitle.style.transform  = 'translate3d(0,0,0) scale('+_plx.titleScale.toFixed(4)+')';
-    if(!(_burstOn() && _plxBody.querySelector('.wk'))) _plxBody.style.transform = _reset;
+    if(!_burstOn() || (_curSec && _curSec.id === 'about')) _plxBody.style.transform = _reset;
     window._plxOff = {x:0, y:0};
     if(!_plxFog) _plxFog = document.querySelector('#panel .panel-topblur .tb');
     if(_plxFog){ _plxFog.style.transition = 'transform 0.4s cubic-bezier(.4,0,.2,1)'; _plxFog.style.transform = _reset;
