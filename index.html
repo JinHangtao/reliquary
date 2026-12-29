@@ -14265,5 +14265,76 @@ collect();
   #panelBody .gx-card:has(> img[style*="visibility: hidden"]) > :is(.gx-veil,.gi-shine,.gi-cap){ opacity:0 !important; transition:none !important; }
 }
 </style>
+<style id="lb-autofit-css">
+/* 灯箱尺寸检测器：只有挂上 lb-fitted 时生效 */
+#lb.lb-fitted #lbImg{max-height:var(--lb-imgh) !important}
+#lb.lb-fitted .lb-wrap{margin-top:0;padding-top:0;padding-bottom:0;max-height:none}
+@media (max-width:768px){
+  #lb.lb-fitted{box-sizing:border-box;padding-bottom:var(--lb-pb,0px)}
+  #lb.lb-fitted .lb-wrap{gap:8px}
+  #lb.lb-fitted .lb-col{display:flex;flex-direction:column;align-items:center;min-width:180px}
+  #lb.lb-fitted .lb-btns{align-self:stretch;padding:8px 0 0}
+  #lb.lb-fitted #lbSide{padding:10px 16px;border-radius:14px;box-sizing:border-box}
+  #lb.lb-fitted #lbTitle{font-size:1.15rem;margin-bottom:2px}
+  #lb.lb-fitted #lbEn{margin-bottom:4px}
+  #lb.lb-fitted #lbRule{margin-bottom:6px}
+  #lb.lb-fitted #lbDesc{line-height:1.7;display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
+  #lb.lb-fitted.lb-tight #lbDesc{font-size:.62rem;line-height:1.5}
+  #lb.lb-fitted.lb-tight #lbEn,#lb.lb-fitted.lb-tight #lbRule{margin-bottom:3px}
+  #lb.lb-fitted.lb-clamp #lbDesc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lb-lines);line-clamp:var(--lb-lines);overflow:hidden;min-height:0 !important}
+}
+</style>
+<script id="lb-autofit-js">
+(function(){
+  var lb = document.getElementById('lb');
+  if(!lb || typeof _lbFitSide !== 'function') return;
+  function $(id){ return document.getElementById(id); }
+  function autoFit(){
+    if(window._lbFlying || !lb.classList.contains('on')) return;
+    var img = $('lbImg'), side = $('lbSide');
+    var wrap = lb.querySelector('.lb-wrap'), btns = lb.querySelector('.lb-btns');
+    var phone = window.innerWidth <= 768;
+    lb.classList.remove('lb-fitted','lb-tight','lb-clamp');
+    /* 1) 检测实际可见高度（手机浏览器的地址栏 / 工具栏会占掉一部分） */
+    var full = window.innerHeight, vv = window.visualViewport;
+    var vh = (vv && Math.abs(vv.scale - 1) < .01) ? Math.min(vv.height, full) : full;
+    lb.style.setProperty('--lb-pb', Math.max(0, full - vh) + 'px');
+    lb.classList.add('lb-fitted');
+    var avail = vh - (vh < 700 ? 24 : 48);           // 上下留白
+    /* 2) 图片以外的部分占多高 */
+    function others(){
+      if(phone) _lbReserve();
+      var h = btns.offsetHeight, cs = getComputedStyle(side);
+      if(cs.position === 'static') h += side.offsetHeight + (parseFloat(cs.marginTop) || 0)
+        + (parseFloat(getComputedStyle(wrap).rowGap) || 0);
+      return h;
+    }
+    var rest = others();
+    /* 3) 空间紧：先把文字框收紧；还不够才限制行数（仅极矮的屏幕） */
+    if(phone && avail - rest < avail * .36){ lb.classList.add('lb-tight'); rest = others(); }
+    if(phone && avail - rest < avail * .24){
+      lb.classList.add('lb-clamp');
+      for(var n = 8; n >= 2; n--){
+        lb.style.setProperty('--lb-lines', n); rest = others();
+        if(avail - rest >= avail * .24) break;
+      }
+    }
+    /* 4) 剩下的高度全部给图片（不超过原本的上限） */
+    var cap = avail - rest;
+    lb.classList.remove('lb-fitted');                       // 暂时摘掉，读原本的图片高度上限
+    var css = parseFloat(getComputedStyle(img).maxHeight);
+    lb.classList.add('lb-fitted');
+    if(css) cap = Math.min(cap, css);
+    lb.style.setProperty('--lb-imgh', Math.max(80, Math.floor(cap)) + 'px');
+  }
+  var side0 = window._lbFitSide, fly0 = window._lbFlyIn;
+  window._lbFitSide = function(){ side0(); autoFit(); };
+  window._lbFlyIn = function(idx, tok){ autoFit(); return fly0(idx, tok); };   // 飞入前先定好尺寸，落点才准
+  var t = 0;
+  function later(){ clearTimeout(t); t = setTimeout(function(){ if(lb.classList.contains('on')) window._lbFitSide(); }, 120); }
+  window.addEventListener('resize', later, {passive:true});
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', later, {passive:true});
+})();
+</script>
 </body>
 </html>
