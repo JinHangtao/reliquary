@@ -5846,8 +5846,6 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     }
 
     panelBody.innerHTML = html;
-    // 每次换页都让金线重新入场：摘掉类名、强制回流、再加回
-    panelBody.classList.remove('rule-in'); void panelBody.offsetWidth; panelBody.classList.add('rule-in');
     _bindCollapseButtons(panelBody);
     _bindStatCards(panelBody);
     _bindImageCaps(panelBody);
@@ -14376,20 +14374,6 @@ collect();
   0%,30%{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
   100%{ -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
 }
-</style>
-<style id="rule-enter">
-/* 标题下的金线：从左向右缓缓展开，一道柔光顺着线滑过后消失 */
-@media (prefers-reduced-motion:no-preference){
-  #panel.on .panel-body.rule-in::before{
-    transform:none;
-    background:
-      linear-gradient(90deg,transparent,rgba(255,226,170,.95),transparent) -90px 0 / 90px 100% no-repeat,
-      linear-gradient(90deg,var(--gold-d),rgba(140,109,56,.12),transparent);
-    animation:ruleReveal 1.3s cubic-bezier(.65,0,.25,1) .45s both, ruleGlint 1.8s cubic-bezier(.45,0,.25,1) .6s both;
-  }
-}
-@keyframes ruleReveal{ from{ clip-path:inset(0 100% 0 0); opacity:0; } 25%{ opacity:1; } to{ clip-path:inset(0 0 0 0); opacity:1; } }
-@keyframes ruleGlint{ from{ background-position:-90px 0, 0 0; } to{ background-position:calc(100% + 90px) 0, 0 0; } }
 </style>
 <style id="about-glass">
 /* About：三张卡片、引言框、标签统一为透明磨砂玻璃（无彩色） */
