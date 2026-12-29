@@ -5278,11 +5278,15 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   function _switchPanelTo(sec, cr){
     if(_swBusy) return;
     _swBusy = true;
-    if(isMobile) setCamFocus(cr);
+    
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     var D_OUT = reduce ? 0 : (isMobile ? 140 : 170), D_IN = reduce ? 0 : (isMobile ? 360 : 440);
     if(isTouchDev && navigator.vibrate) navigator.vibrate(10);   // 与点石头的触感一致，但更轻
-    var els = [panelEl.querySelector('.panel-hero'), panelBody].filter(Boolean);
+    // 先滑镜头、后换内容：滑行期间不重建页面，镜头快停稳时才换页
+  setCamFocus(cr);
+  var from = _curSec;
+  var D_SWAP = reduce ? 0 : 750;   // 点击到换页的时间（毫秒）：调大更顺，调小内容出现更快
+  var els = [panelEl.querySelector('.panel-hero'), panelBody].filter(Boolean);
     var outs = [];
     if(D_OUT && els[0] && els[0].animate){
       outs = els.map(function(el){
@@ -5291,15 +5295,19 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       });
     }
     setTimeout(function(){
+      // 等待期间面板被关掉或换到别页：放弃这次切换
+      if(!panelOpen || _curSec !== from){
+        _swBusy = false;
+        setTimeout(function(){ outs.forEach(function(a){ a.cancel(); }); }, panelOpen ? 0 : 600);
+        return;
+      }
       try{ window._swEnter = true; openPanel(sec); }finally{ window._swEnter = false; _swBusy = false; }
-        // [perf] 电脑端：换页（重排 + 建图片网格）做完、画面稳住两帧后，镜头才起步
-        if(!isMobile) requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(panelOpen) setCamFocus(cr); }); });
       // 金线原有的动画只在抽屉打开时播一次；这里摘掉再挂回，让它重播
       panelBody.classList.add('rule-reset'); void panelBody.offsetWidth; panelBody.classList.remove('rule-reset');
       outs.forEach(function(a){ try{ a.cancel(); }catch(e){} });
       if(D_IN && els[0] && els[0].animate){
         // 仅 About 三个按钮的入口（手机 + 电脑）：小标 → 大标题 → 正文，依次由虚到实
-        var WAIT=180, DUR=1100, STEP=130;   // 起步停顿 / 每块时长 / 前后间隔（毫秒）
+        var WAIT=40, DUR=1100, STEP=130;   // 起步停顿 / 每块时长 / 前后间隔（毫秒）
         var list=[document.getElementById('panelEye'), document.getElementById('panelTitle')]
             .concat([].slice.call(panelBody.children)).filter(Boolean);
           // [perf] 电脑端：只让小块文字做虚化；图片网格、长正文等大块只做淡入上移（合成器即可完成，不用逐帧重算模糊）
@@ -5321,7 +5329,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
             if(p.soft) _cheapBlur(p.el, opt);
           });
       }
-    }, D_OUT);
+    }, D_SWAP);
     // 镜头大致到位时，在新石头处回一圈很轻的余波
     setTimeout(function(){
       try{
@@ -5331,7 +5339,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
           ss.shockWaves.push({ x:p.x, y:p.y, radius:0, maxRadius:big*0.5, strength:0.45, speed:6.5, ca:0 });
         }
       }catch(e){}
-    }, 700);
+    }, D_SWAP + 500);
   }
 
   // [perf] 声音面板的 <audio> 改为按需加载：
@@ -14468,6 +14476,12 @@ collect();
   -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
 }
 #panelBody .about-pill{ border-radius:999px; }
+/* 引言框与液态卡片同款：不模糊、同样的渐变与描边（卡片换肤后才生效） */
+#panelBody:has(.stat-box.skinned) .about-quote{
+  background:linear-gradient(to bottom right,rgba(255,255,255,.085),rgba(255,255,255,.02) 45%,rgba(255,255,255,.045));
+  border-color:rgba(255,255,255,.12); box-shadow:none;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
 #panelBody .stat-box::after{ border-radius:inherit; background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.09),transparent 60%); }
 #panelBody .stat-box:is(:hover,:active){ border-color:rgba(255,255,255,.24); }
 #panelBody .stat-ripple{ background:rgba(255,255,255,.14); }
