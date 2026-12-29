@@ -5211,7 +5211,27 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   // Called after panelBody.innerHTML is set. Wires stat-box clicks via
   // addEventListener — replaces the window._openPanel / window._sec globals
   // that the old inline onclick strings depended on.
+  // [perf] About 打开后，趁空闲把三个入口页面靠前的图片逐张下载并解码（仅电脑端，整个会话只做一次）
+  var _statWarm = null;
+  function _warmStatImages(ids){
+    if(_statWarm || isMobile || (navigator.connection && navigator.connection.saveData)) return;
+    _statWarm = [];
+    var urls = [];
+    SECTIONS.forEach(function(s){
+      if(ids.indexOf(s.id) < 0) return;
+      (s.images||[]).slice(0,8).forEach(function(im){ if(im.src) urls.push(im.src); });
+      (s.posts||[]).filter(function(p){ return p.img; }).slice(0,4).forEach(function(p){ urls.push(p.img); });
+    });
+    function next(){
+      var u = urls.shift(); if(!u) return;
+      var im = new Image(), done = function(){ setTimeout(next, 60); };
+      _statWarm.push(im); im.src = u;
+      if(im.decode) im.decode().then(done, done); else im.onload = im.onerror = done;
+    }
+    setTimeout(next, 900);   // 等 About 自己的入场动画先走完
+  }
   function _bindStatCards(root){
+    if(root.querySelector('[data-stat-target]')) _warmStatImages(['painting','3d','ai']);
     var cards = root.querySelectorAll('[data-stat-target]');
     cards.forEach(function(card){
       var targetId = card.getAttribute('data-stat-target');
@@ -5243,7 +5263,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   function _switchPanelTo(sec, cr){
     if(_swBusy) return;
     _swBusy = true;
-    setCamFocus(cr);
+    if(isMobile) setCamFocus(cr);
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     var D_OUT = reduce ? 0 : (isMobile ? 140 : 170), D_IN = reduce ? 0 : (isMobile ? 360 : 440);
     if(isTouchDev && navigator.vibrate) navigator.vibrate(10);   // 与点石头的触感一致，但更轻
@@ -5257,6 +5277,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     }
     setTimeout(function(){
       try{ openPanel(sec); }finally{ _swBusy = false; }
+        // [perf] 电脑端：换页（重排 + 建图片网格）做完、画面稳住两帧后，镜头才起步
+        if(!isMobile) requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(panelOpen) setCamFocus(cr); }); });
       // 金线原有的动画只在抽屉打开时播一次；这里摘掉再挂回，让它重播
       panelBody.classList.add('rule-reset'); void panelBody.offsetWidth; panelBody.classList.remove('rule-reset');
       outs.forEach(function(a){ try{ a.cancel(); }catch(e){} });
