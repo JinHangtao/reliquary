@@ -5263,12 +5263,26 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       if(D_IN && els[0] && els[0].animate){
         // 仅 About 三个按钮的入口（手机 + 电脑）：小标 → 大标题 → 正文，依次由虚到实
         var WAIT=180, DUR=1100, STEP=130;   // 起步停顿 / 每块时长 / 前后间隔（毫秒）
-        [document.getElementById('panelEye'), document.getElementById('panelTitle')]
-          .concat([].slice.call(panelBody.children)).forEach(function(el, i){
-          if(!el) return;
-          el.animate([{opacity:0, filter:'blur(12px)'},{opacity:.55, filter:'blur(7px)', offset:.35},{opacity:1, filter:'blur(0px)'}],
-                     {duration:DUR, delay:WAIT + Math.min(i,7)*STEP, easing:'cubic-bezier(.33,0,.25,1)', fill:'backwards'});
-        });
+        var list=[document.getElementById('panelEye'), document.getElementById('panelTitle')]
+            .concat([].slice.call(panelBody.children)).filter(Boolean);
+          // [perf] 电脑端：只让小块文字做虚化；图片网格、长正文等大块只做淡入上移（合成器即可完成，不用逐帧重算模糊）
+          var vh=window.innerHeight;
+          var plan=list.map(function(el){            // 先一次性量完，避免边量边改
+            var r=el.getBoundingClientRect();
+            return { el:el, seen:r.top<vh,
+              soft:r.height<=140 && !el.querySelector('img,video,iframe,canvas') };
+          });
+          plan.forEach(function(p,i){
+            if(!p.seen) return;                      // 屏幕外的内容不做动画
+            var opt={duration:DUR, delay:WAIT + Math.min(i,7)*STEP, easing:'cubic-bezier(.33,0,.25,1)', fill:'backwards'};
+            if(isMobile){                            // 手机端保持原效果
+              p.el.animate([{opacity:0, filter:'blur(12px)'},{opacity:.55, filter:'blur(7px)', offset:.35},{opacity:1, filter:'blur(0px)'}], opt);
+              return;
+            }
+            opt.duration=800;
+            p.el.animate([{opacity:0, translate:'0 10px'},{opacity:1, translate:'0 0'}], opt);
+            if(p.soft) p.el.animate([{filter:'blur(6px)'},{filter:'blur(0px)'}], opt);
+          });
       }
     }, D_OUT);
     // 镜头大致到位时，在新石头处回一圈很轻的余波
@@ -14419,6 +14433,13 @@ collect();
 #panelBody .stat-ripple{ background:rgba(255,255,255,.14); }
 /* 所有设备：隐藏 About 底部小标签 */
 #panelBody .about-pills{ display:none !important; }
+</style>
+<style id="pc-preview-perf">
+/* [perf] 电脑 / 横屏：预览页里的大图加载时不再做 blur 过渡，只淡入 + 轻微缩放 */
+@media (min-width:769px){
+  #panel img.pi:not(.pi-flat):not(.pi-done){ filter:var(--pi-f); will-change:opacity,transform;
+    transition:opacity .6s cubic-bezier(.32,.72,0,1),transform .95s cubic-bezier(.32,.72,0,1)!important; }
+}
 </style>
 <style id="pc-drawer-light">
 /* 电脑 / 横屏：抽屉背后的压暗层。数值越小越亮、越透（原值 .52 / .37 / .26） */
