@@ -1339,7 +1339,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 #panelBody .gx-card img{object-position:center !important}
 #panelBody .gx-card .gx-veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:#060708;opacity:.2;border-radius:inherit;will-change:opacity}   /* [smooth] 暗罩独立成层：改 opacity 只由合成器处理，不再让整张卡片（大图+滤镜+圆角裁剪）逐帧重绘 */
 #panelBody .gx-card[style*="--span:5"]{max-height:62vh}
-@media (max-width:900px){ #panelBody .gx-card{grid-column:auto / span var(--s2,12)} }
+/* 平板端与电脑端使用同一套卡片排版（手机端 ≤768px 仍为单列） */
 @media (max-width:768px){
   #panelBody .gx-grid{grid-template-columns:1fr;row-gap:14px}
   #panelBody .gx-card{grid-column:1/-1;margin-top:0;z-index:0}   /* [fix] iOS/手机 WebKit：overflow:hidden+圆角的卡片需要自己的层叠上下文，圆角裁剪/重绘才稳定 */
