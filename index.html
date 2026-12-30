@@ -5286,6 +5286,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   setCamFocus(cr);
   var from = _curSec;
   var D_SWAP = reduce ? 0 : 750;   // 点击到换页的时间（毫秒）：调大更顺，调小内容出现更快
+    if(D_SWAP && window._closeGlide) window._closeGlide(D_SWAP + 60);   // [mobile] × 与换页同步滑回标题行
   var els = [panelEl.querySelector('.panel-hero'), panelBody].filter(Boolean);
     var outs = [];
     if(D_OUT && els[0] && els[0].animate){
@@ -13900,9 +13901,37 @@ document.addEventListener('keydown', e => {
     if(oPos> OVER_MAX){ oPos= OVER_MAX; if(oVel>0) oVel*=0.3; }   // 反向（往下冲）同样的上限
     if(Math.abs(oPos)<0.03 && Math.abs(oVel)<1){ oPos=0; oVel=0; }
   }
+  // ── 换页衔接：点 About 里的三个按钮时，× 从当前停靠点滑回标题行，而不是随 scrollTop=0 瞬间跳过去 ──
+  var glide=null, curY=0, curK=0;
+  function ss(u){ return u*u*u*(u*(u*6-15)+10); }                             // smootherstep：起步、收尾都柔和
+  function paint(y,k){
+    curY=y; curK=k;
+    btn.style.translate='0px '+y.toFixed(2)+'px';
+    btn.style.setProperty('--out', k.toFixed(3));
+  }
+  window._closeGlide=function(ms){
+    if(!mq.matches || !panel.classList.contains('on')) return;
+    measure();
+    glide={ t0:performance.now(), dur:ms, y:curY, k:curK };
+    if(!running){ running=true; prevX=null; vx=0; requestAnimationFrame(tick); }
+  };
   function tick(){
-    if(!mq.matches){ running=false; return; }
+    if(!mq.matches){ running=false; glide=null; return; }
     var now=performance.now();
+    if(glide){
+      var D=inner.offsetTop + head.offsetTop + 20 - restTop;                  // 终点：未滚动时的标题行
+      var t=Math.min(1, (now-glide.t0)/glide.dur);
+      // 前 80% 滑下来并略微冲过 4%，后 20% 轻轻收回
+      var e=t<0.8 ? 1.04*ss(t/0.8) : 1.04-0.04*ss((t-0.8)/0.2);
+      if(!panel.classList.contains('on')) glide=null;                         // 途中关掉抽屉：交回原逻辑
+      else {
+        paint(glide.y+(D-glide.y)*e, Math.max(0, glide.k*(1-e)));             // --out 归零：× 同时转正、变亮、变大
+        // 等新页面真正回到顶部再交还控制权（最多多等 0.6s 兜底）
+        if(t>=1 && (inner.scrollTop<1 || now-glide.t0>glide.dur+600)) glide=null;
+        prevX=null; vx=0; oPos=0; oVel=0;
+        requestAnimationFrame(tick); return;
+      }
+    }
     var x=head.getBoundingClientRect().top + 20 - restTop;                    // 20 = 原 × 在标题行里的 top；x = 标题行离「停靠点」还有多远
     var dt=prevX===null ? 0.016 : Math.min(0.034, Math.max(0.004, (now-prevT)/1000));
     if(prevX!==null){
@@ -13919,8 +13948,7 @@ document.addEventListener('keydown', e => {
     var D0=inner.offsetTop + head.offsetTop + 20 - restTop;                   // 抽屉停稳、未滚动时的距离
     var k=D0>1 ? Math.min(1, Math.max(0, 1 - d/D0)) : 1;
     k=k*k*(3-2*k);                                                            // smoothstep：变淡 / 变小 / 旋转 都是「慢-快-慢」
-    btn.style.translate='0px '+(d+oPos).toFixed(2)+'px';                      // 跟手位置 + 惯性位移
-    btn.style.setProperty('--out', k.toFixed(3));
+    paint(d+oPos, k);                                                         // 跟手位置 + 惯性位移
     if(panel.classList.contains('on') || Date.now()<stopAt) requestAnimationFrame(tick); else running=false;
   }
   function kick(){
