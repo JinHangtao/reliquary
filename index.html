@@ -9799,6 +9799,18 @@ function _lbFlyState(on){
   if(!on && window._DBG_NORESUME && window._lbFlying){ (window._dbg&&window._dbg('flyState(false) 被调试开关拦截'));return; }
   (window._dbg&&window._dbg('flyState('+(!!on)+')'));
   window._lbFlying = !!on;
+  // [perf] 电脑端：飞行期间暂停绘制屏幕外的缩略图（占位不变、看不见区别）；控制台设 window._LB_CULL=false 可对比
+  if(on && window.innerWidth > 768 && window._LB_CULL !== false && !window._lbCulled){
+    var vh = window.innerHeight;
+    window._lbCulled = Array.prototype.filter.call(document.querySelectorAll('#panelBody [data-lbidx]'), function(el){
+      if(_lbThumb && el.contains(_lbThumb)) return false;
+      var r = el.getBoundingClientRect();
+      return r.bottom < -200 || r.top > vh + 200;
+    }).map(function(el){ var old = el.style.visibility; el.style.visibility = 'hidden'; return [el, old]; });
+  } else if(!on && window._lbCulled){
+    window._lbCulled.forEach(function(c){ c[0].style.visibility = c[1]; });
+    window._lbCulled = null;
+  }
   var e = document.getElementById('lb'); if(e) e.classList.toggle('lb-flying', !!on);
   /* [fix 手机落地闪] 以前 _lbFlying 复位的同一帧，Three.js 整屏渲染 + 背景 + 全部卡片漂浮动画一起恢复，
      手机 GPU/主线程吃不消 → 整屏黑一下。现在卡片漂浮晚 700ms 再恢复（_lbCardHold），把「重活」错开。 */
