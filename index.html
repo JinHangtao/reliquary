@@ -13676,7 +13676,7 @@ document.addEventListener('keydown', e => {
     var vh=window.innerHeight, vc=vh*.52, busy=false, now=performance.now();
     var M=window.innerWidth<=768;   // [fix] 手机端：不做常驻漂浮/倾斜/缩放，也不逐卡升降合成层（这是随机黑屏闪一下的来源）
     var gap=now-lastT, dt=(!lastT||gap>100)?.016:gap/1000; lastT=now;
-      floatT+=Math.min(dt,.034); tm=floatT;
+      if(!window._lbFlying) floatT+=Math.min(dt,.034); tm=floatT;   // [perf] 飞行时漂浮时钟暂停，落地后从原相位接着走
     var st=inner.scrollTop, it=inner.getBoundingClientRect().top;     // 每帧只读这一次
     var scrolling=(now-lastScrollAt)<160; mk=ease(mk,scrolling?0:1,scrolling?.08:.28,dt);
     var fg=frozenGlobal(), curEl=null, tm, mouseOn=mx>-1000&&window.innerWidth>768;
@@ -13695,6 +13695,7 @@ document.addEventListener('keydown', e => {
       if(!vis) continue;
       var pressed=(pressCard===c.el&&now-pressT<1600), frozen=(curEl===c.el), settling=(settleEl===c.el);
       var held=(now<holdUntil&&c.el===lastCur);
+      if(window._lbFlying&&!frozen&&!held&&!c.snap){ busy=true; continue; }   // [perf] 飞行期间其余卡片原地定住，不逐帧写样式
       var f=clamp(1-Math.abs(cy-vc)/(vh*.62),0,1); f=f*f*(3-2*f);
       var ml=0, inside=false;
       if(mouseOn){
