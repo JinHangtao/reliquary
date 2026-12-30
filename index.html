@@ -5046,6 +5046,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   // (e.g. IntersectionObserver or decode() or the load event never completed). Every 700ms while the panel is
   // open, and right after the lightbox flies back, make each grid thumbnail reach a final visible state.
   window._healGridImgs = function(){
+    if(window._lbFlying) return;   // [perf] 灯箱飞行期间不量布局、不补图
     if(!panelOpen || (focusGoal && focusE < 0.985) || window._lbFlying) return;   // [perf] 镜头运动中不测量布局
     var imgs = document.querySelectorAll('#panelInner [data-lbidx] img');
     if(!imgs.length) return;
@@ -14230,7 +14231,7 @@ document.addEventListener('keydown', e => {
       return '#'+f(0)+f(8)+f(4);
     }
     function tick(){
-      if(document.hidden) return;
+      if(document.hidden || window._lbFlying) return;
       var ph=((Date.now()-T0)%PERIOD)/PERIOD*Math.PI*2;
       var h=H0+4*Math.sin(ph), s=S0+2*Math.sin(ph*0.7+1.3);
       var c=hsl2hex(h,s,L0);
