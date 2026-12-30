@@ -4995,6 +4995,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   var _gridQ = [], _gridPump = 0;
   function _pumpGrid(){
     _gridPump = 0;
+    if(window._lbFlying){ _gridPump = setTimeout(_pumpGrid, 120); return; }   // [perf] 飞行期间暂停载图/解码
     var im = _gridQ.shift();
     if(!im) return;
     var s = im.getAttribute('data-src');
@@ -10397,7 +10398,10 @@ function _lbDriveFast(img, t, b, dir, dur){
     var wx = sl, wy = st - par, wsx = sx, wsy = sy;
     kfW.push({ offset: p, transform: 'translate(' + wx.toFixed(2) + 'px,' + wy.toFixed(2) + 'px) scale(' + wsx.toFixed(5) + ',' + wsy.toFixed(5) + ')' });
     kfI.push({ offset: p, transform: 'translate(' + ex.toFixed(2) + 'px,' + ey.toFixed(2) + 'px) scale(' + (sc / sx).toFixed(5) + ',' + (sc / sy).toFixed(5) + ')' });
-    kfR.push({ offset: p, borderRadius: (rS / sx).toFixed(2) + 'px / ' + (rS / sy).toFixed(2) + 'px' });
+    // [perf] 圆角只能在主线程重绘：屏幕上的误差超过 1.5px（或到终点）才更新一次
+    var _lr = kfR[kfR.length - 1];
+    if(!_lr || i === N || Math.abs(_lr.x * sx - rS) > 1.5 || Math.abs(_lr.y * sy - rS) > 1.5)
+      kfR.push({ offset: p, x: rS / sx, y: rS / sy, easing: 'steps(1, end)', borderRadius: (rS / sx).toFixed(2) + 'px / ' + (rS / sy).toFixed(2) + 'px' });
   }
 
   var W = document.createElement('div');
@@ -10429,7 +10433,7 @@ function _lbDriveFast(img, t, b, dir, dur){
   lb.appendChild(T);
 
   var opt = { duration: dur, easing: 'linear', fill: 'both' };
-  var aW = W.animate(kfW, opt), aI = I.animate(kfI, opt), aR = W.animate(kfR, opt), aF = null, aOt = Ot ? Ot.animate(kfOt, opt) : null, aOb = Ob ? Ob.animate(kfOb, opt) : null;
+  var aW = W.animate(kfW, opt), aI = I.animate(kfI, opt), aR = W.animate(kfR.map(function(k){ return { offset: k.offset, easing: k.easing, borderRadius: k.borderRadius }; }), opt), aF = null, aOt = Ot ? Ot.animate(kfOt, opt) : null, aOb = Ob ? Ob.animate(kfOb, opt) : null;
   if(hasFilter){
     var idle = _lbFStr(FV, true);
     var thumbF = _lbFStr(FV);
@@ -13832,6 +13836,7 @@ document.addEventListener('keydown', e => {
   }
   function checkOver(){
     rafId=0;
+    if(busy()) return;   // [perf] 飞行期间 × 本来就隐藏，不必遍历所有卡片量位置
     if(!panel.classList.contains('on')){ setCls(btn,'over-card',false); return; }
     var r=btn.getBoundingClientRect(), hit=false;
     if(r.width){
