@@ -5287,6 +5287,15 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   var from = _curSec;
   var D_SWAP = reduce ? 0 : 750;   // 点击到换页的时间（毫秒）：调大更顺，调小内容出现更快
     if(D_SWAP && window._closeGlide) window._closeGlide(D_SWAP + 60);   // [mobile] × 与换页同步滑回标题行
+    // [desktop] 标题行是 sticky：往下滚过后 × 停得比初始位置高；换页时 scrollTop 归零会让它瞬间下跳。
+    // 所以在内容淡出的同时把 × 平滑送到初始位置，换页那一刻无缝交接。
+    var closeSlide = null;
+    if(D_SWAP && !window.matchMedia('(max-width:768px)').matches){
+      var _sc = document.getElementById('panelInner'), _hd = _sc.querySelector('.panel-head'), _x = document.getElementById('panelClose');
+      var _dy = Math.min(_sc.scrollTop, parseFloat(getComputedStyle(_hd).marginTop) || 0);
+      if(_dy > 0.5 && _x.animate) closeSlide = _x.animate([{translate:'0 0'},{translate:'0 '+_dy+'px'}],
+        {duration:D_SWAP, easing:'cubic-bezier(.45,0,.2,1)', fill:'forwards'});
+    }
   var els = [panelEl.querySelector('.panel-hero'), panelBody].filter(Boolean);
     var outs = [];
     if(D_OUT && els[0] && els[0].animate){
@@ -5299,10 +5308,11 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       // 等待期间面板被关掉或换到别页：放弃这次切换
       if(!panelOpen || _curSec !== from){
         _swBusy = false;
-        setTimeout(function(){ outs.forEach(function(a){ a.cancel(); }); }, panelOpen ? 0 : 600);
+        setTimeout(function(){ outs.forEach(function(a){ a.cancel(); }); if(closeSlide) closeSlide.cancel(); }, panelOpen ? 0 : 600);
         return;
       }
       try{ window._swEnter = true; openPanel(sec); }finally{ window._swEnter = false; _swBusy = false; }
+      if(closeSlide) closeSlide.cancel();   // 页面已回到顶部，× 的自然位置就是刚才滑到的位置
       // 金线原有的动画只在抽屉打开时播一次；这里摘掉再挂回，让它重播
       panelBody.classList.add('rule-reset'); void panelBody.offsetWidth; panelBody.classList.remove('rule-reset');
       outs.forEach(function(a){ try{ a.cancel(); }catch(e){} });
