@@ -4986,7 +4986,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   var _gridLoadId = 0, _gridIO = null;
   // 可选：生成缩略图后把 THUMB_DIR 设成 'images/thumb/'（文件名同名、扩展名 .webp），网格就只加载小图，
   // 灯箱仍用 data-lbsrc 的原图。缩略图不存在时自动回退原图。默认关闭。
-  var THUMB_DIR = 'images/thumbs/';
+  var THUMB_DIR = null;
   function _thumbSrc(s){
     if(!THUMB_DIR) return s;
     return THUMB_DIR + s.replace(/^.*\//, '').replace(/\.[a-z]+$/i, '') + '.webp';
@@ -13676,7 +13676,7 @@ document.addEventListener('keydown', e => {
     var vh=window.innerHeight, vc=vh*.52, busy=false, now=performance.now();
     var M=window.innerWidth<=768;   // [fix] 手机端：不做常驻漂浮/倾斜/缩放，也不逐卡升降合成层（这是随机黑屏闪一下的来源）
     var gap=now-lastT, dt=(!lastT||gap>100)?.016:gap/1000; lastT=now;
-      if(!window._lbFlying) floatT+=Math.min(dt,.034); tm=floatT;   // [perf] 飞行时漂浮时钟暂停，落地后从原相位接着走
+      floatT+=Math.min(dt,.034); tm=floatT;
     var st=inner.scrollTop, it=inner.getBoundingClientRect().top;     // 每帧只读这一次
     var scrolling=(now-lastScrollAt)<160; mk=ease(mk,scrolling?0:1,scrolling?.08:.28,dt);
     var fg=frozenGlobal(), curEl=null, tm, mouseOn=mx>-1000&&window.innerWidth>768;
@@ -13689,13 +13689,12 @@ document.addEventListener('keydown', e => {
       var c=cards[i], cy=c.cy0-st+it;                 // 布局中心（视口坐标）
       var vis=!(cy+c.h/2<-vh*.7||cy-c.h/2>vh*1.7);
       // [smooth] 合成层提前在屏外准备好（范围比可见判断更宽），进屏那一帧不再临时升层 + 栅格化；以真实样式为准（防止被别处清掉）
-      var near=!M&&!(cy+c.h/2<-vh*.9||cy-c.h/2>vh*1.9), curWC=c.el.style.willChange;
+      var near=!M&&!(cy+c.h/2<-vh*1.8||cy-c.h/2>vh*2.8), curWC=c.el.style.willChange;
       if(near){ if(curWC!==WC) c.el.style.willChange=WC; }
       else if(curWC){ c.el.style.willChange=''; }
       if(!vis) continue;
       var pressed=(pressCard===c.el&&now-pressT<1600), frozen=(curEl===c.el), settling=(settleEl===c.el);
       var held=(now<holdUntil&&c.el===lastCur);
-      if(window._lbFlying&&!frozen&&!held&&!c.snap){ busy=true; continue; }   // [perf] 飞行期间其余卡片原地定住，不逐帧写样式
       var f=clamp(1-Math.abs(cy-vc)/(vh*.62),0,1); f=f*f*(3-2*f);
       var ml=0, inside=false;
       if(mouseOn){
