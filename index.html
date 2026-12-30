@@ -4986,7 +4986,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
   var _gridLoadId = 0, _gridIO = null;
   // 可选：生成缩略图后把 THUMB_DIR 设成 'images/thumb/'（文件名同名、扩展名 .webp），网格就只加载小图，
   // 灯箱仍用 data-lbsrc 的原图。缩略图不存在时自动回退原图。默认关闭。
-  var THUMB_DIR = null;
+  var THUMB_DIR = 'images/thumbs/';
   function _thumbSrc(s){
     if(!THUMB_DIR) return s;
     return THUMB_DIR + s.replace(/^.*\//, '').replace(/\.[a-z]+$/i, '') + '.webp';
@@ -13689,7 +13689,7 @@ document.addEventListener('keydown', e => {
       var c=cards[i], cy=c.cy0-st+it;                 // 布局中心（视口坐标）
       var vis=!(cy+c.h/2<-vh*.7||cy-c.h/2>vh*1.7);
       // [smooth] 合成层提前在屏外准备好（范围比可见判断更宽），进屏那一帧不再临时升层 + 栅格化；以真实样式为准（防止被别处清掉）
-      var near=!M&&!(cy+c.h/2<-vh*1.8||cy-c.h/2>vh*2.8), curWC=c.el.style.willChange;
+      var near=!M&&!(cy+c.h/2<-vh*.9||cy-c.h/2>vh*1.9), curWC=c.el.style.willChange;
       if(near){ if(curWC!==WC) c.el.style.willChange=WC; }
       else if(curWC){ c.el.style.willChange=''; }
       if(!vis) continue;
