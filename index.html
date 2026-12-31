@@ -1442,10 +1442,10 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 /* ══ [mobile] 抽屉：不上任何底色，只做背景模糊 ══
    模糊程度改 blur(14px)：越大越糊，越小越清。删掉这一段即恢复原样。 */
 @media (max-width:768px){
-  #panel .panel-bg{ background:rgba(3,4,5,.06); }
+  #panel .panel-bg{ background:rgba(3,4,5,.02); }
   #panel .panel-inner{
     background:transparent !important;
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
     border-top:0;
     /* 顶沿折边：一道细亮线 + 向下几像素的柔和过渡，表达玻璃厚度 */
     box-shadow:0 -8px 24px rgba(0,0,0,.22);
