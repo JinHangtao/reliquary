@@ -1456,6 +1456,10 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
     height:18px; margin-bottom:-18px; border-radius:18px 18px 0 0; pointer-events:none;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
   }
+  /* [fix 顶沿白线] 卡片飞行时，两道线临时由最上层的 #lbLip 来画（样式与上面的 ::before 相同），真线同时隐藏，避免叠亮 */
+  #lbLip{ position:fixed; z-index:3001; height:18px; border-radius:18px 18px 0 0; pointer-events:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055); }
+  body.lip-hold #panel .panel-inner::before{ opacity:0; }
   #panel .panel-scroll-fade{ display:none; }   /* 原底部近黑渐变会把玻璃盖成一条黑带 */
 }
 /* 浏览器不支持模糊时，退回接近实底，保证文字可读 */
@@ -9806,6 +9810,31 @@ var _lbAnimBox = null; // （已弃用：原 tab 栏避让遮挡窗，保留变�
 var _lbThumb = null;   // 当前被隐藏的缩略图 <img>
 var _lbTok   = 0;      // 防竞态 token
 var _lbFromTf = '';
+/* [fix 顶沿白线] dir='out' 飞回：线很快淡入并一直盖在卡片上，落地后同一帧换回真线；dir='in' 飞入：线随卡片展开淡出 */
+var _lbLipRaf = 0;
+function _lbLipEnd(){
+  cancelAnimationFrame(_lbLipRaf);
+  var d = document.getElementById('lbLip'); if(d) d.remove();
+  document.body.classList.remove('lip-hold');
+}
+function _lbLip(dir){
+  _lbLipEnd();
+  var pi = document.getElementById('panelInner');
+  if(window.innerWidth > 768 || !pi || !document.body.classList.contains('panel-open')) return;
+  var d = document.createElement('div'); d.id = 'lbLip'; d.setAttribute('aria-hidden','true');
+  document.body.appendChild(d);
+  document.body.classList.add('lip-hold');
+  var t0 = performance.now();
+  (function tick(){
+    var r = pi.getBoundingClientRect();
+    d.style.top = r.top + 'px'; d.style.left = r.left + 'px'; d.style.width = r.width + 'px';
+    var ms = performance.now() - t0, lb = document.getElementById('lb');
+    d.style.opacity = dir === 'in' ? Math.max(0, 1 - ms / 300) : Math.min(1, ms / 160);
+    var done = dir === 'in' ? ms >= 300 : (!window._lbFlying && !_lbTail);
+    if(done || ms > 3000 || (dir === 'out' && lb.classList.contains('on')) || !document.body.classList.contains('panel-open')){ _lbLipEnd(); return; }
+    _lbLipRaf = requestAnimationFrame(tick);
+  })();
+}
 function _lbFlyState(on){
   if(!on && window._DBG_NORESUME && window._lbFlying){ (window._dbg&&window._dbg('flyState(false) 被调试开关拦截'));return; }
   (window._dbg&&window._dbg('flyState('+(!!on)+')'));
@@ -9862,7 +9891,7 @@ function _lbCalcWindow(){
   // 落地交给缩略图的瞬间这条线又消失 → 抽屉最上沿「突然冒出一道金线」。
   var _pi = document.getElementById('panelInner');
   var _bt = (_pi && _pi.clientTop) || 0;                       // 抽屉上边框厚度（桌面端为 0，不受影响）
-  var top = Math.max(m.top + _bt + (window.innerWidth <= 768 ? 2 : 0), tb.bottom, 0);   // 手机让出 2px：飞行图不盖住顶部两道亮线
+  var top = Math.max(m.top + _bt, tb.bottom, 0);   // 手机让出 2px：飞行图不盖住顶部两道亮线
   var bottom = Math.min(m.bottom, window.innerHeight);
   var fd = document.getElementById('panelScrollFade');
   if(fd){
@@ -10574,7 +10603,7 @@ function _lbFlyIn(idx, tok){
   img.style.opacity = '';
   _lbCancelAnim();
   _lbFitSide();                          // [perf] 强制布局的量尺放在飞行开始前（文字栏此时仍透明）
-  _lbFlyState(true);
+  _lbFlyState(true); _lbLip('in');
   var anim = _lbDrive(img, t, b, 'in', 440);    // 逐帧驱动：img + 遮挡窗同帧更新，实时跟随缩略图
   _lbAnimBox = anim; _lbAnim = anim;
   // 快速路径要预热几帧：缩略图保持可见直到代理层画好（否则缩略图已藏、代理层未出 = 空白闪一下）
@@ -10619,6 +10648,7 @@ function _lbFlyOut(){
       var p = _lbPose(t, b, a);
       _lbFromTf = curTf || '';
       _lbFlyState(true);
+      _lbLip('out');
       var anim = _lbDrive(img, t, b, 'out', 300);   // 逐帧驱动：终点每帧重新瞄准此刻的缩略图
       _lbAnimBox = anim; _lbAnim = anim;
       anim.onfinish = function(){
