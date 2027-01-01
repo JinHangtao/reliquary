@@ -1926,10 +1926,12 @@ window._sceneState = {
   var c=document.getElementById('bg');
   var ctx=c.getContext('2d');
   var W,H;
-// 手机/平板：星空按更高分辨率绘制（现在 1 倍；数值越大越锐，越小越糊）；电脑端保持 1
-var _sdpr = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? Math.min(window.devicePixelRatio || 1, 1) : 1;
+// 星空清晰度：电脑端和横屏用 SHARP，手机/平板竖屏用 SOFT（数值越大越锐；不会超过屏幕本身的像素密度）
+var _SHARP = 1.25, _SOFT = 1, _sdpr = 1;
   function resize(){
     var _iw=window.innerWidth, _ih=window.innerHeight;
+    var _touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+    _sdpr = Math.min(window.devicePixelRatio || 1, (_touch && _ih > _iw) ? _SOFT : _SHARP);
     W=_iw; H=_ih;
     if(c.width!==Math.round(_iw*_sdpr)) c.width=Math.round(_iw*_sdpr);      // [fix] 赋同值也会清空画布
     if(c.height!==Math.round(_ih*_sdpr)) c.height=Math.round(_ih*_sdpr);
@@ -9174,10 +9176,14 @@ var sb = bg ? { x:bg.st.x, y:bg.st.y, r:bg.st.roll, nx:bg.nb.x, ny:bg.nb.y, nf:b
         // 聚焦：主角保持清晰，其余随 focusE 淡出（回位时 focusE→0 自然淡回）
         targOp *= isFocusOne ? 1 : (1 - 0.8*focusE);
       }
+      // 拉远视角时名字跟着略微缩小、变淡；只缩不放（最小 85%）。聚焦时恢复原样
+      var _far = Math.max(0, Math.min(1, (viewDistance - 520) / (VIEW_DIST_MAX - 520))) * (1 - focusE);
+      var _lsc = 1 - 0.15*_far;
+      targOp *= 1 - 0.2*_far;
       cr._lo += (targOp - cr._lo) * _ok;
 
       var nudgeY = cr.hoverT * 4;
-      el.style.transform = 'translate3d(' + (cr._lx - hw).toFixed(2) + 'px,' + (cr._ly - hh + nudgeY).toFixed(2) + 'px,0)';
+      el.style.transform = 'translate3d(' + (cr._lx - hw).toFixed(2) + 'px,' + (cr._ly - hh + nudgeY).toFixed(2) + 'px,0) scale(' + _lsc.toFixed(3) + ')';
       el.style.opacity = String(cr._lo);
     });
 
