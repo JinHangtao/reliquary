@@ -1456,6 +1456,7 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
     height:18px; margin-bottom:-18px; border-radius:18px 18px 0 0; pointer-events:none;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
   }
+  #panel.lb-edge-lifted .panel-inner::before{ box-shadow:none; }   /* 飞回期间由 .lb-edge-line 接替 */
   #panel .panel-scroll-fade{ display:none; }   /* 原底部近黑渐变会把玻璃盖成一条黑带 */
 }
 /* 浏览器不支持模糊时，退回接近实底，保证文字可读 */
@@ -10592,64 +10593,49 @@ function _lbFlyIn(idx, tok){
   };
   _lbShowSide(tok, 240, true);
 }
-/* [mobile] 飞回期间让抽屉顶沿的两条线盖在飞行图上。
-   飞行图在灯箱层（z-index:3000），会压住 .panel-inner::before；这里另放一层同样式的线在它上面，
-   并只裁出「飞行图正盖着」的那一块：其余位置仍是原来那两条线，不会叠两遍变亮。飞回结构本身不改。 */
+/* [mobile] 飞回期间，抽屉顶沿那两条线整条「提到」飞行图上方。
+   全程只有一条完整的线：原来那条暂时关掉，由同样式、同位置的这一层接替；
+   亮度按幕布此刻的透明度换算，跟着抽屉一起从暗到亮。飞行图撤掉时原样换回，飞回结构本身不改。 */
 var _lbEdgeEl = null, _lbEdgeRaf = 0;
 function _lbEdgeStop(){
   if(_lbEdgeRaf){ cancelAnimationFrame(_lbEdgeRaf); _lbEdgeRaf = 0; }
+  var panel = document.getElementById('panel'); if(panel) panel.classList.remove('lb-edge-lifted');
   if(_lbEdgeEl){ _lbEdgeEl.remove(); _lbEdgeEl = null; }
-}
-function _lbEdgeClip(v, el){                 // v 与元素 clip-path:inset() 的可见区域求交
-  var m = /^inset\(([^)]*)\)/.exec(getComputedStyle(el).clipPath || '');
-  var r = el.getBoundingClientRect(), t = r.top, ri = r.right, b = r.bottom, l = r.left;
-  if(m){
-    var a = m[1].split(' round ')[0].trim().split(/\s+/);
-    var raw = [a[0], a[1] || a[0], a[2] || a[0], a[3] || a[1] || a[0]];
-    var px = raw.map(function(x, i){
-      var vert = (i % 2 === 0), size = vert ? el.offsetHeight : el.offsetWidth;
-      var scale = size ? (vert ? r.height : r.width) / size : 1;
-      return (x.indexOf('%') > 0 ? parseFloat(x) / 100 * size : parseFloat(x)) * scale;
-    });
-    t += px[0]; ri -= px[1]; b -= px[2]; l += px[3];
-  }
-  v.t = Math.max(v.t, t); v.r = Math.min(v.r, ri); v.b = Math.min(v.b, b); v.l = Math.max(v.l, l);
 }
 function _lbEdgeCover(){
   _lbEdgeStop();
   if(window.innerWidth > 768) return;
-  var inner = document.querySelector('#panel .panel-inner');
-  var lb = document.getElementById('lb'), img = document.getElementById('lbImg'), box = document.getElementById('lbImgBox');
+  var panel = document.getElementById('panel'), inner = panel && panel.querySelector('.panel-inner');
+  var lb = document.getElementById('lb'), img = document.getElementById('lbImg');
   if(!inner || !lb || !img) return;
+  var bg = lb.querySelector('.lb-bg');
   var cs = getComputedStyle(inner, '::before');
   if(!cs.boxShadow || cs.boxShadow === 'none') return;
   var el = _lbEdgeEl = document.createElement('div');
-  el.setAttribute('aria-hidden', 'true');
-  el.style.cssText = 'position:fixed;z-index:3001;pointer-events:none;clip-path:inset(100%)';
+  el.setAttribute('aria-hidden', 'true'); el.className = 'lb-edge-line';
+  el.style.cssText = 'position:fixed;z-index:3001;pointer-events:none';
   el.style.height = cs.height; el.style.borderRadius = cs.borderRadius; el.style.boxShadow = cs.boxShadow;
-  document.body.appendChild(el);
-  var t0 = Date.now();
-  function tick(){
-    var proxies = lb.querySelectorAll('.lb-fly-proxy');
-    var pic = proxies.length ? lb.querySelector('.lb-fly-proxy img') : img;
-    var op = 1, n = pic;
-    while(n && n !== document.body){ op *= parseFloat(getComputedStyle(n).opacity); n = n.parentElement; }
-    if(getComputedStyle(pic).visibility === 'hidden') op = 0;
-    // 飞行图撤掉（或又打开了灯箱）就收工；原来的两条线一直在原位
-    if(window._lbIsOn || Date.now() - t0 > 4000 || (!proxies.length && op < 0.01)){ _lbEdgeStop(); return; }
+  function sync(){
     var r = inner.getBoundingClientRect();
     el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = inner.clientWidth + 'px';
-    var v = { t: r.top, r: r.right, b: r.top + el.offsetHeight, l: r.left };
-    _lbEdgeClip(v, pic);
-    if(proxies.length) Array.prototype.forEach.call(proxies, function(x){ _lbEdgeClip(v, x); });
-    else if(box) _lbEdgeClip(v, box);
-    el.style.opacity = op;                   // 跟着飞行图一起淡出，亮度保持不变
-    el.style.clipPath = (v.r > v.l && v.b > v.t)
-      ? 'inset(' + (v.t - r.top) + 'px ' + (r.left + el.offsetWidth - v.r) + 'px ' + (r.top + el.offsetHeight - v.b) + 'px ' + (v.l - r.left) + 'px)'
-      : 'inset(100%)';
-    _lbEdgeRaf = requestAnimationFrame(tick);
+    var dim = 0;                               // 幕布此刻把抽屉压暗了多少
+    if(bg){
+      var st = getComputedStyle(bg), m = /rgba\([^)]*,\s*([\d.]+)\)/.exec(st.backgroundColor);
+      dim = parseFloat(st.opacity) * (m ? parseFloat(m[1]) : 1);
+    }
+    el.style.opacity = 1 - dim;
   }
-  _lbEdgeRaf = requestAnimationFrame(tick);   // 下一帧开始：此刻 closeLb 还没把 _lbIsOn 置回 false
+  sync();                                      // 同一帧内完成交接，不会空一帧或叠两遍
+  document.body.appendChild(el);
+  panel.classList.add('lb-edge-lifted');
+  var t0 = Date.now();
+  _lbEdgeRaf = requestAnimationFrame(function tick(){   // 下一帧开始：此刻 closeLb 还没把 _lbIsOn 置回 false
+    var flying = !!lb.querySelector('.lb-fly-proxy') ||
+                 (getComputedStyle(img).visibility !== 'hidden' && parseFloat(getComputedStyle(img).opacity) > 0.01);
+    if(window._lbIsOn || !flying || Date.now() - t0 > 5000){ _lbEdgeStop(); return; }
+    sync();
+    _lbEdgeRaf = requestAnimationFrame(tick);
+  });
 }
 // 关闭：灯箱位置 → 缩略图原位。返回动画时长（0 = 没有飞，只淡出）
 function _lbFlyOut(){
