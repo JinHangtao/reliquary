@@ -9829,8 +9829,8 @@ function _lbLip(dir){
     var r = pi.getBoundingClientRect();
     d.style.top = r.top + 'px'; d.style.left = r.left + 'px'; d.style.width = r.width + 'px';
     var ms = performance.now() - t0, lb = document.getElementById('lb');
-    d.style.opacity = dir === 'in' ? Math.max(0, 1 - ms / 300) : Math.min(1, ms / 160);
-    var done = dir === 'in' ? ms >= 300 : (!window._lbFlying && !_lbTail);
+    d.style.opacity = dir === 'in' ? Math.max(0, 1 - ms / 180) : Math.min(1, ms / 160);
+    var done = dir === 'in' ? ms >= 180 : (!window._lbFlying && !_lbTail);
     if(done || ms > 3000 || (dir === 'out' && lb.classList.contains('on')) || !document.body.classList.contains('panel-open')){ _lbLipEnd(); return; }
     _lbLipRaf = requestAnimationFrame(tick);
   })();
