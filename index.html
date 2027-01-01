@@ -1931,7 +1931,7 @@ window._sceneState = {
   var ctx=c.getContext('2d');
   var W,H;
 // 星空清晰度：电脑端和横屏用 SHARP，手机/平板竖屏用 SOFT（数值越大越锐；不会超过屏幕本身的像素密度）
-var _SHARP = 1.25, _SOFT = 1, _sdpr = 1;
+var _SHARP = 1.875, _SOFT = 1.5, _sdpr = 1;
   function resize(){
     var _iw=window.innerWidth, _ih=window.innerHeight;
     var _touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
