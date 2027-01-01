@@ -14551,6 +14551,72 @@ collect();
   if(window.visualViewport) window.visualViewport.addEventListener('resize', later, {passive:true});
 })();
 </script>
+<script id="lb-side-morph-js">
+/* 灯箱简介块：切图时宽、高与按钮同节奏过渡（同一缓动、同一时长） */
+(function(){
+  var flip0 = window._lbFlipSnap, play0 = window._lbFlipPlay, fit0 = window._lbFitSide;
+  var lb = document.getElementById('lb'), side = document.getElementById('lbSide');
+  if(!lb || !side || !side.animate || !flip0 || !play0 || !fit0) return;
+  var EASE = 'cubic-bezier(.32,.72,0,1)', anim = null, from = null, held = false;
+  var texts = ['lbTitle','lbEn','lbDesc'].map(function(id){ return document.getElementById(id); });
+  function unlock(){ texts.forEach(function(el){ el.style.width = ''; }); side.style.overflow = ''; }
+  function stop(){
+    if(anim){ anim.onfinish = null; anim.cancel(); anim = null; }
+    unlock();
+  }
+  function contentW(w){
+    var cs = getComputedStyle(side);
+    return w - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  }
+  window._lbFlipSnap = function(ids){
+    var now = { w:side.offsetWidth, h:side.offsetHeight, title:texts[0].textContent };   // 此刻看到的尺寸，连点时从这里接着变
+    var snap = flip0(ids);
+    if(!snap) return snap;
+    stop();
+    from = now; held = true;
+    return snap;
+  };
+  window._lbFlipPlay = function(snap, dur, noStagger){
+    if(!snap) return;
+    held = false;
+    dur = dur || 620;
+    /* 标题以下几行是简介块的子元素：扣掉父级位移，避免移动两次 */
+    var parent = snap.filter(function(s){ return s.id === 'lbSide'; })[0];
+    if(parent){
+      var r = side.getBoundingClientRect(), dx = parent.x - r.left, dy = parent.y - r.top;
+      snap.forEach(function(s){ if(s.el !== side && side.contains(s.el)){ s.x -= dx; s.y -= dy; } });
+    }
+    play0(snap, dur, noStagger);
+    var a = from, w = side.offsetWidth, h = side.offsetHeight;
+    from = null;
+    if(!a || !a.w || !a.h || !w || !h || side.style.opacity !== '1') return;
+    if(Math.abs(a.w - w) < 1 && Math.abs(a.h - h) < 1) return;
+    var cs = getComputedStyle(side), mr = parseFloat(cs.marginRight) || 0, mb = parseFloat(cs.marginBottom) || 0;
+    /* 过渡中文字按固定宽度排版，不会一边变宽一边来回换行 */
+    var lock = contentW(texts[0].textContent === a.title ? a.w : w) + 'px';
+    texts.forEach(function(el){ el.style.width = lock; });
+    side.style.overflow = 'hidden';
+    /* 用 min/max-width 是因为手机端的 width 带 !important；
+       margin 反向补偿，让图片和按钮的落点不受尺寸过渡影响 */
+    anim = side.animate([
+      { boxSizing:'border-box', minWidth:a.w+'px', maxWidth:a.w+'px', height:a.h+'px',
+        marginRight:(mr + w - a.w)+'px', marginBottom:(mb + h - a.h)+'px' },
+      { boxSizing:'border-box', minWidth:w+'px', maxWidth:w+'px', height:h+'px',
+        marginRight:mr+'px', marginBottom:mb+'px' }
+    ], { duration:dur, easing:EASE });
+    anim.onfinish = function(){ anim = null; unlock(); };
+  };
+  /* 图片加载完、屏幕旋转等触发的二次排版，也走同一套过渡 */
+  window._lbFitSide = function(){
+    if(held){ fit0(); return; }
+    var live = lb.classList.contains('on') && !window._lbFlying && side.style.opacity === '1';
+    var snap = live ? window._lbFlipSnap() : null;
+    if(!snap) stop();
+    fit0();
+    if(snap) window._lbFlipPlay(snap, 620, true);
+  };
+})();
+</script>
 <style id="card-noborder">
 /* 手机端：去掉作品卡片外圈的深色细边（原为内联 border:1px solid #1e1c1a） */
 @media (max-width:768px){ #panelBody .gx-card{ border:0 !important; } }
