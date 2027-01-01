@@ -10429,7 +10429,6 @@ function _lbDriveFast(img, t, b, dir, dur){
   var hasFilter = Math.abs(FV.b - 1) > .002 || Math.abs(FV.s - 1) > .002 || Math.abs(FV.c - 1) > .002 || Math.abs(FV.v - 1) > .002;
 
   var cx0 = b.left + b.width / 2, cy0 = b.top + b.height / 2, BW = b.width, BH = b.height;
-  var startsAbove = false;
   var N = 24, kfW = [], kfI = [], kfR = [], kfOt = [], kfOb = [];
   for(var i = 0; i <= N; i++){
     var p = i / N, e = _lbEaseFn(p), u = dir === 'in' ? e : 1 - e;
@@ -10448,17 +10447,7 @@ function _lbDriveFast(img, t, b, dir, dur){
     /* [fix 顶边露像素] 抽屉顶边的裁切提前收拢：飞回时按时间缓起缓收（约 180ms），卡片是逐渐滑到边缘下面的；飞入保持原样 */
     var uT = u;
     if(dir === 'out'){ var cT = _cl(p / .6, 0, 1); uT = 1 - cT * cT * (3 - 2 * cT); }
-    var edge = _lbLerp(w.top, 0, uT);
-    // [手机端飞回] 抽屉顶边裁切跟着卡片走，不再按时间扫过去：
-    //  · 起飞时整张在顶边下方 → 裁切线固定在顶边，卡片自己滑进去
-    //  · 起飞时已高过顶边（竖长图）→ 超出的那一截随飞行慢慢收进去
-    if(dir === 'out' && needTop && window.innerWidth <= 768){
-      if(i === 0) startsAbove = st < w.top;
-      var gT = 1;
-      if(startsAbove){ var q = _cl(p / .75, 0, 1); gT = q * q * (3 - 2 * q); }
-      edge = st < w.top ? Math.max(0, _lbLerp(st, w.top, gT)) : w.top;
-    }
-    var dT = needTop ? _lbSnapPx(edge) : 0, dB = needBot ? _lbSnapPx(_lbLerp(w.bottom, VH, u)) - VH : 0;
+    var dT = needTop ? _lbSnapPx(_lbLerp(w.top, 0, uT)) : 0, dB = needBot ? _lbSnapPx(_lbLerp(w.bottom, VH, u)) - VH : 0;
     var par = needTop ? dT : (needBot ? dB : 0);          // 最内层窗口的屏幕偏移
     if(needBot) kfOb.push({ offset: p, transform: 'translate(0px,' + dB.toFixed(2) + 'px)' });
     if(needTop) kfOt.push({ offset: p, transform: 'translate(0px,' + (dT - (needBot ? dB : 0)).toFixed(2) + 'px)' });
