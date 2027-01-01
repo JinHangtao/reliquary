@@ -1655,7 +1655,7 @@ window._addYears = (function(){
     return String(s).replace(RE, function(m){
       var g = [].slice.call(arguments, 1, -2).filter(Boolean);
       var y = g.map(function(a){ return 2006 + Number(a); }).join('–');
-      return /[岁歲嵗]$/.test(m) ? m + '（' + y + '年）' : m + ' (' + y + ')';
+      return /[岁歲嵗]$/.test(m) ? m + ' · ' + y + '年' : m + ' · ' + y;
     });
   };
 })();
@@ -5616,7 +5616,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         })
         .join('');
       if(sec.sub){
-        _bodyHtml = '<p style="font-family:\'JetBrains Mono\',\'Courier New\',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#5a5550;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px">'+esc(sec.sub)+'</p>' + _bodyHtml;
+        _bodyHtml = '<p style="font-family:\'JetBrains Mono\',\'Courier New\',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#bdb6ac;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px">'+esc(sec.sub)+'</p>' + _bodyHtml;
       }
       // Sections with youtube: collapse body text if long
       if(sec.youtube && sec.body.length > 220){
@@ -5638,7 +5638,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         html += _bodyHtml;
       }
     } else if(sec.sub && !sec.youtube){
-      html += '<p style="font-family:\'JetBrains Mono\',\'Courier New\',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#5a5550;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px">'+esc(sec.sub)+'</p>';
+      html += '<p style="font-family:\'JetBrains Mono\',\'Courier New\',monospace;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#bdb6ac;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px">'+esc(sec.sub)+'</p>';
     }
 
     // ── image grid ──
