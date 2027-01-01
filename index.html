@@ -10444,7 +10444,9 @@ function _lbDriveFast(img, t, b, dir, dur){
     // 遮挡窗（方角）：上边缘 w.top → 0，下边缘 w.bottom → VH，与 img 同一个进度 u。
     // 关键：窗口只做【纯平移】——高 = 整个视口的容器上下平移，裁切边缘随之移动；
     // 里面的 W 用同量反向平移抵消，因此没有任何非等比缩放 / 反向放大几十倍的图层，合成器不必反复栅格化超大图层。
-    var dT = needTop ? _lbSnapPx(_lbLerp(w.top, 0, u)) : 0, dB = needBot ? _lbSnapPx(_lbLerp(w.bottom, VH, u)) - VH : 0;
+    /* [fix 顶边露像素] 抽屉顶边的裁切提前收拢：卡片在飞回后段就已从边缘下面滑进去（飞入对称），不再等落地才切 */
+    var uT = _cl((u - .4) / .6, 0, 1); uT = uT * uT * (3 - 2 * uT);
+    var dT = needTop ? _lbSnapPx(_lbLerp(w.top, 0, uT)) : 0, dB = needBot ? _lbSnapPx(_lbLerp(w.bottom, VH, u)) - VH : 0;
     var par = needTop ? dT : (needBot ? dB : 0);          // 最内层窗口的屏幕偏移
     if(needBot) kfOb.push({ offset: p, transform: 'translate(0px,' + dB.toFixed(2) + 'px)' });
     if(needTop) kfOt.push({ offset: p, transform: 'translate(0px,' + (dT - (needBot ? dB : 0)).toFixed(2) + 'px)' });
