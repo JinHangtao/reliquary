@@ -11096,7 +11096,7 @@ function _lbShow(idx, opening){
     commit();
     if(window.innerWidth > 768) layoutDesktop(pre.naturalWidth, pre.naturalHeight, _mxOn);
     if(!_mxOn) _lbFitSide();   // 文字待换时（旧文字正在淡出）不重排，换字后 _mxIn 会重新适配
-    if(_snap){ var _ph = window.innerWidth <= 768; _lbFlipPlay(_snap, _ph ? 700 : 0, _ph); }   // 再从旧位置平滑滑到新位置（手机端：按钮与文字框同时起步，避免重叠）
+    if(_snap) _lbFlipPlay(_snap);                               // 再从旧位置平滑滑到新位置
     afterLayout();
   }
 
@@ -14544,65 +14544,11 @@ collect();
   var side0 = window._lbFitSide, fly0 = window._lbFlyIn;
   window._lbFitSide = function(){ side0(); autoFit(); };
   window._lbFlyIn = function(idx, tok){ autoFit(); return fly0(idx, tok); };   // 飞入前先定好尺寸，落点才准
-  $('lbImg').addEventListener('load', function(){
-  if(!lb.classList.contains('on') || window._lbFlying) return;
-  /* 手机端切图：图片加载后会重新定尺寸，文字框和按钮的 Y 位置随之改变，这一步也要平滑过渡 */
-  var snap = (window.innerWidth <= 768 && $('lbSide').style.opacity === '1') ? _lbFlipSnap(['lbSide','lbPrev','lbNext','lbClose']) : null;
-  window._lbFitSide();
-  if(snap) _lbFlipPlay(snap, 700, true);
-});
+  $('lbImg').addEventListener('load', function(){ if(lb.classList.contains('on') && !window._lbFlying) window._lbFitSide(); });
   var t = 0;
   function later(){ clearTimeout(t); t = setTimeout(function(){ if(lb.classList.contains('on')) window._lbFitSide(); }, 120); }
   window.addEventListener('resize', later, {passive:true});
   if(window.visualViewport) window.visualViewport.addEventListener('resize', later, {passive:true});
-})();
-</script>
-<style id="lb-block-morph-css">
-/* 切换时：文字框底板单独过渡宽高（仅手机端），文字本身不缩放、不重排 */
-@media (max-width:768px){
-  #lb #lbSide.lb-morph{position:relative !important;left:auto !important;top:auto !important;isolation:isolate;background:transparent !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-  #lb #lbSide.lb-morph::before{content:'';position:absolute;z-index:-1;left:0;top:0;right:0;bottom:0;border-radius:10px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);pointer-events:none}
-}
-</style>
-<script id="lb-block-morph-js">
-(function(){
-  var lb = document.getElementById('lb'), side = document.getElementById('lbSide');
-  var fit = window._lbFitSide;
-  if(!lb || !side || !fit || !side.animate) return;
-  var anim = null, from = null;
-  /* 此刻肉眼看到的底板位置（过渡进行中也算得准） */
-  function seen(){
-    var r = side.getBoundingClientRect(), b = {l:r.left, t:r.top, r:r.right, b:r.bottom};
-    if(side.classList.contains('lb-morph')){
-      var c = getComputedStyle(side, '::before');
-      b.l += parseFloat(c.left) || 0;  b.t += parseFloat(c.top) || 0;
-      b.r -= parseFloat(c.right) || 0; b.b -= parseFloat(c.bottom) || 0;
-    }
-    return b;
-  }
-  function stop(){ if(anim){ anim.cancel(); anim = null; } side.classList.remove('lb-morph'); }
-  function play(){
-    var a = from; from = null;
-    if(!a) return;
-    var n = side.getBoundingClientRect();
-    var k = { left:a.l - n.left, top:a.t - n.top, right:n.right - a.r, bottom:n.bottom - a.b };
-    if(Math.max(Math.abs(k.left), Math.abs(k.top), Math.abs(k.right), Math.abs(k.bottom)) < 1) return;
-    for(var p in k) k[p] += 'px';
-    side.classList.add('lb-morph');
-    /* 时长和曲线与原有的位移动画一致，两者才能严丝合缝 */
-    anim = side.animate([k, {left:'0px', top:'0px', right:'0px', bottom:'0px'}],
-      { duration:700, easing:'cubic-bezier(.32,.72,0,1)', fill:'both', pseudoElement:'::before' });
-    anim.onfinish = stop;
-  }
-  window._lbFitSide = function(){
-    var on = window.innerWidth <= 768 && lb.classList.contains('on') && !window._lbFlying
-      && side.style.opacity === '1' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
-    var first = on && !from;
-    if(first) from = seen();
-    stop();                 /* 先还原，避免影响原有的尺寸计算 */
-    fit();
-    if(first) Promise.resolve().then(play);   /* 等原有位移动画挂上后再量终点 */
-  };
 })();
 </script>
 <style id="card-noborder">
@@ -14774,86 +14720,5 @@ collect();
 /* 电脑端：标题区和正文在过场前、中、后保持同一种渲染状态，结束时不再跳一下 */
 @media (min-width:769px){ #panel .panel-hero, #panel .panel-body{ will-change:transform, translate; } }
 </style>
-<style id="lb-stable-css">
-/* 手机端固定版式：图片在固定高度的舞台里居中，按钮和简介框位置、尺寸都不随图片变化 */
-@media (max-width:768px){
-  #lb.lb-fitted.lb-stable .lb-col{width:92vw}
-  #lb.lb-fitted.lb-stable #lbImgBox{width:92vw;height:var(--st-img) !important;min-height:0 !important;display:flex;align-items:center;justify-content:center;pointer-events:none}
-  #lb.lb-fitted.lb-stable #lbImg{pointer-events:auto;max-width:92vw;max-height:var(--st-img) !important}
-  #lb.lb-fitted.lb-stable #lbSide{width:92vw !important;height:var(--st-card) !important;min-height:0 !important;overflow-y:auto}
-  #lb.lb-fitted.lb-stable #lbDesc{display:block;-webkit-line-clamp:unset;line-clamp:unset;min-height:0;overflow:visible}
-  #lb.lb-fitted.lb-stable.lb-st-tight #lbDesc{font-size:.62rem;line-height:1.5}
-}
-</style>
-<script id="lb-stable-js">
-(function(){
-  var lb = document.getElementById('lb');
-  if(!lb || typeof _lbFitSide !== 'function') return;
-  function $(id){ return document.getElementById(id); }
-  function phone(){ return window.innerWidth <= 768; }
-  var key = '';
-  function stable(){
-    var side = $('lbSide'), btns = lb.querySelector('.lb-btns'), wrap = lb.querySelector('.lb-wrap');
-    var vv = window.visualViewport;
-    var vh = (vv && Math.abs(vv.scale - 1) < .01) ? Math.min(vv.height, window.innerHeight) : window.innerHeight;
-    var sibs = (_lbSibs && _lbSibs.length) ? _lbSibs : [];
-    var k = [window.innerWidth, Math.round(vh), sibs.join(), sibs.map(function(i){ return (_lbMeta[i]||{}).desc; }).join()].join('|');
-    lb.classList.add('lb-fitted','lb-stable');
-    lb.style.setProperty('--lb-pb', Math.max(0, window.innerHeight - vh) + 'px');
-    if(k === key || !sibs.length) return;
-    key = k;
-    var ids = ['lbTitle','lbEn','lbDesc'], old = ids.map(function(id){ return $(id).textContent; });
-    /* 按本组里最长的那段简介定框高，切换时框就不用再变 */
-    function tallest(){
-      lb.style.setProperty('--st-card', 'auto');
-      return sibs.reduce(function(m, i){
-        var d = _lbMeta[i]; if(!d) return m;
-        $('lbTitle').textContent = d.title; $('lbEn').textContent = d.en;
-        $('lbDesc').textContent = (d.desc || '').replace(/\n\n/g,'\n');
-        return Math.max(m, side.offsetHeight);
-      }, 0);
-    }
-    var avail = vh - 32, maxCard = avail * .42;
-    lb.classList.remove('lb-st-tight');
-    var card = tallest();
-    if(card > maxCard){ lb.classList.add('lb-st-tight'); card = tallest(); }
-    card = Math.ceil(Math.min(card, maxCard));
-    ids.forEach(function(id, n){ $(id).textContent = old[n]; });
-    var gap = (parseFloat(getComputedStyle(wrap).rowGap) || 0) + (parseFloat(getComputedStyle(side).marginTop) || 0);
-    var room = avail - card - btns.offsetHeight - gap;
-    /* 整组都是横图时，舞台按最高的那张收紧，避免上下留白过多 */
-    var need = 0, known = true;
-    sibs.forEach(function(i){
-      var t = document.querySelector('[data-lbidx="' + i + '"]');
-      var im = t && (t.tagName === 'IMG' ? t : t.querySelector('img'));
-      if(im && im.naturalWidth) need = Math.max(need, window.innerWidth * .92 * im.naturalHeight / im.naturalWidth);
-      else known = false;
-    });
-    lb.style.setProperty('--st-img', Math.floor(known && need ? Math.min(room, need) : room) + 'px');
-    lb.style.setProperty('--st-card', card + 'px');
-  }
-  var fit0 = window._lbFitSide, fly0 = window._lbFlyIn, play0 = window._lbFlipPlay, pick0 = window._mxPick;
-  window._lbFitSide = function(){
-    if(phone()){ if(lb.classList.contains('on')) stable(); return; }
-    lb.classList.remove('lb-stable'); fit0();
-  };
-  window._lbFlyIn = function(idx, tok){
-    if(phone()) stable(); else lb.classList.remove('lb-stable');
-    return fly0(idx, tok);
-  };
-  /* 手机端不再做任何位置滑动 */
-  window._lbFlipPlay = function(a, b, c){ if(!phone()) play0(a, b, c); };
-  /* 手机端文字只做淡出 → 淡入：不位移、不模糊、不错开 */
-  window._mxPick = function(dir){
-    if(!phone()) return pick0(dir);
-    var p = { rule:1, out:{}, 'in':{} };
-    ['lbTitle','lbEn','lbDesc'].forEach(function(id){
-      p.out[id] = { delay:0, dur:180, dx:0, dy:0, blur:0 };
-      p['in'][id] = { delay:0, dur:420, dx:0, dy:0, blur:0, sc:1, ease:'cubic-bezier(.25,.1,.25,1)' };
-    });
-    return p;
-  };
-})();
-</script>
 </body>
 </html>
