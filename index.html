@@ -10927,9 +10927,11 @@ function _mxIn(title, en, desc, tok){
     // 换字前量一次、换字后量一次，把它们从"原来看到的位置"平滑滑到新位置，标题就沿着一条线轻轻落位，不再突跳。
     // 标题 / 英文名行数变化时，横条和下方文字也会被顶下或收回：一并纳入，让它们和文字同步柔和滑到新位置，而不是瞬跳
     var _fs = _lbFlipSnap(['lbSide','lbImgBox','lbPrev','lbNext','lbClose','lbEn','lbRule','lbDesc']);
+    var _bm = window._lbBoxSnap && window._lbBoxSnap();   // 换字前记下文字框尺寸
     _MX_IDS.forEach(function(id){ document.getElementById(id).textContent = vals[id]; });
     _lbFitSide();
-    if(_fs) _lbFlipPlay(_fs, 700, true);
+    if(_bm) window._lbBoxPlay(_bm);                          // 必须在下面的位移衔接之前
+    if(_fs) _lbFlipPlay(_fs, _bm ? 620 : 700, true);
     var longest = 0;
     _MX_IDS.forEach(function(id){
       var el = document.getElementById(id), o = cur.in[id];
@@ -14549,6 +14551,93 @@ collect();
   function later(){ clearTimeout(t); t = setTimeout(function(){ if(lb.classList.contains('on')) window._lbFitSide(); }, 120); }
   window.addEventListener('resize', later, {passive:true});
   if(window.visualViewport) window.visualViewport.addEventListener('resize', later, {passive:true});
+})();
+</script>
+<style id="lb-morph-css">
+#lbSide.lb-morph{overflow:hidden;box-sizing:border-box;flex-shrink:0}
+</style>
+<script id="lb-morph-js">
+/* 手机端切图：文字框的宽 / 高从旧尺寸丝滑过渡到新尺寸。
+   过渡期间标题 / 英文名 / 正文锁定为最终宽度并保持居中，文字不会逐帧重新换行。
+   想调快慢改 DUR（毫秒）。 */
+(function(){
+  var side = document.getElementById('lbSide');
+  if(!side || !side.animate || typeof _lbFitSide !== 'function') return;
+  var DUR = 620, EASE = 'cubic-bezier(.32,.72,0,1)';
+  var TEXT = ['lbTitle','lbEn','lbDesc'];
+  var anim = null, busy = false, last = null;
+
+  function unlock(){
+    side.classList.remove('lb-morph');
+    TEXT.forEach(function(id){ var s = document.getElementById(id).style; s.width = ''; s.marginLeft = ''; });
+  }
+  function stop(){
+    if(anim){ var a = anim; anim = null; try{ a.cancel(); }catch(e){} }
+    unlock();
+  }
+  function usable(){
+    return window.innerWidth <= 768 && _lbIsOn && !window._lbFlying && !_lbReduced()
+      && side.style.opacity === '1' && !(window._lbScale > 1.05);
+  }
+  /* 改布局之前调用：记下此刻看到的尺寸（含进行中的过渡），并撤掉过渡，好让后面量到真实尺寸 */
+  window._lbBoxSnap = function(){
+    if(busy || !usable()) return null;
+    var r = side.getBoundingClientRect();
+    var snap = { w:r.width, h:r.height, prev: anim ? last : null };
+    stop();
+    busy = true;
+    return snap;
+  };
+  /* 改完布局之后调用：从旧尺寸过渡到新尺寸 */
+  window._lbBoxPlay = function(snap){
+    if(!snap) return;
+    busy = false;
+    var r = side.getBoundingClientRect();
+    if(Math.abs(r.width - snap.w) < 1 && Math.abs(r.height - snap.h) < 1) return;
+    var now = performance.now(), dur = DUR, p = snap.prev;
+    // 中途又被要求重排、但目标没变：只走完剩下的时间
+    if(p && Math.abs(p.w - r.width) < 1 && Math.abs(p.h - r.height) < 1) dur = Math.max(220, p.end - now);
+    var widths = TEXT.map(function(id){ return document.getElementById(id).offsetWidth; });
+    TEXT.forEach(function(id, i){
+      if(!widths[i]) return;
+      var s = document.getElementById(id).style;
+      s.width = widths[i] + 'px';
+      s.marginLeft = 'calc((100% - ' + widths[i] + 'px) / 2)';
+    });
+    side.classList.add('lb-morph');
+    last = { w:r.width, h:r.height, end: now + dur };
+    var a = anim = side.animate(
+      /* 用 min/max-width 驱动宽度：原样式的 width 带 !important，动画盖不过它 */
+      [{ minWidth: snap.w + 'px', maxWidth: snap.w + 'px', height: snap.h + 'px' },
+       { minWidth: r.width + 'px', maxWidth: r.width + 'px', height: r.height + 'px' }],
+      { duration: dur, easing: EASE });
+    a.onfinish = function(){ if(anim === a){ anim = null; unlock(); } };
+  };
+
+  function hold(snap){
+    busy = false;
+    var k = { minWidth: snap.w + 'px', maxWidth: snap.w + 'px', height: snap.h + 'px' };
+    side.classList.add('lb-morph');
+    last = null;
+    var a = anim = side.animate([k, k], { duration: 1500 });
+    a.onfinish = function(){ if(anim === a){ anim = null; unlock(); } };
+  }
+
+  /* 所有重排（图片载入、屏幕尺寸变化等）都走 _lbFitSide，在这里统一接上过渡 */
+  var fit0 = window._lbFitSide, fly0 = window._lbFlyIn;
+  window._lbFitSide = function(){
+    if(busy) return fit0();
+    if(!usable()){ stop(); return fit0(); }
+    var pos = _lbFlipSnap(['lbSide','lbImgBox','lbPrev','lbNext','lbClose']);   // 先记位置，再记尺寸
+    var snap = window._lbBoxSnap();
+    // 图片先载入、旧文字还在淡出：文字框先按原尺寸停住，等换字时再一次过渡到位
+    var wait = _MX.phase === 'out';
+    try{ fit0(); } finally {
+      if(wait) hold(snap); else window._lbBoxPlay(snap);
+      _lbFlipPlay(pos, DUR, true);
+    }
+  };
+  window._lbFlyIn = function(idx, tok){ stop(); busy = false; return fly0(idx, tok); };
 })();
 </script>
 <style id="card-noborder">
