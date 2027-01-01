@@ -1926,11 +1926,13 @@ window._sceneState = {
   var c=document.getElementById('bg');
   var ctx=c.getContext('2d');
   var W,H;
+// 手机/平板：星空按屏幕实际像素绘制（最高 2 倍），避免发糊；电脑端保持 1
+var _sdpr = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? Math.min(window.devicePixelRatio || 1, 2) : 1;
   function resize(){
     var _iw=window.innerWidth, _ih=window.innerHeight;
     W=_iw; H=_ih;
-    if(c.width!==_iw) c.width=_iw;      // [fix] 赋同值也会清空画布
-    if(c.height!==_ih) c.height=_ih;
+    if(c.width!==Math.round(_iw*_sdpr)) c.width=Math.round(_iw*_sdpr);      // [fix] 赋同值也会清空画布
+    if(c.height!==Math.round(_ih*_sdpr)) c.height=Math.round(_ih*_sdpr);
     // Sync offscreen star canvas to new dimensions so drawImage fills the
     // full viewport without blank strips (bug: old canvas stayed at init size).
     // Guard: _starOffscreen is created later in this IIFE — only call rebuild
@@ -2125,9 +2127,10 @@ window._sceneState = {
 
   // ── Build offscreen star canvas now that pl is defined ──
   var _starOffscreen = document.createElement('canvas');
-  _starOffscreen.width  = W;
-  _starOffscreen.height = H;
+  _starOffscreen.width  = Math.round(W*_sdpr);
+  _starOffscreen.height = Math.round(H*_sdpr);
   var _starCtx = _starOffscreen.getContext('2d');
+_starCtx.setTransform(_sdpr,0,0,_sdpr,0,0);
 
   _staticStars.forEach(function(s){
     var px = s.x * W;
@@ -2162,11 +2165,12 @@ window._sceneState = {
   // modern GPUs. Resizing the canvas element auto-clears it, so no explicit clear needed.
   function _rebuildStarOffscreen(){
     if(!W || !H) return;
-    if(_starOffscreen.width === W && _starOffscreen.height === H) return;
-    _starOffscreen.width  = W;
-    _starOffscreen.height = H;
+    if(_starOffscreen.width === Math.round(W*_sdpr) && _starOffscreen.height === Math.round(H*_sdpr)) return;
+    _starOffscreen.width  = Math.round(W*_sdpr);
+    _starOffscreen.height = Math.round(H*_sdpr);
     _plOccX = pl.x * W;
     _plOccY = pl.y * H;
+_starCtx.setTransform(_sdpr,0,0,_sdpr,0,0);
     _bakedStars.forEach(function(s){
       var px = s.x * W;
       var py = s.y * H;
@@ -2239,6 +2243,7 @@ window._sceneState = {
       if(waves[wi].radius > waves[wi].maxRadius) waves.splice(wi, 1);
     }
 
+    ctx.setTransform(_sdpr,0,0,_sdpr,0,0);
     ctx.clearRect(0,0,W,H);
 
     // ── 背景 = 摄像机所在的宇宙“天球” ─────────────────────────────────
@@ -2470,7 +2475,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
         for(var _ty=-2; _ty<=2; _ty++){
           var _oy = _ty*H;
           if(_msy + _oy > H + _mgy || _msy + _oy + H < -_mgy) continue;
-          ctx.drawImage(_starOffscreen, _ox, _oy);
+          ctx.drawImage(_starOffscreen, _ox, _oy, W, H);
         }
       }
     })();
