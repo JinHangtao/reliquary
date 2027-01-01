@@ -9810,7 +9810,7 @@ var _lbAnimBox = null; // （已弃用：原 tab 栏避让遮挡窗，保留变�
 var _lbThumb = null;   // 当前被隐藏的缩略图 <img>
 var _lbTok   = 0;      // 防竞态 token
 var _lbFromTf = '';
-/* [fix 顶沿白线] dir='out' 飞回：线很快淡入并一直盖在卡片上，落地后同一帧换回真线；dir='in' 飞入：线随卡片展开淡出 */
+/* [fix 顶沿白线] dir='out' 飞回：线从第一帧起就完整盖在卡片上，落地后同一帧换回真线；dir='in' 飞入：线随卡片展开淡出 */
 var _lbLipRaf = 0;
 function _lbLipEnd(){
   cancelAnimationFrame(_lbLipRaf);
@@ -9829,7 +9829,7 @@ function _lbLip(dir){
     var r = pi.getBoundingClientRect();
     d.style.top = r.top + 'px'; d.style.left = r.left + 'px'; d.style.width = r.width + 'px';
     var ms = performance.now() - t0, lb = document.getElementById('lb');
-    d.style.opacity = dir === 'in' ? Math.max(0, 1 - ms / 180) : Math.pow(Math.min(1, ms / 420), 2);
+    d.style.opacity = dir === 'in' ? Math.max(0, 1 - ms / 180) : 1;
     var done = dir === 'in' ? ms >= 180 : (!window._lbFlying && !_lbTail && ms > 900);
     if(done || ms > 3000 || (dir === 'out' && lb.classList.contains('on')) || !document.body.classList.contains('panel-open')){ _lbLipEnd(); return; }
     _lbLipRaf = requestAnimationFrame(tick);
