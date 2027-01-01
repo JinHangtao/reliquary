@@ -1439,6 +1439,11 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 }
 </style>
 <style id="mobile-glass-css">
+/* [手机] 飞行时先收起抽屉顶沿两道线，落地后柔和淡入，避免硬跳出来 */
+@media (max-width:768px){
+  #panel .panel-inner::before{ transition:opacity .6s ease; }
+  body:has(#lb.lb-flying) #panel .panel-inner::before{ opacity:0; transition:none; }
+}
 /* ══ [mobile] 抽屉：不上任何底色，只做背景模糊 ══
    模糊程度改 blur(14px)：越大越糊，越小越清。删掉这一段即恢复原样。 */
 @media (max-width:768px){
@@ -10497,7 +10502,6 @@ function _lbDriveFast(img, t, b, dir, dur){
   var h = { playState: 'running', onfinish: null, effect: null, _dead: false };
   h.cancel = function(){
     if(h._dead) return; h._dead = true;
-    if(edge){ edge.remove(); edge = null; }
     var running = h.playState === 'running';
     if(running) cleanup(); else cleanupLater();
     h.playState = 'idle';
@@ -10505,33 +10509,6 @@ function _lbDriveFast(img, t, b, dir, dur){
     img.style.transform = ''; img.style.clipPath = ''; img.style.filter = ''; img.style.transition = prevTr;
     if(box) box.style.clipPath = '';
   };
-  /* [fix 手机飞回] 灯箱层在抽屉之上，飞回图会盖住抽屉顶沿的两道亮线。
-     这里在 #lb 里临时复制一份同样的线，只裁出与飞回图重叠的部分；原线与飞行结构都不动。 */
-  var edge = null, pi = document.getElementById('panelInner');
-  if(dir === 'out' && pi && window.innerWidth <= 768){
-    var es = getComputedStyle(pi, '::before'), pr = pi.getBoundingClientRect(), eh = parseFloat(es.height) || 18, t0 = 0, cut = null;
-    edge = document.createElement('div');
-    edge.setAttribute('aria-hidden', 'true');
-    edge.style.cssText = 'position:fixed;pointer-events:none;z-index:4;opacity:0;left:' + pr.left + 'px;top:' + pr.top + 'px;width:' + pr.width + 'px;height:' + eh + 'px';
-    edge.style.borderRadius = es.borderRadius;
-    edge.style.boxShadow = es.boxShadow;
-    lb.appendChild(edge);
-    requestAnimationFrame(function follow(now){
-      if(!edge) return;
-      if(W.isConnected){                                  // 飞行中：跟随代理层的可见矩形
-        var r = W.getBoundingClientRect(), l = r.left, t = r.top, rt = r.right, b = r.bottom;
-        [Ot, Ob].forEach(function(o){ if(!o) return; var c = o.getBoundingClientRect();
-          l = Math.max(l, c.left); t = Math.max(t, c.top); rt = Math.min(rt, c.right); b = Math.min(b, c.bottom); });
-        cut = [t - pr.top, pr.right - rt, pr.top + eh - b, l - pr.left];
-      }
-      if(cut) edge.style.clipPath = 'inset(' + cut.map(function(n){ return Math.max(0, n).toFixed(1) + 'px'; }).join(' ') + ')';
-      if(!h.warming && !t0) t0 = now;
-      var a = t0 ? Math.min(1, (now - t0) / 120) : 0;       // 起飞时轻微淡入，避免突然出现
-      if(!W.isConnected) for(var n = img; n && n !== lb; n = n.parentElement) a *= parseFloat(getComputedStyle(n).opacity);  // 落地淡出时同步淡出
-      edge.style.opacity = a;
-      requestAnimationFrame(follow);
-    });
-  }
   aW.onfinish = function(){
     if(h._dead || h.playState !== 'running') return;
     h.playState = 'finished';
