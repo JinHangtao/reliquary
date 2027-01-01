@@ -1926,8 +1926,8 @@ window._sceneState = {
   var c=document.getElementById('bg');
   var ctx=c.getContext('2d');
   var W,H;
-// 手机/平板：星空按屏幕实际像素绘制（最高 2 倍），避免发糊；电脑端保持 1
-var _sdpr = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+// 手机/平板：星空按更高分辨率绘制（1.5 倍，越大越锐，1 最糊）；电脑端保持 1
+var _sdpr = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
   function resize(){
     var _iw=window.innerWidth, _ih=window.innerHeight;
     W=_iw; H=_ih;
