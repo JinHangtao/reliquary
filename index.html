@@ -1456,12 +1456,6 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
     height:18px; margin-bottom:-18px; border-radius:18px 18px 0 0; pointer-events:none;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
   }
-  /* 飞回期间：两道边缘线临时提到灯箱(z-index:3000)之上，盖住飞回的图片；抽屉里的原线同时隐藏，避免叠亮 */
-  #panel.edge-lifted .panel-inner::before{ box-shadow:none; }
-  .panel-edge-over{
-    position:fixed; z-index:3001; height:18px; border-radius:18px 18px 0 0; pointer-events:none;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055);
-  }
   #panel .panel-scroll-fade{ display:none; }   /* 原底部近黑渐变会把玻璃盖成一条黑带 */
 }
 /* 浏览器不支持模糊时，退回接近实底，保证文字可读 */
@@ -10599,25 +10593,37 @@ function _lbFlyIn(idx, tok){
   _lbShowSide(tok, 240, true);
 }
 // 关闭：灯箱位置 → 缩略图原位。返回动画时长（0 = 没有飞，只淡出）
-/* [mobile] 飞回时的抽屉边缘线覆盖层：逐帧跟随抽屉顶沿，灯箱层卸掉、飞行结束后交还给原线 */
-function _lbLiftEdge(){
-  var panel = document.getElementById('panel'), lb = document.getElementById('lb');
-  var inner = panel && panel.querySelector('.panel-inner');
-  if(window.innerWidth > 768 || !inner || document.querySelector('.panel-edge-over')) return;
+/* [mobile] 飞回时：只在飞行图与抽屉顶沿重叠处补画两道边缘线（裁到图片范围内，透明度跟随图片）；原来的线不动 */
+function _lbEdgeOnFly(){
+  var lb = document.getElementById('lb'), inner = document.querySelector('#panel .panel-inner');
+  if(window.innerWidth > 768 || !inner) return;
+  var old = lb.querySelector('.lb-edge'); if(old) old.remove();
   var o = document.createElement('div'), t0 = Date.now();
-  o.className = 'panel-edge-over';
-  function place(){
-    var r = inner.getBoundingClientRect();
-    o.style.left = r.left + 'px'; o.style.top = r.top + 'px'; o.style.width = r.width + 'px';
+  o.className = 'lb-edge';
+  o.style.cssText = 'position:fixed;z-index:5;height:18px;border-radius:18px 18px 0 0;pointer-events:none;opacity:0;' +
+    'box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 2px 0 rgba(255,255,255,.035),inset 0 11px 12px -10px rgba(255,255,255,.055)';
+  lb.appendChild(o);
+  function draw(){
+    var pi = lb.querySelector('.lb-fly-proxy > img');
+    var el = pi ? pi.parentNode : document.getElementById('lbImg');
+    var f = el.getBoundingClientRect(), l = f.left, t = f.top, r = f.right, b = f.bottom;
+    var m = !pi && /inset\(([^)]*?)(?: round|\))/.exec(el.style.clipPath);
+    if(m){   // 慢速路径：扣掉图片自身的裁切
+      var v = m[1].trim().split(/\s+/).map(parseFloat), k = f.width / (el.offsetWidth || 1);
+      var top = v[0], right = v.length > 1 ? v[1] : top, bot = v.length > 2 ? v[2] : top, left = v.length > 3 ? v[3] : right;
+      t += top * k; r -= right * k; b -= bot * k; l += left * k;
+    }
+    var a = getComputedStyle(el).visibility === 'hidden' ? 0 : 1;
+    for(var n = el; n && n !== lb; n = n.parentNode) a *= parseFloat(getComputedStyle(n).opacity);
+    var e = inner.getBoundingClientRect();
+    o.style.left = e.left + 'px'; o.style.top = e.top + 'px'; o.style.width = e.width + 'px';
+    o.style.clipPath = 'inset(' + Math.max(0, t - e.top) + 'px ' + Math.max(0, e.right - r) + 'px ' +
+      Math.max(0, e.top + 18 - b) + 'px ' + Math.max(0, l - e.left) + 'px)';
+    o.style.opacity = a;
   }
-  place();
-  document.body.appendChild(o);
-  panel.classList.add('edge-lifted');
   requestAnimationFrame(function tick(){
-    var done = _lbIsOn || !document.body.classList.contains('panel-open')
-            || (!window._lbFlying && !lb.classList.contains('on')) || Date.now() - t0 > 3000;
-    if(done){ o.remove(); panel.classList.remove('edge-lifted'); return; }
-    place();
+    if(_lbIsOn || (!window._lbFlying && !lb.classList.contains('on')) || Date.now() - t0 > 3000){ o.remove(); return; }
+    draw();
     requestAnimationFrame(tick);
   });
 }
@@ -10647,9 +10653,9 @@ function _lbFlyOut(){
       var p = _lbPose(t, b, a);
       _lbFromTf = curTf || '';
       _lbFlyState(true);
-  _lbLiftEdge();
       var anim = _lbDrive(img, t, b, 'out', 300);   // 逐帧驱动：终点每帧重新瞄准此刻的缩略图
       _lbAnimBox = anim; _lbAnim = anim;
+  _lbEdgeOnFly();
       anim.onfinish = function(){
         _lbStopTrack();
         if(_lbAnim !== anim) return;
