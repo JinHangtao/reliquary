@@ -10497,6 +10497,7 @@ function _lbDriveFast(img, t, b, dir, dur){
   var h = { playState: 'running', onfinish: null, effect: null, _dead: false };
   h.cancel = function(){
     if(h._dead) return; h._dead = true;
+    if(edge){ edge.remove(); edge = null; }
     var running = h.playState === 'running';
     if(running) cleanup(); else cleanupLater();
     h.playState = 'idle';
@@ -10504,6 +10505,33 @@ function _lbDriveFast(img, t, b, dir, dur){
     img.style.transform = ''; img.style.clipPath = ''; img.style.filter = ''; img.style.transition = prevTr;
     if(box) box.style.clipPath = '';
   };
+  /* [fix 手机飞回] 灯箱层在抽屉之上，飞回图会盖住抽屉顶沿的两道亮线。
+     这里在 #lb 里临时复制一份同样的线，只裁出与飞回图重叠的部分；原线与飞行结构都不动。 */
+  var edge = null, pi = document.getElementById('panelInner');
+  if(dir === 'out' && pi && window.innerWidth <= 768){
+    var es = getComputedStyle(pi, '::before'), pr = pi.getBoundingClientRect(), eh = parseFloat(es.height) || 18, t0 = 0, cut = null;
+    edge = document.createElement('div');
+    edge.setAttribute('aria-hidden', 'true');
+    edge.style.cssText = 'position:fixed;pointer-events:none;z-index:4;opacity:0;left:' + pr.left + 'px;top:' + pr.top + 'px;width:' + pr.width + 'px;height:' + eh + 'px';
+    edge.style.borderRadius = es.borderRadius;
+    edge.style.boxShadow = es.boxShadow;
+    lb.appendChild(edge);
+    requestAnimationFrame(function follow(now){
+      if(!edge) return;
+      if(W.isConnected){                                  // 飞行中：跟随代理层的可见矩形
+        var r = W.getBoundingClientRect(), l = r.left, t = r.top, rt = r.right, b = r.bottom;
+        [Ot, Ob].forEach(function(o){ if(!o) return; var c = o.getBoundingClientRect();
+          l = Math.max(l, c.left); t = Math.max(t, c.top); rt = Math.min(rt, c.right); b = Math.min(b, c.bottom); });
+        cut = [t - pr.top, pr.right - rt, pr.top + eh - b, l - pr.left];
+      }
+      if(cut) edge.style.clipPath = 'inset(' + cut.map(function(n){ return Math.max(0, n).toFixed(1) + 'px'; }).join(' ') + ')';
+      if(!h.warming && !t0) t0 = now;
+      var a = t0 ? Math.min(1, (now - t0) / 120) : 0;       // 起飞时轻微淡入，避免突然出现
+      if(!W.isConnected) for(var n = img; n && n !== lb; n = n.parentElement) a *= parseFloat(getComputedStyle(n).opacity);  // 落地淡出时同步淡出
+      edge.style.opacity = a;
+      requestAnimationFrame(follow);
+    });
+  }
   aW.onfinish = function(){
     if(h._dead || h.playState !== 'running') return;
     h.playState = 'finished';
@@ -10593,40 +10621,6 @@ function _lbFlyIn(idx, tok){
   _lbShowSide(tok, 240, true);
 }
 // 关闭：灯箱位置 → 缩略图原位。返回动画时长（0 = 没有飞，只淡出）
-/* [mobile] 飞回时：只在飞行图与抽屉顶沿重叠处补画两道边缘线（裁到图片范围内，透明度跟随图片）；原来的线不动 */
-function _lbEdgeOnFly(){
-  var lb = document.getElementById('lb'), inner = document.querySelector('#panel .panel-inner');
-  if(window.innerWidth > 768 || !inner) return;
-  var old = lb.querySelector('.lb-edge'); if(old) old.remove();
-  var o = document.createElement('div'), t0 = Date.now();
-  o.className = 'lb-edge';
-  o.style.cssText = 'position:fixed;z-index:5;height:18px;border-radius:18px 18px 0 0;pointer-events:none;opacity:0;' +
-    'box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 2px 0 rgba(255,255,255,.035),inset 0 11px 12px -10px rgba(255,255,255,.055)';
-  lb.appendChild(o);
-  function draw(){
-    var pi = lb.querySelector('.lb-fly-proxy > img');
-    var el = pi ? pi.parentNode : document.getElementById('lbImg');
-    var f = el.getBoundingClientRect(), l = f.left, t = f.top, r = f.right, b = f.bottom;
-    var m = !pi && /inset\(([^)]*?)(?: round|\))/.exec(el.style.clipPath);
-    if(m){   // 慢速路径：扣掉图片自身的裁切
-      var v = m[1].trim().split(/\s+/).map(parseFloat), k = f.width / (el.offsetWidth || 1);
-      var top = v[0], right = v.length > 1 ? v[1] : top, bot = v.length > 2 ? v[2] : top, left = v.length > 3 ? v[3] : right;
-      t += top * k; r -= right * k; b -= bot * k; l += left * k;
-    }
-    var a = getComputedStyle(el).visibility === 'hidden' ? 0 : 1;
-    for(var n = el; n && n !== lb; n = n.parentNode) a *= parseFloat(getComputedStyle(n).opacity);
-    var e = inner.getBoundingClientRect();
-    o.style.left = e.left + 'px'; o.style.top = e.top + 'px'; o.style.width = e.width + 'px';
-    o.style.clipPath = 'inset(' + Math.max(0, t - e.top) + 'px ' + Math.max(0, e.right - r) + 'px ' +
-      Math.max(0, e.top + 18 - b) + 'px ' + Math.max(0, l - e.left) + 'px)';
-    o.style.opacity = a;
-  }
-  requestAnimationFrame(function tick(){
-    if(_lbIsOn || (!window._lbFlying && !lb.classList.contains('on')) || Date.now() - t0 > 3000){ o.remove(); return; }
-    draw();
-    requestAnimationFrame(tick);
-  });
-}
 function _lbFlyOut(){
   var img = document.getElementById('lbImg');
   var t   = _lbThumbOf(curLbIdx);
@@ -10655,7 +10649,6 @@ function _lbFlyOut(){
       _lbFlyState(true);
       var anim = _lbDrive(img, t, b, 'out', 300);   // 逐帧驱动：终点每帧重新瞄准此刻的缩略图
       _lbAnimBox = anim; _lbAnim = anim;
-  _lbEdgeOnFly();
       anim.onfinish = function(){
         _lbStopTrack();
         if(_lbAnim !== anim) return;
