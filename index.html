@@ -11096,7 +11096,7 @@ function _lbShow(idx, opening){
     commit();
     if(window.innerWidth > 768) layoutDesktop(pre.naturalWidth, pre.naturalHeight, _mxOn);
     if(!_mxOn) _lbFitSide();   // 文字待换时（旧文字正在淡出）不重排，换字后 _mxIn 会重新适配
-    if(_snap) _lbFlipPlay(_snap);                               // 再从旧位置平滑滑到新位置
+    if(_snap){ var _ph = window.innerWidth <= 768; _lbFlipPlay(_snap, _ph ? 700 : 0, _ph); }   // 再从旧位置平滑滑到新位置（手机端：按钮与文字框同时起步，避免重叠）
     afterLayout();
   }
 
@@ -14544,7 +14544,13 @@ collect();
   var side0 = window._lbFitSide, fly0 = window._lbFlyIn;
   window._lbFitSide = function(){ side0(); autoFit(); };
   window._lbFlyIn = function(idx, tok){ autoFit(); return fly0(idx, tok); };   // 飞入前先定好尺寸，落点才准
-  $('lbImg').addEventListener('load', function(){ if(lb.classList.contains('on') && !window._lbFlying) window._lbFitSide(); });
+  $('lbImg').addEventListener('load', function(){
+  if(!lb.classList.contains('on') || window._lbFlying) return;
+  /* 手机端切图：图片加载后会重新定尺寸，文字框和按钮的 Y 位置随之改变，这一步也要平滑过渡 */
+  var snap = (window.innerWidth <= 768 && $('lbSide').style.opacity === '1') ? _lbFlipSnap(['lbSide','lbPrev','lbNext','lbClose']) : null;
+  window._lbFitSide();
+  if(snap) _lbFlipPlay(snap, 700, true);
+});
   var t = 0;
   function later(){ clearTimeout(t); t = setTimeout(function(){ if(lb.classList.contains('on')) window._lbFitSide(); }, 120); }
   window.addEventListener('resize', later, {passive:true});
