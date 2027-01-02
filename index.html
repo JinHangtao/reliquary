@@ -14794,11 +14794,30 @@ collect();
   var lb=document.getElementById('lb'), t=0, was=false;
   new MutationObserver(function(){
     var on=lb.classList.contains('on'); if(on===was) return; was=on; clearTimeout(t);
-    if(on) document.body.classList.add('rim-off');
-    else t=setTimeout(function(){ document.body.classList.remove('rim-off'); },900);
+    /* only when this card actually crosses the drawer's top edge */
+    var hit=false;
+    try{
+      var th=_lbThumbOf(curLbIdx), c=th&&(th.closest('.gx-card')||th), r=c&&c.getBoundingClientRect(),
+          top=document.getElementById('panelInner').getBoundingClientRect().top;
+      hit=!!r && r.height>0 && r.top<top+6 && r.bottom>top;
+    }catch(e){}
+    var cl=document.body.classList;
+    if(on){ if(hit) cl.add('rim-off'); }
+    else {
+      if(hit && !cl.contains('rim-off')){   /* swiped to an overlapping card inside the lightbox: hide at once, it is still covered */
+        cl.add('rim-now','rim-off'); void getComputedStyle(document.getElementById('panelInner'),'::before').opacity; cl.remove('rim-now');
+      }
+      t=setTimeout(function(){ document.body.classList.remove('rim-off'); },900);
+    }
   }).observe(lb,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 <style>@media (max-width:768px){ body.rim-off #panel .panel-inner::before{ opacity:0; transition:opacity .9s cubic-bezier(.45,0,.55,1); } }</style>
+<style>@media (max-width:768px){
+  body.rim-now #panel .panel-inner::before{ transition:none; }
+  /* softer rim: slightly quieter hairline with a short downward falloff */
+  #panel .panel-inner::before{ height:24px; margin-bottom:-24px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), inset 0 4px 4px -2px rgba(255,255,255,.06), inset 0 16px 16px -12px rgba(255,255,255,.065); }
+}</style>
 </body>
 </html>
