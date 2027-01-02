@@ -10430,7 +10430,6 @@ function _lbDriveFast(img, t, b, dir, dur){
 
   var cx0 = b.left + b.width / 2, cy0 = b.top + b.height / 2, BW = b.width, BH = b.height;
   var N = 24, kfW = [], kfI = [], kfR = [], kfOt = [], kfOb = [];
-  var hit = null, prevSt = 0;
   for(var i = 0; i <= N; i++){
     var p = i / N, e = _lbEaseFn(p), u = dir === 'in' ? e : 1 - e;
     var A, B, k;
@@ -10452,8 +10451,6 @@ function _lbDriveFast(img, t, b, dir, dur){
     var par = needTop ? dT : (needBot ? dB : 0);          // 最内层窗口的屏幕偏移
     if(needBot) kfOb.push({ offset: p, transform: 'translate(0px,' + dB.toFixed(2) + 'px)' });
     if(needTop) kfOt.push({ offset: p, transform: 'translate(0px,' + (dT - (needBot ? dB : 0)).toFixed(2) + 'px)' });
-    // [柔边] 记下卡片上沿第一次越过抽屉顶栏下沿的时刻（帧间插值）
-    if(dir === 'out' && needTop){ if(hit === null && st < w.top) hit = i ? (i - 1 + _cl((prevSt - w.top) / ((prevSt - st) || 1), 0, 1)) / N : 0; prevSt = st; }
     var wx = sl, wy = st - par, wsx = sx, wsy = sy;
     kfW.push({ offset: p, transform: 'translate(' + wx.toFixed(2) + 'px,' + wy.toFixed(2) + 'px) scale(' + wsx.toFixed(5) + ',' + wsy.toFixed(5) + ')' });
     kfI.push({ offset: p, transform: 'translate(' + ex.toFixed(2) + 'px,' + ey.toFixed(2) + 'px) scale(' + (sc / sx).toFixed(5) + ',' + (sc / sy).toFixed(5) + ')' });
@@ -10490,20 +10487,6 @@ function _lbDriveFast(img, t, b, dir, dur){
   if(dir === 'in') img.style.opacity = '0';             // 飞入：真图本来就该藏着
   else if(_lbFromTf) img.style.transform = _lbFromTf;   // 飞回：预热期真图保持可见，且姿态与代理层一致
   lb.appendChild(T);
-  /* [柔边] 手机端飞回且卡片要钻回抽屉顶栏下面时：在裁切线上盖一条渐变影，硬切变成「滑进暗处」。
-     只动 opacity，不碰飞行几何；首尾都是 0，落地交接时不会跳。 */
-  var Sh = null, aSh = null;
-  if(dir === 'out' && needTop && VW <= 768 && hit !== null){
-    Sh = document.createElement('div');
-    Sh.setAttribute('aria-hidden', 'true'); Sh.className = 'lb-fly-proxy';
-    var shL = Math.max(a.left, w.left), shR = Math.min(a.right, w.right);   // 只盖卡片宽度
-    Sh.style.cssText = 'position:fixed;pointer-events:none;z-index:4;opacity:0;height:10px;left:' + shL + 'px;top:' + w.top + 'px;width:' + (shR - shL) + 'px;' +
-      'background:linear-gradient(to bottom,rgba(34,32,30,.42),rgba(34,32,30,.14) 45%,rgba(34,32,30,0))';
-    lb.appendChild(Sh);
-    var o0 = Math.min(hit, .9), o1 = Math.min(o0 + .08, .93), o2 = Math.max(o1, .84);   // 碰到才出现，落地前淡完
-    aSh = Sh.animate([{ opacity:0, offset:0 }, { opacity:0, offset:o0 }, { opacity:1, offset:o1 }, { opacity:1, offset:o2 }, { opacity:0, offset:1 }],
-                     { duration: dur, fill: 'both' });
-  }
 
   var opt = { duration: dur, easing: 'linear', fill: 'both' };
   var aW = W.animate(kfW, opt), aI = I.animate(kfI, opt), aR = W.animate(kfR.map(function(k){ return { offset: k.offset, easing: k.easing, borderRadius: k.borderRadius }; }), opt), aF = null, aOt = Ot ? Ot.animate(kfOt, opt) : null, aOb = Ob ? Ob.animate(kfOb, opt) : null;
@@ -10532,8 +10515,6 @@ function _lbDriveFast(img, t, b, dir, dur){
     if(cleaned) return; cleaned = true;
     unlock();
     [aW, aI, aR, aF, aOt, aOb].forEach(function(x){ if(x){ x.onfinish = null; try{ x.cancel(); }catch(e){} } });
-    if(aSh) aSh.cancel();
-    if(Sh && Sh.parentNode) Sh.parentNode.removeChild(Sh);
     if(T.parentNode) T.parentNode.removeChild(T);
   }
   /* 落地交接：真图先显示，代理层继续盖在上面两帧再撤——真图首次以终态绘制/栅格化时（大图 + clip-path）
