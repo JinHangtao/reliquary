@@ -1,7 +1,7 @@
 <!-- 
   Jin Hangtao Personal Blog(three.js)
   blog.jinhangtao.com
-  Contact: 313073310a@gmail.com
+  Contact: matteojinm@gmail.com
   This site was started at age 19(2025).
   : )
 -->
@@ -1534,6 +1534,11 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 .wk>.blog-art:not(.wk-main) nav{padding:0 16px 16px;gap:6px}
 .wk>.blog-art:not(.wk-main) .wk-pill{padding:4px 10px}
 }
+</style>
+<style id="jh-mail-css">
+#panelBody p:has(> .jh-mail){ font-size:.7rem !important; font-weight:500; letter-spacing:.12em !important; color:#a09893 !important; }
+#panelBody .jh-mail{ display:inline-block; margin-top:6px; padding:3px 0; font-size:.92rem; font-weight:500; letter-spacing:.06em; text-transform:none; text-decoration:none; color:#a09893; cursor:pointer; pointer-events:auto; transition:color .25s; }
+#panelBody .jh-mail:is(:hover,:active,:focus-visible){ color:#e6b84f; }
 </style>
 </head>
 <body>
@@ -3310,7 +3315,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
         pills:['Graphite','Charcoal','Oil on Canvas','3D Modeling','Photography','ComfyUI','Stable Diffusion'],
       },
     },
-   { id:'works', label:'Outer Chapters', cn:'外篇', num:'Works', sub:'创作，换了一种存在方式', body:'',
+   { id:'works', label:'Outer Chapters', cn:'外篇', num:'Works', sub:'CONTACT: JIN HANGTAO / MATTEO\nmatteojinm@gmail.com', body:'',
    works:[
      {t:'Blog', y:'2025 – 2026', c:0, n:['博客','部落格','Blog','Blog'], d:['日常与文字','日常與文字','Notes and everyday writing','Appunti e scrittura quotidiana'], l:[['jinhangtao.github.io/blog','https://jinhangtao.github.io/blog']]},
      {t:'Atelier Mise 米斯', y:'2026.04', c:1, n:['米斯 · 工作台','米斯 · 工作檯','Atelier Mise','Atelier Mise'], d:['创作与排版工作台','創作與排版工作台','A workstation for making and layout','Uno spazio per creare e impaginare'], l:[['atelier-mise.vercel.app','https://atelier-mise.vercel.app/en']]},
@@ -5622,7 +5627,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         })
         .join('');
       if(sec.sub){
-        _bodyHtml = '<p style="font-family:Jost,sans-serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#bdb6ac;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px">'+esc(sec.sub)+'</p>' + _bodyHtml;
+        _bodyHtml = '<p style="font-family:Jost,sans-serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#bdb6ac;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px;white-space:pre-line">'+esc(sec.sub).replace(/\S+@\S+/,'<a class="jh-mail" href="mailto:$&">$&</a>')+'</p>' + _bodyHtml;
       }
       // Sections with youtube: collapse body text if long
       if(sec.youtube && sec.body.length > 220){
@@ -5644,7 +5649,7 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
         html += _bodyHtml;
       }
     } else if(sec.sub && !sec.youtube){
-      html += '<p style="font-family:Jost,sans-serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#bdb6ac;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px">'+esc(sec.sub)+'</p>';
+      html += '<p style="font-family:Jost,sans-serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#bdb6ac;margin-bottom:24px;border-bottom:1px solid rgba(196,154,82,.07);padding-bottom:18px;white-space:pre-line">'+esc(sec.sub).replace(/\S+@\S+/,'<a class="jh-mail" href="mailto:$&">$&</a>')+'</p>';
     }
 
     // ── image grid ──
@@ -13022,7 +13027,7 @@ document.addEventListener('keydown', e => {
 
   var SEC = {
     about:   {cn:{'zh-TW':'關於',en:'Introduction',it:'Introduzione'}, sub:{en:'Built by Jin Hangtao · 2025–2026',it:'Built by Jin Hangtao · 2025–2026'}, body:{en:ABOUT_EN,it:ABOUT_IT}},
-    works:   {cn:{'zh-TW':'外篇',en:'Outer Chapters',it:'Capitoli esterni'}, sub:{'zh-TW':'創作，換了一種存在方式',en:'The work, in another form',it:'L’opera, in un’altra forma'}},
+    works:   {cn:{'zh-TW':'外篇',en:'Outer Chapters',it:'Capitoli esterni'}, sub:{'zh-TW':'CONTACT: JIN HANGTAO / MATTEO\nmatteojinm@gmail.com',en:'CONTACT: JIN HANGTAO / MATTEO\nmatteojinm@gmail.com',it:'CONTACT: JIN HANGTAO / MATTEO\nmatteojinm@gmail.com'}},
     painting:{cn:{'zh-TW':'繪畫',en:'Drawing',it:'Disegno'}, body:{'zh-TW':'作品頁裡的內容，創作於13至18歲之間——在魯迅美術學院附屬中學的畫室裡，使用鉛筆、炭筆、油畫、色粉等工具。\n\nWorks created between ages 13–18 at the studio of the Affiliated High School of Lu Xun Academy of Fine Arts, using pencil, charcoal, oil paint, pastel and other tools.',it:'Opere realizzate tra i 13 e i 18 anni nello studio del liceo annesso all’Accademia di Belle Arti Lu Xun, con matita, carboncino, olio, pastello e altri strumenti.'}},
     '3d':    {cn:{'zh-TW':'三維',en:'3D',it:'3D'}, body:{'zh-TW':'使用 Blender 與 Unreal Engine 5 進行三維建模與渲染，包括角色、場景與程序化生成。隨後在製作作品集時拓展至三維建模。\n\n3D modeling and rendering in Blender and Unreal Engine 5, including characters, scenes and procedural generation. I expanded into 3D modeling later, while preparing my portfolio.',it:'Modellazione e rendering 3D con Blender e Unreal Engine 5, tra personaggi, scene e generazione procedurale. Mi sono avvicinato alla modellazione 3D in seguito, mentre preparavo il portfolio.'}},
     photo:   {cn:{'zh-TW':'攝影',en:'Photo',it:'Fotografia'}, body:{'zh-TW':'以膠片美學為參照的數碼攝影，關注光線、顆粒感與瞬間的重量。18歲後接觸，還在探索。\n\nDigital photography referencing analogue film aesthetics. Focus on light, grain, and the weight of a moment. I took it up after I turned 18 and am still exploring.',it:'Fotografia digitale ispirata all’estetica della pellicola, con attenzione alla luce, alla grana e al peso di un istante. L’ho scoperta dopo i 18 anni e la sto ancora esplorando.'}},
