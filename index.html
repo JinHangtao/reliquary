@@ -836,7 +836,7 @@ body::after {
     border-radius:2px; margin:0 auto 12px;
   }
   .panel-head { padding:14px 18px 12px; background:rgba(9,10,12,0); transition:padding .4s cubic-bezier(.4,0,.2,1), background-color .4s cubic-bezier(.4,0,.2,1); }
-  .panel-head.scrolled { background:rgba(9,10,12,.6); }  /* 通透：静止时与抽屉同色无缝，滚动后才垫一层 */
+  .panel-head.scrolled { background:rgba(9,10,12,.45); }  /* 通透：静止时与抽屉同色无缝，滚动后才垫一层 */
   .panel-body { padding:10px 18px 80px; }
   .panel-title { font-size:clamp(1.5rem,6.5vw,2.2rem); line-height:1.05; }
   .panel-eyebrow { font-size:.4rem; letter-spacing:.36em; }
@@ -1445,20 +1445,20 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
   #panel .panel-bg{ background:rgba(3,4,5,0); }
   #panel .panel-inner{
     background:transparent !important;
-    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
     border-top:0;
     /* 顶沿折边：一道细亮线 + 向下几像素的柔和过渡，表达玻璃厚度 */
-    box-shadow:0 -8px 24px rgba(0,0,0,.22);
+    box-shadow:0 -8px 24px rgba(0,0,0,.16);
   }
   /* 第二道亮线单独成层，吸附在抽屉顶部、盖在卡片之上，滚动时不会被挡住 */
   #panel .panel-inner::before{
     content:''; display:block; position:sticky; top:0; z-index:30; flex:none;
     height:18px; margin-bottom:-18px; border-radius:18px 18px 0 0; pointer-events:none;
-    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.07), inset 0 3px 0 rgba(255,255,255,.035), inset 0 15px 16px -12px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.07), inset 0 4px 0 rgba(255,255,255,.035), inset 0 18px 19px -14px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
   }
   /* [fix 顶沿白线] 卡片飞行时，两道线临时由最上层的 #lbLip 来画（样式与上面的 ::before 相同），真线同时隐藏，避免叠亮 */
   #lbLip{ position:fixed; z-index:3001; height:18px; border-radius:18px 18px 0 0; pointer-events:none;
-    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.07), inset 0 3px 0 rgba(255,255,255,.035), inset 0 15px 16px -12px rgba(255,255,255,.055); }
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.07), inset 0 4px 0 rgba(255,255,255,.035), inset 0 18px 19px -14px rgba(255,255,255,.055); }
   #panel .panel-inner::before{ transition:opacity 1.6s cubic-bezier(.45,0,.55,1); }
   
   #lbLip{ display:none; }   /* flying card no longer gets the rim drawn on top of it; the rim fades back after landing */
@@ -14630,13 +14630,13 @@ collect();
 </style>
 <style id="glass-breathe">
 /* 手机端：抽屉打开时玻璃先清透，再慢慢凝成磨砂，只做一次。
-   起始清晰度改 3px，最终通透度改 10px（要和上面 mobile-glass-css 里的值一致），时长改 1.1s */
+   起始清晰度改 .5px，最终通透度改 2px（要和上面 mobile-glass-css 里的值一致），时长改 1.1s */
 @media (max-width:768px) and (prefers-reduced-motion:no-preference){
   #panel.on .panel-inner{ animation:glassSettle 1.1s cubic-bezier(.4,0,.2,1) both; }
 }
 @keyframes glassSettle{
-  0%,30%{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
-  100%{ -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+  0%,30%{ -webkit-backdrop-filter:blur(.5px); backdrop-filter:blur(.5px); }
+  100%{ -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
 }
 </style>
 <style id="rule-sync">
