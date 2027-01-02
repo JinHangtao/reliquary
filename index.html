@@ -427,7 +427,7 @@ body.panel-open #three { transform:translateX(-3.5vw); }
 
 /* 抽屉宽度唯一来源（电脑横屏）：想再宽/窄只改这一行；JS 里镜头取景的 _PANEL_W 要同步（搜索 _PANEL_W）。
    原值 clamp(520px,72vw,1100px)；现值略扩一点，同时给左侧的可点击晶体留足空间 */
-:root{ --panel-w:clamp(540px,76vw,1240px); }
+:root{ --panel-w:clamp(540px,76vw,calc(1240px * var(--jh-z,1))); }
 .panel-inner {
   position:absolute; top:0; right:0; bottom:0;
   width:var(--panel-w);
@@ -1540,6 +1540,19 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 #panelBody .jh-mail{ display:inline-block; margin-top:6px; padding:3px 0; font-size:.92rem; font-weight:500; letter-spacing:.06em; text-transform:none; text-decoration:none; color:#a09893; cursor:pointer; pointer-events:auto; transition:color .25s; }
 #panelBody .jh-mail:is(:hover,:active,:focus-visible){ color:#e6b84f; }
 </style>
+<script>
+/* 电脑大屏：按 1440×810 基准等比放大文字（rem）。用窗口外框计算，浏览器缩放仍然有效；手机、平板不处理 */
+(function(){
+  if(navigator.maxTouchPoints>0 && matchMedia('(pointer:coarse)').matches) return;
+  var r=document.documentElement;
+  function fit(){
+    var z=1;
+    if(innerWidth>768) z=Math.max(1,Math.min(2.5,(outerWidth||innerWidth)/1440,((outerHeight||innerHeight+90)-90)/810));
+    r.style.setProperty('--jh-z',z); r.style.fontSize=z>1?(z*100).toFixed(2)+'%':'';
+  }
+  fit(); addEventListener('resize',fit);
+})();
+</script>
 </head>
 <body>
 
@@ -4228,8 +4241,8 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
     if(isCorner){
       el.style.cssText = 'position:fixed;pointer-events:all;opacity:1;transition:opacity .3s ease;z-index:9000;cursor:inherit;will-change:filter;';
       if(i===0){
-        el.style.left      = isMobile ? '14px' : '32px';
-        el.style.top       = isMobile ? '68px'  : '92px';
+        el.style.left      = isMobile ? '14px' : 'calc(32px * var(--jh-z,1))';
+        el.style.top       = isMobile ? '68px'  : 'calc(92px * var(--jh-z,1))';
         el.style.textAlign = 'left';
       } else {
         el.style.right     = isMobile ? '14px' : '32px';
