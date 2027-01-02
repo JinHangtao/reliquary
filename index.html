@@ -1454,11 +1454,11 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
   #panel .panel-inner::before{
     content:''; display:block; position:sticky; top:0; z-index:30; flex:none;
     height:18px; margin-bottom:-18px; border-radius:18px 18px 0 0; pointer-events:none;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.07), inset 0 3px 0 rgba(255,255,255,.035), inset 0 15px 16px -12px rgba(255,255,255,.055);   /* 原来的两道线，原色，一起盖在图片上 */
   }
   /* [fix 顶沿白线] 卡片飞行时，两道线临时由最上层的 #lbLip 来画（样式与上面的 ::before 相同），真线同时隐藏，避免叠亮 */
   #lbLip{ position:fixed; z-index:3001; height:18px; border-radius:18px 18px 0 0; pointer-events:none;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), inset 0 2px 0 rgba(255,255,255,.035), inset 0 11px 12px -10px rgba(255,255,255,.055); }
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.07), inset 0 3px 0 rgba(255,255,255,.035), inset 0 15px 16px -12px rgba(255,255,255,.055); }
   #panel .panel-inner::before{ transition:opacity 1.6s cubic-bezier(.45,0,.55,1); }
   
   #lbLip{ display:none; }   /* flying card no longer gets the rim drawn on top of it; the rim fades back after landing */
