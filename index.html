@@ -836,7 +836,7 @@ body::after {
     border-radius:2px; margin:0 auto 12px;
   }
   .panel-head { padding:14px 18px 12px; background:rgba(9,10,12,0); transition:padding .4s cubic-bezier(.4,0,.2,1), background-color .4s cubic-bezier(.4,0,.2,1); }
-  .panel-head.scrolled { background:rgba(9,10,12,.86); }  /* 通透：静止时与抽屉同色无缝，滚动后才垫一层 */
+  .panel-head.scrolled { background:rgba(9,10,12,.6); }  /* 通透：静止时与抽屉同色无缝，滚动后才垫一层 */
   .panel-body { padding:10px 18px 80px; }
   .panel-title { font-size:clamp(1.5rem,6.5vw,2.2rem); line-height:1.05; }
   .panel-eyebrow { font-size:.4rem; letter-spacing:.36em; }
@@ -1442,10 +1442,10 @@ img.pi.pi-done{will-change:auto;filter:var(--pi-f);transition:none!important;}
 /* ══ [mobile] 抽屉：不上任何底色，只做背景模糊 ══
    模糊程度改 blur(14px)：越大越糊，越小越清。删掉这一段即恢复原样。 */
 @media (max-width:768px){
-  #panel .panel-bg{ background:rgba(3,4,5,.02); }
+  #panel .panel-bg{ background:rgba(3,4,5,0); }
   #panel .panel-inner{
     background:transparent !important;
-    -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
     border-top:0;
     /* 顶沿折边：一道细亮线 + 向下几像素的柔和过渡，表达玻璃厚度 */
     box-shadow:0 -8px 24px rgba(0,0,0,.22);
@@ -3305,7 +3305,7 @@ _plp.y = _bgCy + _bgZoom * _bgv.po.y;
         ],
         quote:{
           text:'"keeping a record of the beginning of me."',
-          cite:'— Jin Hangtao · 金航滔 · Aged 13–18',
+          cite:'©2025–Present Jin Hangtao',
         },
         pills:['Graphite','Charcoal','Oil on Canvas','3D Modeling','Photography','ComfyUI','Stable Diffusion'],
       },
@@ -5840,9 +5840,9 @@ function _wcSpring(pos, vel, tgt, w0, zeta, dt){
       }
       // quote
       if(ax.quote){
-        html += '<div class="about-glass about-quote" style="padding:20px 22px;margin-bottom:20px">'
-          +'<p style="font-family:\'Playfair Display\',serif;font-style:italic;font-size:.98rem;color:#f0ece2;line-height:1.8;margin-bottom:8px">'+esc(ax.quote.text)+'</p>'
-          +'<span style="font-family:Jost,sans-serif;font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:#4a4642">'+esc(window._addYears(ax.quote.cite))+'</span>'
+        html += '<div class="about-quote" style="border-left:3px solid #b8904f;padding:2px 0 2px 28px;margin:8px 0 24px;background:none">'
+          +'<p style="font-family:\'Playfair Display\',serif;font-style:italic;font-weight:600;font-size:1.05rem;color:#e4e0d7;line-height:1.5;margin:0 0 14px">'+esc(ax.quote.text)+'</p>'
+          +'<span style="font-family:Jost,sans-serif;display:block;font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#6e6a65">'+esc(window._addYears(ax.quote.cite))+'</span>'
           +'</div>';
       }
       // pills
