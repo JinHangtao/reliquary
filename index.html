@@ -14788,5 +14788,17 @@ collect();
 /* 电脑端：标题区和正文在过场前、中、后保持同一种渲染状态，结束时不再跳一下 */
 @media (min-width:769px){ #panel .panel-hero, #panel .panel-body{ will-change:transform, translate; } }
 </style>
+<script>
+/* rim-off: hide the drawer's top rim from the moment the lightbox opens until 900ms after it closes, then fade it back */
+(function(){
+  var lb=document.getElementById('lb'), t=0, was=false;
+  new MutationObserver(function(){
+    var on=lb.classList.contains('on'); if(on===was) return; was=on; clearTimeout(t);
+    if(on) document.body.classList.add('rim-off');
+    else t=setTimeout(function(){ document.body.classList.remove('rim-off'); },900);
+  }).observe(lb,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style>@media (max-width:768px){ body.rim-off #panel .panel-inner::before{ opacity:0; transition:none; } }</style>
 </body>
 </html>
